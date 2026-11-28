@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="375" height="812" viewBox="0 0 375 812" fill="none">
+  <title>11 — Barang (Stok &amp; Harga)</title>
+  <defs>
+    <clipPath id="screenClip">
+      <rect x="0" y="0" width="375" height="812" rx="28" />
+    </clipPath>
+  </defs>
+  <g id="Screen_Root" clip-path="url(#screenClip)">
+    <rect x="0" y="0" width="375" height="812" rx="28" fill="#F8FAFC" />
+    <g id="Status_Bar">
+      <rect id="Status_Bar_Bg" x="0" y="0" width="375" height="34" fill="#FFFFFF" />
+      <text id="Status_Time" x="24" y="22" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F172A">10:10</text>
+      <g id="Status_Signal">
+        <rect x="288" y="18" width="3" height="4" rx="1" fill="#0F172A" />
+        <rect x="292.5" y="16" width="3" height="6" rx="1" fill="#0F172A" />
+        <rect x="297" y="14" width="3" height="8" rx="1" fill="#0F172A" />
+        <rect x="301.5" y="12" width="3" height="10" rx="1" fill="#0F172A" />
+      </g>
+      <g id="Status_Wifi" fill="none" stroke="#0F172A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 315 22.33 h 0.01" />
+        <path d="M 308.33 14.88 a 10 10 0 0 1 13.33 0" />
+        <path d="M 310.33 17.57 a 6.67 6.67 0 0 1 9.33 0" />
+        <path d="M 312.67 19.95 a 3.33 3.33 0 0 1 4.67 0" />
+      </g>
+      <g id="Status_Battery">
+        <rect x="331.5" y="11.5" width="22" height="11" rx="3" fill="none" stroke="#0F172A" stroke-width="1.2" />
+        <rect x="333.5" y="13.5" width="15" height="7" rx="1.5" fill="#0F172A" />
+        <rect x="355" y="15" width="1.8" height="4" rx="0.9" fill="#0F172A" />
+      </g>
+    </g>
+    <g id="Top_Header">
+      <rect x="0" y="34" width="375" height="58" fill="#FFFFFF" />
+      <line x1="0" y1="92" x2="375" y2="92" stroke="#E2E8F0" stroke-width="1" />
+      <text x="18" y="58" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F172A">Stok &amp; Harga</text>
+      <text x="18" y="76" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Kelola barang &amp; harga</text>
+      <rect x="285" y="49" width="76" height="28" rx="14" fill="#1D63ED" />
+      <text x="310" y="67" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Barang</text>
+      <g id="Header_Polished_Add_Barang" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="296.5" y1="63" x2="303.5" y2="63" />
+        <line x1="300" y1="59.5" x2="300" y2="66.5" />
+      </g>
+      <rect x="213" y="49" width="66" height="28" rx="14" fill="#F8FAFC" stroke="#E2E8F0" />
+      <text x="237" y="67" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#64748B">Retur</text>
+      <g id="Header_Polished_Retur" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 223.44 62.75 a 4.31 4.31 0 1 0 4.31 -4.31 a 4.67 4.67 0 0 0 -3.23 1.31 L 223.44 60.83" />
+        <path d="M 223.44 58.44 v 2.4 h 2.4" />
+      </g>
+    </g>
+    <rect x="14" y="102" width="347" height="38" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <text x="50" y="125" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#94A3B8">Cari barang atau barcode...</text>
+    <g id="Icon_Search_14_102" fill="none" stroke="#94A3B8" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="32.88" cy="120.38" r="4.69" />
+      <path d="M 38.81 126.31 L 36.31 123.81" />
+    </g>
+    <g id="Icon_Search_Barcode" fill="none" stroke="#64748B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 334 117.67 V 116.33 a 1.33 1.33 0 0 1 1.33 -1.33 h 1.33" />
+      <path d="M 343.33 115 h 1.33 a 1.33 1.33 0 0 1 1.33 1.33 v 1.33" />
+      <path d="M 346 124.33 v 1.33 a 1.33 1.33 0 0 1 -1.33 1.33 h -1.33" />
+      <path d="M 336.67 127 H 335.33 a 1.33 1.33 0 0 1 -1.33 -1.33 v -1.33" />
+      <line x1="337.33" y1="117.67" x2="337.33" y2="124.33" />
+      <line x1="340" y1="117.67" x2="340" y2="124.33" />
+      <line x1="342.67" y1="117.67" x2="342.67" y2="124.33" />
+    </g>
+    <g>
+      <rect x="14" y="150" width="68" height="28" rx="14.0" fill="#1D63ED" />
+      <text x="48.0" y="167.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Semua</text>
+    </g>
+    <g>
+      <rect x="90" y="150" width="84" height="28" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+      <text x="132.0" y="167.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#64748B">Stok Tipis</text>
+    </g>
+    <g>
+      <rect x="182" y="150" width="74" height="28" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+      <text x="219.0" y="167.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#64748B">Expired</text>
+    </g>
+    <rect x="14" y="188" width="347" height="54" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="1" stroke-opacity="0.30" />
+    <g id="Badge_Low_Stock">
+      <rect x="24" y="199" width="32" height="32" rx="9" fill="#FFFFFF" />
+      <g id="Icon_alert_triangle" fill="none" stroke="#DC2626" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 46.89 219.25 L 41.23 209.33 a 1.42 1.42 0 0 0 -2.45 0 L 33.11 219.25 A 1.42 1.42 0 0 0 34.33 221.38 h 11.33 a 1.42 1.42 0 0 0 1.23 -2.12 Z" />
+        <line x1="40" y1="212.88" x2="40" y2="215.71" />
+        <path d="M 40 218.54 h 0.01" />
+      </g>
+    </g>
+    <text x="64" y="210" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#DC2626">Stok Menipis · 4 Barang</text>
+    <text x="64" y="229" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#0F172A">Segera buat daftar kulakan otomatis</text>
+    <g>
+      <rect x="288" y="200" width="62" height="30" rx="8" fill="#DC2626" />
+      <text x="319.0" y="219.5" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Lihat</text>
+    </g>
+    <rect x="14" y="254" width="347" height="84" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <text x="28" y="280" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Gas LPG 3kg</text>
+    <g>
+      <rect x="282" y="266" width="66" height="22" rx="11.0" fill="#FEF3C7" />
+      <text x="315.0" y="280.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#D97706">Menipis</text>
+    </g>
+    <text x="28" y="301" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Stok: 2 Tabung · Modal Rp15.000</text>
+    <text x="28" y="322" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1D63ED">Jual: Rp18.000</text>
+    <rect x="14" y="348" width="347" height="84" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <text x="28" y="374" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Beras Pandan 5kg</text>
+    <g>
+      <rect x="282" y="360" width="66" height="22" rx="11.0" fill="#DCFCE7" />
+      <text x="315.0" y="374.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#16A34A">Aman</text>
+    </g>
+    <text x="28" y="395" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Stok: 12 Karung · Modal Rp62.000</text>
+    <text x="28" y="416" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1D63ED">Jual: Rp68.000</text>
+    <rect x="14" y="442" width="347" height="84" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <text x="28" y="468" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Minyak Goreng 2L</text>
+    <g>
+      <rect x="282" y="454" width="66" height="22" rx="11.0" fill="#FEF2F2" />
+      <text x="315.0" y="468.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#DC2626">Habis</text>
+    </g>
+    <text x="28" y="489" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Stok: 0 Botol · Modal Rp28.000</text>
+    <text x="28" y="510" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1D63ED">Jual: Rp34.000</text>
+    <rect x="14" y="536" width="347" height="84" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <text x="28" y="562" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Indomie Goreng</text>
+    <g>
+      <rect x="282" y="548" width="66" height="22" rx="11.0" fill="#DCFCE7" />
+      <text x="315.0" y="562.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#16A34A">Aman</text>
+    </g>
+    <text x="28" y="583" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Stok: 45 Pcs · Modal Rp2.500</text>
+    <text x="28" y="604" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1D63ED">Jual: Rp3.000</text>
+    <rect x="14" y="630" width="347" height="84" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <text x="28" y="656" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Gula Pasir 1kg</text>
+    <g>
+      <rect x="282" y="642" width="66" height="22" rx="11.0" fill="#FEF3C7" />
+      <text x="315.0" y="656.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#D97706">Menipis</text>
+    </g>
+    <text x="28" y="677" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Stok: 3 Pack · Modal Rp14.500</text>
+    <text x="28" y="698" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1D63ED">Jual: Rp17.000</text>
+    <g id="Bottom_Navigation">
+      <rect id="Bottom_Nav_Bg" x="0" y="748" width="375" height="64" fill="#FFFFFF" />
+      <line x1="0" y1="748" x2="375" y2="748" stroke="#E2E8F0" stroke-width="1" />
+      <g id="Nav_Tab_Kasir">
+        <g id="Nav_Icon_Kasir" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="43.88" cy="774.75" r="0.75" />
+          <circle cx="52.12" cy="774.75" r="0.75" />
+          <path d="M 39.41 760.54 h 1.5 l 2 9.31 a 1.5 1.5 0 0 0 1.5 1.19 h 7.33 a 1.5 1.5 0 0 0 1.46 -1.18 l 1.24 -5.57 H 41.72" />
+        </g>
+        <text x="46.88" y="796" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Kasir</text>
+      </g>
+      <g id="Nav_Tab_Barang">
+        <rect x="114.62" y="754" width="52" height="28" rx="14" fill="#EFF6FF" />
+        <g id="Nav_Icon_Barang" fill="none" stroke="#1D63ED" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 139.88 775.3 a 1.5 1.5 0 0 0 1.5 0 l 5.25 -3 A 1.5 1.5 0 0 0 147.38 771 V 765 a 1.5 1.5 0 0 0 -0.75 -1.3 l -5.25 -3 a 1.5 1.5 0 0 0 -1.5 0 l -5.25 3 A 1.5 1.5 0 0 0 133.88 765 v 6 a 1.5 1.5 0 0 0 0.75 1.3 z" />
+          <path d="M 140.62 775.5 V 768" />
+          <path d="M 134.09 764.25 L 140.62 768 L 147.16 764.25" />
+          <path d="M 137.25 762.2 L 144 766.07" />
+        </g>
+        <text x="140.62" y="796" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1D63ED">Barang</text>
+      </g>
+      <g id="Nav_Tab_Transaksi">
+        <g id="Nav_Icon_Transaksi" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 228.38 760.5 v 15 l 1.5 -0.75 l 1.5 0.75 l 1.5 -0.75 l 1.5 0.75 l 1.5 -0.75 l 1.5 0.75 l 1.5 -0.75 l 1.5 0.75 V 760.5 l -1.5 0.75 l -1.5 -0.75 l -1.5 0.75 l -1.5 -0.75 l -1.5 0.75 l -1.5 -0.75 l -1.5 0.75 Z" />
+          <path d="M 235.88 765 H 231.38" />
+          <path d="M 237.38 768 H 231.38" />
+          <path d="M 235.12 771 H 231.38" />
+        </g>
+        <text x="234.38" y="796" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Transaksi</text>
+      </g>
+      <g id="Nav_Tab_Profil">
+        <g id="Nav_Icon_Profil" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 333.38 774.75 v -1.5 a 3 3 0 0 0 -3 -3 H 325.88 a 3 3 0 0 0 -3 3 v 1.5" />
+          <circle cx="328.12" cy="764.25" r="3" />
+        </g>
+        <text x="328.12" y="796" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Profil</text>
+      </g>
+      <rect id="Home_Indicator" x="137.5" y="804" width="100" height="3.5" rx="1.75" fill="#E2E8F0" />
+    </g>
+    <rect x="0.5" y="0.5" width="374" height="811" rx="28" stroke="#E2E8F0" stroke-width="1" />
+  </g>
+</svg>

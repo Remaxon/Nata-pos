@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="375" height="812" viewBox="0 0 375 812" fill="none">
+  <title>Layar Baru — Form Input Retur Barang</title>
+  <defs>
+    <clipPath id="screenClip">
+      <rect x="0" y="0" width="375" height="812" rx="28" />
+    </clipPath>
+  </defs>
+  <g id="Screen_Root" clip-path="url(#screenClip)">
+    <rect x="0" y="0" width="375" height="812" rx="28" fill="#F8FAFC" />
+    <g id="Status_Bar">
+      <rect id="Status_Bar_Bg" x="0" y="0" width="375" height="34" fill="#FFFFFF" />
+      <text id="Status_Time" x="24" y="22" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F172A">10:10</text>
+      <g id="Status_Signal">
+        <rect x="288" y="18" width="3" height="4" rx="1" fill="#0F172A" />
+        <rect x="292.5" y="16" width="3" height="6" rx="1" fill="#0F172A" />
+        <rect x="297" y="14" width="3" height="8" rx="1" fill="#0F172A" />
+        <rect x="301.5" y="12" width="3" height="10" rx="1" fill="#0F172A" />
+      </g>
+      <g id="Status_Wifi" fill="none" stroke="#0F172A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 315 22.33 h 0.01" />
+        <path d="M 308.33 14.88 a 10 10 0 0 1 13.33 0" />
+        <path d="M 310.33 17.57 a 6.67 6.67 0 0 1 9.33 0" />
+        <path d="M 312.67 19.95 a 3.33 3.33 0 0 1 4.67 0" />
+      </g>
+      <g id="Status_Battery">
+        <rect x="331.5" y="11.5" width="22" height="11" rx="3" fill="none" stroke="#0F172A" stroke-width="1.2" />
+        <rect x="333.5" y="13.5" width="15" height="7" rx="1.5" fill="#0F172A" />
+        <rect x="355" y="15" width="1.8" height="4" rx="0.9" fill="#0F172A" />
+      </g>
+    </g>
+    <g id="Top_Header">
+      <rect x="0" y="34" width="375" height="58" fill="#FFFFFF" />
+      <line x1="0" y1="92" x2="375" y2="92" stroke="#E2E8F0" stroke-width="1" />
+      <rect x="14" y="47" width="32" height="32" rx="10" fill="#F8FAFC" stroke="#E2E8F0" />
+      <g id="Header_Polished_Back" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 32 67 L 28 63 L 32 59" />
+      </g>
+      <text x="56" y="58" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F172A">Catat Retur Barang</text>
+      <text x="56" y="76" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Kurangi stok rusak / kedaluwarsa</text>
+    </g>
+    <g>
+      <text x="16" y="114" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">Pilih Produk *</text>
+      <rect x="16" y="122" width="343" height="42" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="30" y="147" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0F172A">Beras Pandan 5kg (Stok: 12 Karung)</text>
+      <g id="Icon_Retur_Prod_Drop" fill="none" stroke="#64748B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 336.5 141.25 L 340 144.75 L 343.5 141.25" />
+      </g>
+    </g>
+    <text x="16" y="188" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">Jenis Retur</text>
+    <g>
+      <rect x="16" y="200" width="108" height="38" rx="10" fill="#DC2626" />
+      <text x="70.0" y="223.5" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Barang Rusak</text>
+    </g>
+    <g>
+      <rect x="133" y="200" width="108" height="38" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="187.0" y="223.5" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#64748B">Kedaluwarsa</text>
+    </g>
+    <g>
+      <rect x="250" y="200" width="109" height="38" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="304.5" y="223.5" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#64748B">Ke Supplier</text>
+    </g>
+    <g>
+      <text x="16" y="266" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">Jumlah Retur *</text>
+      <rect x="16" y="274" width="162" height="42" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="30" y="299" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0F172A">1</text>
+    </g>
+    <g>
+      <text x="194" y="266" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">Satuan</text>
+      <rect x="194" y="274" width="165" height="42" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="208" y="299" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0F172A">Karung (Dasar)</text>
+      <g id="Icon_Retur_Unit_Drop" fill="none" stroke="#64748B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 338.5 293.25 L 342 296.75 L 345.5 293.25" />
+      </g>
+    </g>
+    <g>
+      <text x="16" y="342" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">Catatan / Keterangan *</text>
+      <rect x="16" y="350" width="343" height="64" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="30" y="375" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0F172A">Karung robek saat pengiriman</text>
+    </g>
+    <rect x="16" y="434" width="343" height="82" rx="14" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1" />
+    <g id="Icon_Retur_Audit">
+      <rect x="315" y="446" width="30" height="30" rx="8" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1" />
+      <g id="Icon_shield_check" fill="none" stroke="#1D63ED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 335.33 461.67 c 0 3.33 -2.33 5 -5.11 5.97 a 0.67 0.67 0 0 1 -0.45 -0.01 C 327 466.67 324.67 465 324.67 461.67 V 457 a 0.67 0.67 0 0 1 0.67 -0.67 c 1.33 0 3 -0.8 4.16 -1.81 a 0.78 0.78 0 0 1 1.01 0 C 331.67 455.54 333.33 456.33 334.67 456.33 a 0.67 0.67 0 0 1 0.67 0.67 z" />
+        <path d="M 328 461 L 329.33 462.33 L 332 459.67" />
+      </g>
+    </g>
+    <text x="30" y="458" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#1D63ED">Dampak Perubahan Stok &amp; Audit</text>
+    <text x="30" y="480" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#0F172A">Stok: 12 Karung  →  11 Karung (-1)</text>
+    <text x="30" y="500" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748B">Otomatis direkam ke stock_price_logs (BR-02)</text>
+    <g>
+      <rect x="16" y="690" width="343" height="50" rx="12" fill="#DC2626" />
+      <text x="135.15" y="719.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">Simpan Retur Barang</text>
+      <g id="Icon_CTA_rotate-ccw_690" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 116.02 715 a 5.62 5.62 0 1 0 5.62 -5.62 a 6.09 6.09 0 0 0 -4.21 1.71 L 116.02 712.5" />
+        <path d="M 116.02 709.38 v 3.12 h 3.12" />
+      </g>
+    </g>
+    <rect id="Home_Indicator" x="120.5" y="799" width="134" height="5" rx="2.5" fill="#0F172A" />
+    <rect x="0.5" y="0.5" width="374" height="811" rx="28" stroke="#E2E8F0" stroke-width="1" />
+  </g>
+</svg>

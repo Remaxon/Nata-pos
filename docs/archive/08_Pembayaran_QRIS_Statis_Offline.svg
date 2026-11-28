@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="375" height="812" viewBox="0 0 375 812" fill="none">
+  <title>Revisi 07 — Pembayaran QRIS Statis (Offline Rp0)</title>
+  <defs>
+    <clipPath id="screenClip">
+      <rect x="0" y="0" width="375" height="812" rx="28" />
+    </clipPath>
+  </defs>
+  <g id="Screen_Root" clip-path="url(#screenClip)">
+    <rect x="0" y="0" width="375" height="812" rx="28" fill="#F8FAFC" />
+    <g id="Status_Bar">
+      <rect id="Status_Bar_Bg" x="0" y="0" width="375" height="34" fill="#FFFFFF" />
+      <text id="Status_Time" x="24" y="22" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F172A">10:10</text>
+      <g id="Status_Signal">
+        <rect x="288" y="18" width="3" height="4" rx="1" fill="#0F172A" />
+        <rect x="292.5" y="16" width="3" height="6" rx="1" fill="#0F172A" />
+        <rect x="297" y="14" width="3" height="8" rx="1" fill="#0F172A" />
+        <rect x="301.5" y="12" width="3" height="10" rx="1" fill="#0F172A" />
+      </g>
+      <g id="Status_Wifi" fill="none" stroke="#0F172A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 315 22.33 h 0.01" />
+        <path d="M 308.33 14.88 a 10 10 0 0 1 13.33 0" />
+        <path d="M 310.33 17.57 a 6.67 6.67 0 0 1 9.33 0" />
+        <path d="M 312.67 19.95 a 3.33 3.33 0 0 1 4.67 0" />
+      </g>
+      <g id="Status_Battery">
+        <rect x="331.5" y="11.5" width="22" height="11" rx="3" fill="none" stroke="#0F172A" stroke-width="1.2" />
+        <rect x="333.5" y="13.5" width="15" height="7" rx="1.5" fill="#0F172A" />
+        <rect x="355" y="15" width="1.8" height="4" rx="0.9" fill="#0F172A" />
+      </g>
+    </g>
+    <rect x="0" y="34" width="375" height="778" fill="#0F172A" fill-opacity="0.45" />
+    <rect x="0" y="136" width="375" height="676" rx="24" fill="#FFFFFF" />
+    <rect x="165" y="148" width="45" height="4" rx="2" fill="#E2E8F0" />
+    <text x="20" y="182" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F172A">Pembayaran QRIS Statis</text>
+    <g>
+      <rect x="228" y="162" width="126" height="26" rx="13.0" fill="#DCFCE7" stroke="#16A34A" stroke-width="1" stroke-opacity="0.35" />
+      <text x="259.99" y="178.8" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#16A34A">Mode Offline OK</text>
+      <g id="Icon_CTA_wifi-off_162" fill="none" stroke="#16A34A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 249.74 178.83 h 0" />
+        <path d="M 248.07 177.12 a 2.4 2.4 0 0 1 3.35 0" />
+        <path d="M 246.39 175.41 a 4.79 4.79 0 0 1 2.48 -1.29" />
+        <path d="M 253.1 175.41 a 4.79 4.79 0 0 0 -0.96 -0.73" />
+        <path d="M 244.95 173.48 a 7.19 7.19 0 0 1 2 -1.27" />
+        <path d="M 254.53 173.48 a 7.19 7.19 0 0 0 -5.41 -1.8" />
+        <line x1="244.95" y1="170.21" x2="254.53" y2="179.79" />
+      </g>
+    </g>
+    <rect x="20" y="200" width="335" height="64" rx="14" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1" />
+    <text x="187" y="222" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748B">Total Tagihan QRIS</text>
+    <text x="187" y="250" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#1D63ED">Rp93.000</text>
+    <rect x="52" y="280" width="270" height="278" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <g>
+      <rect x="144" y="294" width="86" height="22" rx="11.0" fill="#0F172A" />
+      <text x="187.0" y="308.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#FFFFFF">QRIS TOKO</text>
+    </g>
+    <text x="187" y="334" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">TOKO AYUK · NMID 102938475</text>
+    <rect x="108" y="348" width="158" height="158" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+    <rect x="120" y="360" width="38" height="38" rx="4" stroke="#0F172A" stroke-width="5" />
+    <rect x="132" y="372" width="14" height="14" rx="2" fill="#0F172A" />
+    <rect x="216" y="360" width="38" height="38" rx="4" stroke="#0F172A" stroke-width="5" />
+    <rect x="228" y="372" width="14" height="14" rx="2" fill="#0F172A" />
+    <rect x="120" y="456" width="38" height="38" rx="4" stroke="#0F172A" stroke-width="5" />
+    <rect x="132" y="468" width="14" height="14" rx="2" fill="#0F172A" />
+    <rect x="174" y="366" width="14" height="14" fill="#0F172A" />
+    <rect x="194" y="384" width="12" height="24" fill="#0F172A" />
+    <rect x="172" y="412" width="32" height="32" rx="6" fill="#1D63ED" />
+    <text x="188" y="432" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="800" fill="#FFFFFF">N</text>
+    <rect x="122" y="416" width="34" height="12" fill="#0F172A" />
+    <rect x="218" y="416" width="34" height="12" fill="#0F172A" />
+    <rect x="176" y="458" width="20" height="34" fill="#0F172A" />
+    <rect x="208" y="462" width="42" height="14" fill="#0F172A" />
+    <rect x="224" y="482" width="26" height="12" fill="#0F172A" />
+    <text x="187" y="532" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748B">Gambar QRIS tersimpan lokal di perangkat</text>
+    <text x="187" y="548" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#94A3B8">Cek bukti bayar di HP pelanggan lalu konfirmasi</text>
+    <g>
+      <rect x="20" y="628" width="335" height="50" rx="12" fill="#16A34A" />
+      <text x="104.92" y="657.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">Tandai Sudah Dibayar (Selesai)</text>
+      <g id="Icon_CTA_check-circle_628" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="91.42" cy="653" r="5.94" />
+        <path d="M 89.23 653.12 L 90.67 654.56 L 93.61 651.62" />
+      </g>
+    </g>
+    <g>
+      <rect x="20" y="690" width="335" height="44" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="119.5" y="716.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F172A">Ganti Metode Pembayaran</text>
+      <g id="Icon_CTA_arrow-left-right_690" fill="none" stroke="#0F172A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 104.17 706.75 L 101.83 709.08 L 104.17 711.42" />
+        <line x1="101.83" y1="709.08" x2="111.17" y2="709.08" />
+        <path d="M 108.83 717.25 L 111.17 714.92 L 108.83 712.58" />
+        <line x1="111.17" y1="714.92" x2="101.83" y2="714.92" />
+      </g>
+    </g>
+    <rect id="Home_Indicator" x="120.5" y="799" width="134" height="5" rx="2.5" fill="#0F172A" />
+    <rect x="0.5" y="0.5" width="374" height="811" rx="28" stroke="#E2E8F0" stroke-width="1" />
+  </g>
+</svg>

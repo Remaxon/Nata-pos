@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="375" height="812" viewBox="0 0 375 812" fill="none">
+  <title>05 — Kasir Pilih Satuan Multi-Unit</title>
+  <defs>
+    <clipPath id="screenClip">
+      <rect x="0" y="0" width="375" height="812" rx="28" />
+    </clipPath>
+  </defs>
+  <g id="Screen_Root" clip-path="url(#screenClip)">
+    <rect x="0" y="0" width="375" height="812" rx="28" fill="#F8FAFC" />
+    <g id="Status_Bar">
+      <rect id="Status_Bar_Bg" x="0" y="0" width="375" height="34" fill="#FFFFFF" />
+      <text id="Status_Time" x="24" y="22" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F172A">10:10</text>
+      <g id="Status_Signal">
+        <rect x="288" y="18" width="3" height="4" rx="1" fill="#0F172A" />
+        <rect x="292.5" y="16" width="3" height="6" rx="1" fill="#0F172A" />
+        <rect x="297" y="14" width="3" height="8" rx="1" fill="#0F172A" />
+        <rect x="301.5" y="12" width="3" height="10" rx="1" fill="#0F172A" />
+      </g>
+      <g id="Status_Wifi" fill="none" stroke="#0F172A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 315 22.33 h 0.01" />
+        <path d="M 308.33 14.88 a 10 10 0 0 1 13.33 0" />
+        <path d="M 310.33 17.57 a 6.67 6.67 0 0 1 9.33 0" />
+        <path d="M 312.67 19.95 a 3.33 3.33 0 0 1 4.67 0" />
+      </g>
+      <g id="Status_Battery">
+        <rect x="331.5" y="11.5" width="22" height="11" rx="3" fill="none" stroke="#0F172A" stroke-width="1.2" />
+        <rect x="333.5" y="13.5" width="15" height="7" rx="1.5" fill="#0F172A" />
+        <rect x="355" y="15" width="1.8" height="4" rx="0.9" fill="#0F172A" />
+      </g>
+    </g>
+    <rect x="0" y="34" width="375" height="778" fill="#0F172A" fill-opacity="0.45" />
+    <rect x="0" y="290" width="375" height="522" rx="24" fill="#FFFFFF" />
+    <rect x="165" y="302" width="45" height="4" rx="2" fill="#E2E8F0" />
+    <text x="20" y="336" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F172A">Pilih Satuan Barang</text>
+    <text x="20" y="362" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Minyak Goreng 2L</text>
+    <text x="20" y="380" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748B">Stok tersedia: 24 Botol (2 Dus)</text>
+    <rect x="20" y="396" width="335" height="62" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <circle id="Unit_Radio_396" cx="40" cy="427" r="8.5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+    <text x="58" y="422" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Pcs (Dasar)</text>
+    <text x="58" y="440" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Isi: 1 Botol</text>
+    <text x="340" y="432" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Rp34.000</text>
+    <rect x="20" y="468" width="335" height="66" rx="12" fill="#EFF6FF" stroke="#1D63ED" stroke-width="1" />
+    <g id="Unit_Radio_Selected">
+      <circle cx="40" cy="501" r="9" fill="#1D63ED" />
+      <g id="Icon_Unit_Check" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 43.67 498.25 L 38.62 503.29 L 36.33 501" />
+      </g>
+    </g>
+    <text x="58" y="494" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1D63ED">Renceng / Paket</text>
+    <text x="58" y="514" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#16A34A">Isi: 6 Botol · Hemat Rp6.000</text>
+    <text x="340" y="505" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#1D63ED">Rp198.000</text>
+    <rect x="20" y="544" width="335" height="66" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <circle id="Unit_Radio_544" cx="40" cy="577" r="8.5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+    <text x="58" y="570" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Dus (Grosir)</text>
+    <text x="58" y="590" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#16A34A">Isi: 12 Botol · Hemat Rp18.000</text>
+    <text x="340" y="581" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Rp390.000</text>
+    <text x="20" y="646" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Jumlah</text>
+    <g>
+      <rect x="246" y="624" width="34" height="34" rx="9" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2" />
+      <g id="Icon_minus_246_624" fill="none" stroke="#0F172A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="258.92" y1="641" x2="267.08" y2="641" />
+      </g>
+    </g>
+    <text x="301" y="646" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0F172A">1</text>
+    <g>
+      <rect x="321" y="624" width="34" height="34" rx="9" fill="#1D63ED" />
+      <g id="Icon_plus_321_624" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="333.92" y1="641" x2="342.08" y2="641" />
+        <line x1="338" y1="636.92" x2="338" y2="645.08" />
+      </g>
+    </g>
+    <g>
+      <rect x="20" y="690" width="335" height="50" rx="12" fill="#1D63ED" />
+      <text x="98.23" y="719.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">Tambah ke Keranjang · Rp198.000</text>
+      <g id="Icon_CTA_shopping-cart_690" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="82.23" cy="720.62" r="0.62" />
+        <circle cx="89.1" cy="720.62" r="0.62" />
+        <path d="M 78.51 708.78 h 1.25 l 1.66 7.76 a 1.25 1.25 0 0 0 1.25 0.99 h 6.11 a 1.25 1.25 0 0 0 1.22 -0.98 l 1.03 -4.64 H 80.43" />
+      </g>
+    </g>
+    <rect id="Home_Indicator" x="120.5" y="799" width="134" height="5" rx="2.5" fill="#0F172A" />
+    <rect x="0.5" y="0.5" width="374" height="811" rx="28" stroke="#E2E8F0" stroke-width="1" />
+  </g>
+</svg>

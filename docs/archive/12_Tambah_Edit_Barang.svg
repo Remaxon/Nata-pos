@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="375" height="812" viewBox="0 0 375 812" fill="none">
+  <title>12 — Tambah / Edit Barang &amp; Multi-Satuan</title>
+  <defs>
+    <clipPath id="screenClip">
+      <rect x="0" y="0" width="375" height="812" rx="28" />
+    </clipPath>
+  </defs>
+  <g id="Screen_Root" clip-path="url(#screenClip)">
+    <rect x="0" y="0" width="375" height="812" rx="28" fill="#F8FAFC" />
+    <g id="Status_Bar">
+      <rect id="Status_Bar_Bg" x="0" y="0" width="375" height="34" fill="#FFFFFF" />
+      <text id="Status_Time" x="24" y="22" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F172A">10:10</text>
+      <g id="Status_Signal">
+        <rect x="288" y="18" width="3" height="4" rx="1" fill="#0F172A" />
+        <rect x="292.5" y="16" width="3" height="6" rx="1" fill="#0F172A" />
+        <rect x="297" y="14" width="3" height="8" rx="1" fill="#0F172A" />
+        <rect x="301.5" y="12" width="3" height="10" rx="1" fill="#0F172A" />
+      </g>
+      <g id="Status_Wifi" fill="none" stroke="#0F172A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 315 22.33 h 0.01" />
+        <path d="M 308.33 14.88 a 10 10 0 0 1 13.33 0" />
+        <path d="M 310.33 17.57 a 6.67 6.67 0 0 1 9.33 0" />
+        <path d="M 312.67 19.95 a 3.33 3.33 0 0 1 4.67 0" />
+      </g>
+      <g id="Status_Battery">
+        <rect x="331.5" y="11.5" width="22" height="11" rx="3" fill="none" stroke="#0F172A" stroke-width="1.2" />
+        <rect x="333.5" y="13.5" width="15" height="7" rx="1.5" fill="#0F172A" />
+        <rect x="355" y="15" width="1.8" height="4" rx="0.9" fill="#0F172A" />
+      </g>
+    </g>
+    <g id="Top_Header">
+      <rect x="0" y="34" width="375" height="58" fill="#FFFFFF" />
+      <line x1="0" y1="92" x2="375" y2="92" stroke="#E2E8F0" stroke-width="1" />
+      <rect x="14" y="47" width="32" height="32" rx="10" fill="#F8FAFC" stroke="#E2E8F0" />
+      <g id="Header_Polished_Back" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 32 67 L 28 63 L 32 59" />
+      </g>
+      <text x="56" y="58" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F172A">Tambah Barang</text>
+      <text x="56" y="76" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Isi detail produk &amp; harga bertingkat</text>
+    </g>
+    <g>
+      <text x="16" y="112" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A">Nama Barang *</text>
+      <rect x="16" y="119" width="343" height="40" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="28" y="143" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#0F172A">Minyak Goreng 2L</text>
+    </g>
+    <g>
+      <text x="16" y="178" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A">Barcode (opsional — kosongkan jika non-barcode)</text>
+      <rect x="16" y="185" width="343" height="40" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="28" y="209" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#0F172A">8991234567890</text>
+      <g id="Icon_Field_Barcode" fill="none" stroke="#1D63ED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 333 201.67 V 200.33 a 1.33 1.33 0 0 1 1.33 -1.33 h 1.33" />
+        <path d="M 342.33 199 h 1.33 a 1.33 1.33 0 0 1 1.33 1.33 v 1.33" />
+        <path d="M 345 208.33 v 1.33 a 1.33 1.33 0 0 1 -1.33 1.33 h -1.33" />
+        <path d="M 335.67 211 H 334.33 a 1.33 1.33 0 0 1 -1.33 -1.33 v -1.33" />
+        <line x1="336.33" y1="201.67" x2="336.33" y2="208.33" />
+        <line x1="339" y1="201.67" x2="339" y2="208.33" />
+        <line x1="341.67" y1="201.67" x2="341.67" y2="208.33" />
+      </g>
+    </g>
+    <g>
+      <text x="16" y="244" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A">Kategori</text>
+      <rect x="16" y="251" width="343" height="40" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="28" y="275" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#0F172A">Sembako</text>
+      <g id="Icon_Field_Category" fill="none" stroke="#64748B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 336.5 269.25 L 340 272.75 L 343.5 269.25" />
+      </g>
+    </g>
+    <g>
+      <text x="16" y="310" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A">Harga Beli / HPP (Rp)</text>
+      <rect x="16" y="317" width="165" height="40" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="28" y="341" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#0F172A">28000</text>
+    </g>
+    <g>
+      <text x="194" y="310" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A">Harga Jual (Rp)</text>
+      <rect x="194" y="317" width="165" height="40" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="206" y="341" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#0F172A">34000</text>
+    </g>
+    <text x="16" y="384" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">Satuan &amp; Harga Bertingkat (Base Unit = Pcs)</text>
+    <rect x="16" y="394" width="343" height="134" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <text x="28" y="416" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#64748B">Satuan</text>
+    <text x="166" y="416" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#64748B">Isi (Konversi)</text>
+    <text x="344" y="416" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#64748B">Harga Jual</text>
+    <line x1="26" y1="426" x2="348" y2="426" stroke="#E2E8F0" />
+    <text x="28" y="446" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">Pcs (Dasar)</text>
+    <text x="186" y="446" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#0F172A">1</text>
+    <text x="344" y="446" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1D63ED">Rp34.000</text>
+    <text x="28" y="472" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">Renceng</text>
+    <text x="186" y="472" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#0F172A">6</text>
+    <text x="344" y="472" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1D63ED">Rp198.000</text>
+    <text x="28" y="498" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">Dus</text>
+    <text x="186" y="498" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#0F172A">12</text>
+    <text x="344" y="498" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1D63ED">Rp390.000</text>
+    <text x="28" y="518" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1D63ED">+ Tambah satuan</text>
+    <g>
+      <text x="16" y="550" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A">Stok Awal</text>
+      <rect x="16" y="557" width="106" height="40" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="28" y="581" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#0F172A">24</text>
+    </g>
+    <g>
+      <text x="134" y="550" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A">Min. Stok</text>
+      <rect x="134" y="557" width="106" height="40" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="146" y="581" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#0F172A">5</text>
+    </g>
+    <g>
+      <text x="252" y="550" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A">Expired</text>
+      <rect x="252" y="557" width="107" height="40" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="264" y="581" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#0F172A">12/2027</text>
+      <g id="Icon_Field_Expired" fill="none" stroke="#94A3B8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="335.75" y="572.33" width="10.5" height="10.5" rx="1.17" />
+        <line x1="343.33" y1="571.17" x2="343.33" y2="573.5" />
+        <line x1="338.67" y1="571.17" x2="338.67" y2="573.5" />
+        <line x1="335.75" y1="575.83" x2="346.25" y2="575.83" />
+      </g>
+    </g>
+    <text x="16" y="622" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748B">Perubahan harga &amp; stok tercatat otomatis di Log Kasir</text>
+    <g>
+      <rect x="16" y="646" width="343" height="46" rx="12" fill="#1D63ED" />
+      <text x="153.28" y="673.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">Simpan Barang</text>
+      <g id="Icon_CTA_check_646" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 144.78 665.25 L 137.91 672.12 L 134.78 669" />
+      </g>
+    </g>
+    <g>
+      <rect x="16" y="704" width="343" height="42" rx="12" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2" />
+      <text x="111.81" y="729.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1D63ED">Scan Barcode Untuk Isi Kode</text>
+      <g id="Icon_CTA_scan-barcode_704" fill="none" stroke="#1D63ED" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 92.68 721.88 V 720.62 a 1.25 1.25 0 0 1 1.25 -1.25 h 1.25" />
+        <path d="M 101.43 719.38 h 1.25 a 1.25 1.25 0 0 1 1.25 1.25 v 1.25" />
+        <path d="M 103.93 728.12 v 1.25 a 1.25 1.25 0 0 1 -1.25 1.25 h -1.25" />
+        <path d="M 95.18 730.62 H 93.93 a 1.25 1.25 0 0 1 -1.25 -1.25 v -1.25" />
+        <line x1="95.81" y1="721.88" x2="95.81" y2="728.12" />
+        <line x1="98.31" y1="721.88" x2="98.31" y2="728.12" />
+        <line x1="100.81" y1="721.88" x2="100.81" y2="728.12" />
+      </g>
+    </g>
+    <rect id="Home_Indicator" x="120.5" y="799" width="134" height="5" rx="2.5" fill="#0F172A" />
+    <rect x="0.5" y="0.5" width="374" height="811" rx="28" stroke="#E2E8F0" stroke-width="1" />
+  </g>
+</svg>

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="375" height="812" viewBox="0 0 375 812" fill="none">
+  <title>Sub-Layar Profil — Tambah Kasir &amp; Ambang Stok</title>
+  <defs>
+    <clipPath id="screenClip">
+      <rect x="0" y="0" width="375" height="812" rx="28" />
+    </clipPath>
+  </defs>
+  <g id="Screen_Root" clip-path="url(#screenClip)">
+    <rect x="0" y="0" width="375" height="812" rx="28" fill="#F8FAFC" />
+    <g id="Status_Bar">
+      <rect id="Status_Bar_Bg" x="0" y="0" width="375" height="34" fill="#FFFFFF" />
+      <text id="Status_Time" x="24" y="22" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F172A">10:10</text>
+      <g id="Status_Signal">
+        <rect x="288" y="18" width="3" height="4" rx="1" fill="#0F172A" />
+        <rect x="292.5" y="16" width="3" height="6" rx="1" fill="#0F172A" />
+        <rect x="297" y="14" width="3" height="8" rx="1" fill="#0F172A" />
+        <rect x="301.5" y="12" width="3" height="10" rx="1" fill="#0F172A" />
+      </g>
+      <g id="Status_Wifi" fill="none" stroke="#0F172A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 315 22.33 h 0.01" />
+        <path d="M 308.33 14.88 a 10 10 0 0 1 13.33 0" />
+        <path d="M 310.33 17.57 a 6.67 6.67 0 0 1 9.33 0" />
+        <path d="M 312.67 19.95 a 3.33 3.33 0 0 1 4.67 0" />
+      </g>
+      <g id="Status_Battery">
+        <rect x="331.5" y="11.5" width="22" height="11" rx="3" fill="none" stroke="#0F172A" stroke-width="1.2" />
+        <rect x="333.5" y="13.5" width="15" height="7" rx="1.5" fill="#0F172A" />
+        <rect x="355" y="15" width="1.8" height="4" rx="0.9" fill="#0F172A" />
+      </g>
+    </g>
+    <g id="Top_Header">
+      <rect x="0" y="34" width="375" height="58" fill="#FFFFFF" />
+      <line x1="0" y1="92" x2="375" y2="92" stroke="#E2E8F0" stroke-width="1" />
+      <rect x="14" y="47" width="32" height="32" rx="10" fill="#F8FAFC" stroke="#E2E8F0" />
+      <g id="Header_Polished_Back" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 32 67 L 28 63 L 32 59" />
+      </g>
+      <text x="56" y="58" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F172A">Tambah Kasir &amp; Pengaturan</text>
+      <text x="56" y="76" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Kelola akun kasir, stok &amp; metode bayar</text>
+    </g>
+    <text x="16" y="114" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">Buat / Edit Akun Kasir</text>
+    <g>
+      <text x="16" y="134" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">Nama Lengkap Kasir *</text>
+      <rect x="16" y="142" width="343" height="42" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="30" y="167" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0F172A">Siti Rahayu</text>
+    </g>
+    <g>
+      <text x="16" y="206" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">PIN Login Kasir (6 Digit) *</text>
+      <rect x="16" y="214" width="343" height="42" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="30" y="239" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0F172A">••••••</text>
+    </g>
+    <rect x="16" y="274" width="343" height="54" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <text x="30" y="298" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">Status Akun Aktif</text>
+    <text x="30" y="315" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748B">Nonaktifkan untuk cabut akses tanpa hapus riwayat</text>
+    <rect x="300" y="289" width="44" height="24" rx="12" fill="#16A34A" />
+    <circle cx="332" cy="301" r="9" fill="#FFFFFF" />
+    <rect x="16" y="338" width="343" height="52" rx="12" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1" />
+    <text x="30" y="360" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1D63ED">Batasan Role Kasir (Otomatis):</text>
+    <text x="30" y="377" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#0F172A">Bisa transaksi &amp; stok · Riwayat Read-Only · Profil terkunci</text>
+    <text x="16" y="422" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">Ambang Stok &amp; Metode Pembayaran</text>
+    <g>
+      <text x="16" y="442" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">Batas Peringatan Stok Menipis Default</text>
+      <rect x="16" y="450" width="343" height="42" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="30" y="475" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0F172A">5 (Unit dasar)</text>
+    </g>
+    <rect x="16" y="514" width="343" height="124" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <text x="30" y="538" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">Metode Bayar Aktif di Layar Kasir</text>
+    <g>
+      <rect x="30" y="552" width="74" height="28" rx="14.0" fill="#DCFCE7" />
+      <text x="61.12" y="569.8" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#16A34A">Tunai</text>
+      <g id="Icon_Method_Tunai" fill="none" stroke="#16A34A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 54.62 563 L 49.12 568.5 L 46.62 566" />
+      </g>
+    </g>
+    <g>
+      <rect x="112" y="552" width="86" height="28" rx="14.0" fill="#DCFCE7" />
+      <text x="141.53" y="569.8" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#16A34A">Transfer</text>
+      <g id="Icon_Method_Transfer" fill="none" stroke="#16A34A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 135.03 563 L 129.53 568.5 L 127.03 566" />
+      </g>
+    </g>
+    <g>
+      <rect x="206" y="552" width="116" height="28" rx="14.0" fill="#DCFCE7" />
+      <text x="242.88" y="569.8" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#16A34A">QRIS Statis</text>
+      <g id="Icon_Method_QRIS_Statis" fill="none" stroke="#16A34A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 236.38 563 L 230.88 568.5 L 228.38 566" />
+      </g>
+    </g>
+    <g>
+      <rect x="30" y="590" width="124" height="28" rx="14.0" fill="#DCFCE7" />
+      <text x="67.69" y="607.8" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#16A34A">Buku Kasbon</text>
+      <g id="Icon_Method_Buku_Kasbon" fill="none" stroke="#16A34A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 61.19 601 L 55.69 606.5 L 53.19 604" />
+      </g>
+    </g>
+    <g>
+      <rect x="16" y="692" width="343" height="50" rx="12" fill="#1D63ED" />
+      <text x="118.12" y="721.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">Simpan Akun &amp; Pengaturan</text>
+      <g id="Icon_CTA_check_692" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 109.62 713.25 L 102.74 720.12 L 99.62 717" />
+      </g>
+    </g>
+    <rect id="Home_Indicator" x="120.5" y="799" width="134" height="5" rx="2.5" fill="#0F172A" />
+    <rect x="0.5" y="0.5" width="374" height="811" rx="28" stroke="#E2E8F0" stroke-width="1" />
+  </g>
+</svg>

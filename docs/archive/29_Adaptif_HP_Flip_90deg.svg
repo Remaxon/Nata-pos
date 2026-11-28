@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="375" height="812" viewBox="0 0 375 812" fill="none">
+  <title>Adaptif — HP Flip 90° (Tabletop Posture)</title>
+  <defs>
+    <clipPath id="screenClip">
+      <rect x="0" y="0" width="375" height="812" rx="28" />
+    </clipPath>
+  </defs>
+  <g id="Screen_Root" clip-path="url(#screenClip)">
+    <rect x="0" y="0" width="375" height="812" rx="28" fill="#F8FAFC" />
+    <g id="Status_Bar">
+      <rect id="Status_Bar_Bg" x="0" y="0" width="375" height="34" fill="#0F172A" />
+      <text id="Status_Time" x="24" y="22" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">10:10</text>
+      <g id="Status_Signal">
+        <rect x="288" y="18" width="3" height="4" rx="1" fill="#FFFFFF" />
+        <rect x="292.5" y="16" width="3" height="6" rx="1" fill="#FFFFFF" />
+        <rect x="297" y="14" width="3" height="8" rx="1" fill="#FFFFFF" />
+        <rect x="301.5" y="12" width="3" height="10" rx="1" fill="#FFFFFF" />
+      </g>
+      <g id="Status_Wifi" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 315 22.33 h 0.01" />
+        <path d="M 308.33 14.88 a 10 10 0 0 1 13.33 0" />
+        <path d="M 310.33 17.57 a 6.67 6.67 0 0 1 9.33 0" />
+        <path d="M 312.67 19.95 a 3.33 3.33 0 0 1 4.67 0" />
+      </g>
+      <g id="Status_Battery">
+        <rect x="331.5" y="11.5" width="22" height="11" rx="3" fill="none" stroke="#FFFFFF" stroke-width="1.2" />
+        <rect x="333.5" y="13.5" width="15" height="7" rx="1.5" fill="#FFFFFF" />
+        <rect x="355" y="15" width="1.8" height="4" rx="0.9" fill="#FFFFFF" />
+      </g>
+    </g>
+    <rect x="0" y="34" width="375" height="356" fill="#0F172A" />
+    <g>
+      <rect x="18" y="48" width="176" height="26" rx="13.0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1" fill-opacity="0.10" stroke-opacity="0.20" />
+      <text x="42" y="64.8" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#DCFCE7">Mode HP Flip 90° · 30 FPS</text>
+      <circle cx="31" cy="61" r="5" fill="#DCFCE7" fill-opacity="0.25" />
+      <circle cx="31" cy="61" r="3" fill="#16A34A" />
+    </g>
+    <g>
+      <rect x="278" y="48" width="80" height="26" rx="13.0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1" fill-opacity="0.10" stroke-opacity="0.20" />
+      <text x="306" y="64.8" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#BFDBFE">Master</text>
+      <g id="Icon_Flip_Master" fill="none" stroke="#BFDBFE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 300 61.5 c 0 2.5 -1.75 3.75 -3.83 4.47 a 0.5 0.5 0 0 1 -0.34 -0.01 C 293.75 65.25 292 64 292 61.5 V 58 a 0.5 0.5 0 0 1 0.5 -0.5 c 1 0 2.25 -0.6 3.12 -1.36 a 0.58 0.58 0 0 1 0.76 0 C 297.25 56.91 298.5 57.5 299.5 57.5 a 0.5 0.5 0 0 1 0.5 0.5 z" />
+        <path d="M 294.5 61 L 295.5 62 L 297.5 60" />
+      </g>
+    </g>
+    <g id="Flip_Camera_Reticle" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g fill="#FFFFFF" fill-opacity="0.09">
+        <rect x="108" y="148" width="4" height="110" rx="1.5" />
+        <rect x="116" y="148" width="8" height="110" rx="1.5" />
+        <rect x="128" y="148" width="3" height="110" rx="1.5" />
+        <rect x="135" y="148" width="7" height="110" rx="1.5" />
+        <rect x="147" y="148" width="4" height="110" rx="1.5" />
+        <rect x="156" y="148" width="9" height="110" rx="1.5" />
+        <rect x="170" y="148" width="3" height="110" rx="1.5" />
+        <rect x="178" y="148" width="6" height="110" rx="1.5" />
+        <rect x="189" y="148" width="8" height="110" rx="1.5" />
+        <rect x="202" y="148" width="4" height="110" rx="1.5" />
+        <rect x="211" y="148" width="7" height="110" rx="1.5" />
+        <rect x="223" y="148" width="3" height="110" rx="1.5" />
+        <rect x="231" y="148" width="8" height="110" rx="1.5" />
+        <rect x="244" y="148" width="4" height="110" rx="1.5" />
+        <rect x="253" y="148" width="6" height="110" rx="1.5" />
+      </g>
+      <rect x="68" y="110" width="239" height="188" rx="14" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="6 5" />
+      <path d="M 64 134 V 118 a 12 12 0 0 1 12 -12 h 16" stroke="#BFDBFE" stroke-width="2.8" />
+      <path d="M 283 106 h 16 a 12 12 0 0 1 12 12 v 16" stroke="#BFDBFE" stroke-width="2.8" />
+      <path d="M 311 274 v 16 a 12 12 0 0 1 -12 12 h -16" stroke="#BFDBFE" stroke-width="2.8" />
+      <path d="M 92 302 h -16 a 12 12 0 0 1 -12 -12 v -16" stroke="#BFDBFE" stroke-width="2.8" />
+    </g>
+    <line x1="78" y1="204" x2="297" y2="204" stroke="#DC2626" stroke-width="2.5" />
+    <text x="187" y="334" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">Layar Atas: Arahkan Barang ke Kamera</text>
+    <text x="187" y="354" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94A3B8">Deteksi engsel otomatis via MediaQuery.displayFeatures</text>
+    <rect x="0" y="390" width="375" height="32" fill="#0F172A" />
+    <line x1="0" y1="390" x2="375" y2="390" stroke="#64748B" stroke-width="1" />
+    <line x1="0" y1="422" x2="375" y2="422" stroke="#64748B" stroke-width="1" />
+    <line x1="0" y1="406" x2="375" y2="406" stroke="#94A3B8" stroke-width="1" stroke-dasharray="4 4" />
+    <g>
+      <rect x="104" y="395" width="167" height="22" rx="11.0" fill="#1E40AF" stroke="#BFDBFE" stroke-width="1" stroke-opacity="0.4" />
+      <text x="187.5" y="409.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#FFFFFF">Lipatan Engsel 90° (Tabletop)</text>
+    </g>
+    <rect x="0" y="422" width="375" height="390" fill="#F8FAFC" />
+    <rect x="14" y="434" width="347" height="38" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <text x="50" y="457" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#94A3B8">Cari barang non-barcode (beras, gas, plastik)...</text>
+    <g id="Icon_Search_14_434" fill="none" stroke="#94A3B8" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="32.88" cy="452.38" r="4.69" />
+      <path d="M 38.81 458.31 L 36.31 455.81" />
+    </g>
+    <rect x="14" y="482" width="347" height="92" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <text x="26" y="505" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">Beras Pandan 5kg (1×)</text>
+    <text x="348" y="505" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">Rp68.000</text>
+    <line x1="26" y1="518" x2="348" y2="518" stroke="#E2E8F0" />
+    <text x="26" y="542" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">Kopi Kapal Api 165g (2×)</text>
+    <text x="348" y="542" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">Rp25.000</text>
+    <text x="26" y="564" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1D63ED">Total: Rp93.000   ·   Kembalian: Rp7.000</text>
+    <g>
+      <rect x="14" y="584" width="80" height="28" rx="14.0" fill="#1D63ED" />
+      <text x="54.0" y="601.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF">Tunai</text>
+    </g>
+    <g>
+      <rect x="100" y="584" width="82" height="28" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+      <text x="141.0" y="601.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#64748B">Transfer</text>
+    </g>
+    <g>
+      <rect x="188" y="584" width="78" height="28" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+      <text x="227.0" y="601.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#64748B">QRIS</text>
+    </g>
+    <g>
+      <rect x="272" y="584" width="89" height="28" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+      <text x="316.5" y="601.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#64748B">Kasbon</text>
+    </g>
+    <g>
+      <rect x="14" y="622" width="108" height="28" rx="14.0" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1" />
+      <text x="68.0" y="639.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#1D63ED">Uang Pas</text>
+    </g>
+    <g>
+      <rect x="130" y="622" width="112" height="28" rx="14.0" fill="#1D63ED" />
+      <text x="186.0" y="639.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF">Rp100.000</text>
+    </g>
+    <g>
+      <rect x="250" y="622" width="111" height="28" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+      <text x="305.5" y="639.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#0F172A">Rp150.000</text>
+    </g>
+    <g>
+      <rect x="14" y="662" width="347" height="46" rx="12" fill="#1D63ED" />
+      <text x="104.92" y="689.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">Bayar &amp; Cetak Struk (Rp93.000)</text>
+      <g id="Icon_CTA_printer_662" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 87.67 688.75 H 86.42 a 1.25 1.25 0 0 1 -1.25 -1.25 v -3.12 a 1.25 1.25 0 0 1 1.25 -1.25 h 10 a 1.25 1.25 0 0 1 1.25 1.25 v 3.12 a 1.25 1.25 0 0 1 -1.25 1.25 h -1.25" />
+        <path d="M 87.67 683.12 V 679.38 a 0.62 0.62 0 0 1 0.62 -0.62 h 6.25 a 0.62 0.62 0 0 1 0.62 0.62 v 3.75" />
+        <rect x="87.67" y="686.25" width="7.5" height="5" rx="0.62" />
+      </g>
+    </g>
+    <g id="Bottom_Navigation">
+      <rect id="Bottom_Nav_Bg" x="0" y="748" width="375" height="64" fill="#FFFFFF" />
+      <line x1="0" y1="748" x2="375" y2="748" stroke="#E2E8F0" stroke-width="1" />
+      <g id="Nav_Tab_Kasir">
+        <rect x="20.88" y="754" width="52" height="28" rx="14" fill="#EFF6FF" />
+        <g id="Nav_Icon_Kasir" fill="none" stroke="#1D63ED" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="43.88" cy="774.75" r="0.75" />
+          <circle cx="52.12" cy="774.75" r="0.75" />
+          <path d="M 39.41 760.54 h 1.5 l 2 9.31 a 1.5 1.5 0 0 0 1.5 1.19 h 7.33 a 1.5 1.5 0 0 0 1.46 -1.18 l 1.24 -5.57 H 41.72" />
+        </g>
+        <text x="46.88" y="796" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1D63ED">Kasir</text>
+      </g>
+      <g id="Nav_Tab_Barang">
+        <g id="Nav_Icon_Barang" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 139.88 775.3 a 1.5 1.5 0 0 0 1.5 0 l 5.25 -3 A 1.5 1.5 0 0 0 147.38 771 V 765 a 1.5 1.5 0 0 0 -0.75 -1.3 l -5.25 -3 a 1.5 1.5 0 0 0 -1.5 0 l -5.25 3 A 1.5 1.5 0 0 0 133.88 765 v 6 a 1.5 1.5 0 0 0 0.75 1.3 z" />
+          <path d="M 140.62 775.5 V 768" />
+          <path d="M 134.09 764.25 L 140.62 768 L 147.16 764.25" />
+          <path d="M 137.25 762.2 L 144 766.07" />
+        </g>
+        <text x="140.62" y="796" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Barang</text>
+      </g>
+      <g id="Nav_Tab_Transaksi">
+        <g id="Nav_Icon_Transaksi" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 228.38 760.5 v 15 l 1.5 -0.75 l 1.5 0.75 l 1.5 -0.75 l 1.5 0.75 l 1.5 -0.75 l 1.5 0.75 l 1.5 -0.75 l 1.5 0.75 V 760.5 l -1.5 0.75 l -1.5 -0.75 l -1.5 0.75 l -1.5 -0.75 l -1.5 0.75 l -1.5 -0.75 l -1.5 0.75 Z" />
+          <path d="M 235.88 765 H 231.38" />
+          <path d="M 237.38 768 H 231.38" />
+          <path d="M 235.12 771 H 231.38" />
+        </g>
+        <text x="234.38" y="796" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Transaksi</text>
+      </g>
+      <g id="Nav_Tab_Profil">
+        <g id="Nav_Icon_Profil" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 333.38 774.75 v -1.5 a 3 3 0 0 0 -3 -3 H 325.88 a 3 3 0 0 0 -3 3 v 1.5" />
+          <circle cx="328.12" cy="764.25" r="3" />
+        </g>
+        <text x="328.12" y="796" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Profil</text>
+      </g>
+      <rect id="Home_Indicator" x="137.5" y="804" width="100" height="3.5" rx="1.75" fill="#E2E8F0" />
+    </g>
+    <rect x="0.5" y="0.5" width="374" height="811" rx="28" stroke="#E2E8F0" stroke-width="1" />
+  </g>
+</svg>

@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" fill="none">
+  <title>Adaptif — Tablet / HP Wide Split View (&gt;= 600 dp)</title>
+  <defs>
+    <clipPath id="screenClip">
+      <rect x="0" y="0" width="960" height="640" rx="28" />
+    </clipPath>
+  </defs>
+  <g id="Screen_Root" clip-path="url(#screenClip)">
+    <rect x="0" y="0" width="960" height="640" rx="28" fill="#F8FAFC" />
+    <g id="Status_Bar">
+      <rect id="Status_Bar_Bg" x="0" y="0" width="960" height="34" fill="#FFFFFF" />
+      <text id="Status_Time" x="24" y="22" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F172A">10:10</text>
+      <g id="Status_Signal">
+        <rect x="873" y="18" width="3" height="4" rx="1" fill="#0F172A" />
+        <rect x="877.5" y="16" width="3" height="6" rx="1" fill="#0F172A" />
+        <rect x="882" y="14" width="3" height="8" rx="1" fill="#0F172A" />
+        <rect x="886.5" y="12" width="3" height="10" rx="1" fill="#0F172A" />
+      </g>
+      <g id="Status_Wifi" fill="none" stroke="#0F172A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 900 22.33 h 0.01" />
+        <path d="M 893.33 14.88 a 10 10 0 0 1 13.33 0" />
+        <path d="M 895.33 17.57 a 6.67 6.67 0 0 1 9.33 0" />
+        <path d="M 897.67 19.95 a 3.33 3.33 0 0 1 4.67 0" />
+      </g>
+      <g id="Status_Battery">
+        <rect x="916.5" y="11.5" width="22" height="11" rx="3" fill="none" stroke="#0F172A" stroke-width="1.2" />
+        <rect x="918.5" y="13.5" width="15" height="7" rx="1.5" fill="#0F172A" />
+        <rect x="940" y="15" width="1.8" height="4" rx="0.9" fill="#0F172A" />
+      </g>
+    </g>
+    <rect x="0" y="34" width="76" height="606" fill="#FFFFFF" />
+    <line x1="76" y1="34" x2="76" y2="640" stroke="#E2E8F0" />
+    <rect x="18" y="50" width="40" height="40" rx="12" fill="#1D63ED" />
+    <text x="38" y="76" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="800" fill="#FFFFFF">N</text>
+    <rect x="12" y="118" width="52" height="54" rx="12" fill="#EFF6FF" />
+    <g id="Rail_Icon_Kasir" fill="none" stroke="#1D63ED" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="35" cy="142.75" r="0.75" />
+      <circle cx="43.25" cy="142.75" r="0.75" />
+      <path d="M 30.54 128.54 h 1.5 l 2 9.31 a 1.5 1.5 0 0 0 1.5 1.19 h 7.33 a 1.5 1.5 0 0 0 1.46 -1.18 l 1.24 -5.57 H 32.84" />
+    </g>
+    <text x="38" y="161" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#1D63ED">Kasir</text>
+    <g id="Rail_Icon_Barang" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 37.25 217.3 a 1.5 1.5 0 0 0 1.5 0 l 5.25 -3 A 1.5 1.5 0 0 0 44.75 213 V 207 a 1.5 1.5 0 0 0 -0.75 -1.3 l -5.25 -3 a 1.5 1.5 0 0 0 -1.5 0 l -5.25 3 A 1.5 1.5 0 0 0 31.25 207 v 6 a 1.5 1.5 0 0 0 0.75 1.3 z" />
+      <path d="M 38 217.5 V 210" />
+      <path d="M 31.47 206.25 L 38 210 L 44.53 206.25" />
+      <path d="M 34.62 204.2 L 41.38 208.06" />
+    </g>
+    <text x="38" y="235" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="500" fill="#94A3B8">Barang</text>
+    <g id="Rail_Icon_Transaksi" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 32 276.5 v 15 l 1.5 -0.75 l 1.5 0.75 l 1.5 -0.75 l 1.5 0.75 l 1.5 -0.75 l 1.5 0.75 l 1.5 -0.75 l 1.5 0.75 V 276.5 l -1.5 0.75 l -1.5 -0.75 l -1.5 0.75 l -1.5 -0.75 l -1.5 0.75 l -1.5 -0.75 l -1.5 0.75 Z" />
+      <path d="M 39.5 281 H 35" />
+      <path d="M 41 284 H 35" />
+      <path d="M 38.75 287 H 35" />
+    </g>
+    <text x="38" y="309" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="500" fill="#94A3B8">Transaksi</text>
+    <g id="Rail_Icon_Profil" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 43.25 364.75 v -1.5 a 3 3 0 0 0 -3 -3 H 35.75 a 3 3 0 0 0 -3 3 v 1.5" />
+      <circle cx="38" cy="354.25" r="3" />
+    </g>
+    <text x="38" y="383" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="500" fill="#94A3B8">Profil</text>
+    <text x="96" y="66" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#0F172A">Kasir POS — Tablet Split View (&gt;= 600 dp)</text>
+    <g>
+      <rect x="432" y="46" width="146" height="26" rx="13.0" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1" />
+      <text x="468.82" y="62.8" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#1D63ED">Master · BT Ready</text>
+      <g id="Icon_Tablet_BT" fill="none" stroke="#1D63ED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 455.32 56.5 L 460.32 61.5 L 457.82 64 V 54 L 460.32 56.5 L 455.32 61.5" />
+      </g>
+    </g>
+    <rect x="96" y="84" width="300" height="42" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <text x="132" y="109" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#94A3B8">Cari produk / scan barcode (FTS5)...</text>
+    <g id="Icon_Search_96_84" fill="none" stroke="#94A3B8" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="114.88" cy="104.38" r="4.69" />
+      <path d="M 120.81 110.31 L 118.31 107.81" />
+    </g>
+    <rect x="406" y="84" width="172" height="42" rx="10" fill="#0F172A" />
+    <text x="454" y="109" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#DCFCE7">Kamera Scan Aktif</text>
+    <circle cx="424" cy="105" r="5" fill="#DCFCE7" fill-opacity="0.25" />
+    <circle cx="424" cy="105" r="3" fill="#16A34A" />
+    <g id="Icon_Tablet_Cam" fill="none" stroke="#BFDBFE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 435.75 102.08 V 100.92 a 1.17 1.17 0 0 1 1.17 -1.17 h 1.17" />
+      <path d="M 443.92 99.75 h 1.17 a 1.17 1.17 0 0 1 1.17 1.17 v 1.17" />
+      <path d="M 446.25 107.92 v 1.17 a 1.17 1.17 0 0 1 -1.17 1.17 h -1.17" />
+      <path d="M 438.08 110.25 H 436.92 a 1.17 1.17 0 0 1 -1.17 -1.17 v -1.17" />
+      <line x1="438.67" y1="102.08" x2="438.67" y2="107.92" />
+      <line x1="441" y1="102.08" x2="441" y2="107.92" />
+      <line x1="443.33" y1="102.08" x2="443.33" y2="107.92" />
+    </g>
+    <g>
+      <rect x="96" y="138" width="70" height="28" rx="14.0" fill="#1D63ED" />
+      <text x="131.0" y="155.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Semua</text>
+    </g>
+    <g>
+      <rect x="174" y="138" width="82" height="28" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+      <text x="215.0" y="155.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#64748B">Sembako</text>
+    </g>
+    <g>
+      <rect x="264" y="138" width="82" height="28" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+      <text x="305.0" y="155.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#64748B">Minuman</text>
+    </g>
+    <g>
+      <rect x="354" y="138" width="88" height="28" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+      <text x="398.0" y="155.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#64748B">Kebutuhan</text>
+    </g>
+    <rect x="96" y="180" width="234" height="130" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <g id="TabCard_Icon_96_180">
+      <rect x="292" y="192" width="26" height="26" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+      <g id="Icon_package" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 304.42 210.68 a 1.17 1.17 0 0 0 1.17 0 l 4.08 -2.33 A 1.17 1.17 0 0 0 310.25 207.33 V 202.67 a 1.17 1.17 0 0 0 -0.58 -1.01 l -4.08 -2.33 a 1.17 1.17 0 0 0 -1.17 0 l -4.08 2.33 A 1.17 1.17 0 0 0 299.75 202.67 v 4.67 a 1.17 1.17 0 0 0 0.58 1.01 z" />
+        <path d="M 305 210.83 V 205" />
+        <path d="M 299.92 202.08 L 305 205 L 310.08 202.08" />
+        <path d="M 302.38 200.49 L 307.62 203.5" />
+      </g>
+    </g>
+    <g>
+      <rect x="108" y="192" width="68" height="20" rx="10.0" fill="#EFF6FF" />
+      <text x="142.0" y="205.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1D63ED">Ecer</text>
+    </g>
+    <text x="108" y="236" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Beras Pandan 5kg</text>
+    <text x="108" y="256" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Stok: 12 · Karung</text>
+    <text x="108" y="290" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#1D63ED">Rp68.000</text>
+    <g>
+      <rect x="272" y="270" width="44" height="28" rx="8" fill="#1D63ED" />
+      <g id="Icon_plus_272_270" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="289.92" y1="284" x2="298.08" y2="284" />
+        <line x1="294" y1="279.92" x2="294" y2="288.08" />
+      </g>
+    </g>
+    <rect x="342" y="180" width="234" height="130" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <g id="TabCard_Icon_342_180">
+      <rect x="538" y="192" width="26" height="26" rx="8" fill="#EFF6FF" />
+      <g id="Icon_layers" fill="none" stroke="#1D63ED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 551 199.17 L 545.17 202.08 L 551 205 L 556.83 202.08 Z" />
+        <path d="M 545.17 207.92 L 551 210.83 L 556.83 207.92" />
+        <path d="M 545.17 205 L 551 207.92 L 556.83 205" />
+      </g>
+    </g>
+    <g>
+      <rect x="354" y="192" width="68" height="20" rx="10.0" fill="#EFF6FF" />
+      <text x="388.0" y="205.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1D63ED">3 Satuan</text>
+    </g>
+    <text x="354" y="236" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Minyak Goreng 2L</text>
+    <text x="354" y="256" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Stok: 24 · Botol</text>
+    <text x="354" y="290" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#1D63ED">Rp34.000</text>
+    <g>
+      <rect x="518" y="270" width="44" height="28" rx="8" fill="#1D63ED" />
+      <g id="Icon_plus_518_270" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="535.92" y1="284" x2="544.08" y2="284" />
+        <line x1="540" y1="279.92" x2="540" y2="288.08" />
+      </g>
+    </g>
+    <rect x="96" y="324" width="234" height="130" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <g id="TabCard_Icon_96_324">
+      <rect x="292" y="336" width="26" height="26" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+      <g id="Icon_package" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 304.42 354.68 a 1.17 1.17 0 0 0 1.17 0 l 4.08 -2.33 A 1.17 1.17 0 0 0 310.25 351.33 V 346.67 a 1.17 1.17 0 0 0 -0.58 -1.01 l -4.08 -2.33 a 1.17 1.17 0 0 0 -1.17 0 l -4.08 2.33 A 1.17 1.17 0 0 0 299.75 346.67 v 4.67 a 1.17 1.17 0 0 0 0.58 1.01 z" />
+        <path d="M 305 354.83 V 349" />
+        <path d="M 299.92 346.08 L 305 349 L 310.08 346.08" />
+        <path d="M 302.38 344.49 L 307.62 347.5" />
+      </g>
+    </g>
+    <g>
+      <rect x="108" y="336" width="68" height="20" rx="10.0" fill="#EFF6FF" />
+      <text x="142.0" y="349.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1D63ED">Ecer</text>
+    </g>
+    <text x="108" y="380" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Kopi Kapal Api 165g</text>
+    <text x="108" y="400" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Stok: 40 · Pack</text>
+    <text x="108" y="434" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#1D63ED">Rp12.500</text>
+    <g>
+      <rect x="272" y="414" width="44" height="28" rx="8" fill="#1D63ED" />
+      <g id="Icon_plus_272_414" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="289.92" y1="428" x2="298.08" y2="428" />
+        <line x1="294" y1="423.92" x2="294" y2="432.08" />
+      </g>
+    </g>
+    <rect x="342" y="324" width="234" height="130" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <g id="TabCard_Icon_342_324">
+      <rect x="538" y="336" width="26" height="26" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+      <g id="Icon_package" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 550.42 354.68 a 1.17 1.17 0 0 0 1.17 0 l 4.08 -2.33 A 1.17 1.17 0 0 0 556.25 351.33 V 346.67 a 1.17 1.17 0 0 0 -0.58 -1.01 l -4.08 -2.33 a 1.17 1.17 0 0 0 -1.17 0 l -4.08 2.33 A 1.17 1.17 0 0 0 545.75 346.67 v 4.67 a 1.17 1.17 0 0 0 0.58 1.01 z" />
+        <path d="M 551 354.83 V 349" />
+        <path d="M 545.92 346.08 L 551 349 L 556.08 346.08" />
+        <path d="M 548.38 344.49 L 553.62 347.5" />
+      </g>
+    </g>
+    <g>
+      <rect x="354" y="336" width="68" height="20" rx="10.0" fill="#EFF6FF" />
+      <text x="388.0" y="349.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1D63ED">Ecer</text>
+    </g>
+    <text x="354" y="380" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Gas LPG 3kg Subsidi</text>
+    <text x="354" y="400" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Stok: 8 · Tabung</text>
+    <text x="354" y="434" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#1D63ED">Rp18.000</text>
+    <g>
+      <rect x="518" y="414" width="44" height="28" rx="8" fill="#1D63ED" />
+      <g id="Icon_plus_518_414" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="535.92" y1="428" x2="544.08" y2="428" />
+        <line x1="540" y1="423.92" x2="540" y2="432.08" />
+      </g>
+    </g>
+    <rect x="96" y="468" width="234" height="130" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <g id="TabCard_Icon_96_468">
+      <rect x="292" y="480" width="26" height="26" rx="8" fill="#FEF2F2" />
+      <g id="Icon_alert_triangle" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 310.68 496.5 L 306.01 488.33 a 1.17 1.17 0 0 0 -2.02 0 L 299.32 496.5 A 1.17 1.17 0 0 0 300.33 498.25 h 9.33 a 1.17 1.17 0 0 0 1.01 -1.75 Z" />
+        <line x1="305" y1="491.25" x2="305" y2="493.58" />
+        <path d="M 305 495.92 h 0.01" />
+      </g>
+    </g>
+    <g>
+      <rect x="108" y="480" width="68" height="20" rx="10.0" fill="#FEF2F2" />
+      <text x="142.0" y="493.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#DC2626">Menipis</text>
+    </g>
+    <text x="108" y="524" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Gula Pasir 1kg</text>
+    <text x="108" y="544" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Stok: 3 · Menipis</text>
+    <text x="108" y="578" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#1D63ED">Rp17.000</text>
+    <g>
+      <rect x="272" y="558" width="44" height="28" rx="8" fill="#1D63ED" />
+      <g id="Icon_plus_272_558" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="289.92" y1="572" x2="298.08" y2="572" />
+        <line x1="294" y1="567.92" x2="294" y2="576.08" />
+      </g>
+    </g>
+    <rect x="342" y="468" width="234" height="130" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <g id="TabCard_Icon_342_468">
+      <rect x="538" y="480" width="26" height="26" rx="8" fill="#EFF6FF" />
+      <g id="Icon_layers" fill="none" stroke="#1D63ED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 551 487.17 L 545.17 490.08 L 551 493 L 556.83 490.08 Z" />
+        <path d="M 545.17 495.92 L 551 498.83 L 556.83 495.92" />
+        <path d="M 545.17 493 L 551 495.92 L 556.83 493" />
+      </g>
+    </g>
+    <g>
+      <rect x="354" y="480" width="68" height="20" rx="10.0" fill="#EFF6FF" />
+      <text x="388.0" y="493.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1D63ED">Dus/Pcs</text>
+    </g>
+    <text x="354" y="524" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Indomie Goreng</text>
+    <text x="354" y="544" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Stok: 45 · Pcs</text>
+    <text x="354" y="578" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#1D63ED">Rp3.000</text>
+    <g>
+      <rect x="518" y="558" width="44" height="28" rx="8" fill="#1D63ED" />
+      <g id="Icon_plus_518_558" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="535.92" y1="572" x2="544.08" y2="572" />
+        <line x1="540" y1="567.92" x2="540" y2="576.08" />
+      </g>
+    </g>
+    <rect x="596" y="34" width="364" height="606" fill="#FFFFFF" />
+    <line x1="596" y1="34" x2="596" y2="640" stroke="#E2E8F0" />
+    <text x="616" y="68" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#0F172A">Keranjang &amp; Pembayaran</text>
+    <g>
+      <rect x="864" y="48" width="76" height="26" rx="13.0" fill="#FEF2F2" stroke="#DC2626" stroke-width="1" stroke-opacity="0.30" />
+      <text x="896.34" y="64.8" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#DC2626">Reset</text>
+      <g id="Icon_Tablet_Reset" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 881.27 61 a 4.31 4.31 0 1 0 4.31 -4.31 a 4.67 4.67 0 0 0 -3.23 1.31 L 881.27 59.08" />
+        <path d="M 881.27 56.69 v 2.4 h 2.4" />
+      </g>
+    </g>
+    <rect x="616" y="86" width="324" height="114" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+    <text x="630" y="112" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">Beras Pandan 5kg (1×)</text>
+    <text x="926" y="112" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">Rp68.000</text>
+    <line x1="630" y1="128" x2="926" y2="128" stroke="#E2E8F0" />
+    <text x="630" y="154" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">Kopi Kapal Api 165g (2×)</text>
+    <text x="926" y="154" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">Rp25.000</text>
+    <text x="630" y="184" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Subtotal: Rp93.000  ·  Diskon: Rp0</text>
+    <text x="616" y="232" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F172A">Total Bayar</text>
+    <text x="940" y="234" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#1D63ED">Rp93.000</text>
+    <g>
+      <rect x="616" y="254" width="74" height="34" rx="9" fill="#1D63ED" />
+      <text x="653.0" y="275.5" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Tunai</text>
+    </g>
+    <g>
+      <rect x="698" y="254" width="78" height="34" rx="9" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="737.0" y="275.5" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#64748B">Transfer</text>
+    </g>
+    <g>
+      <rect x="784" y="254" width="72" height="34" rx="9" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="820.0" y="275.5" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#64748B">QRIS</text>
+    </g>
+    <g>
+      <rect x="864" y="254" width="76" height="34" rx="9" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="902.0" y="275.5" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#64748B">Kasbon</text>
+    </g>
+    <g>
+      <text x="616" y="312" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">Uang Diterima</text>
+      <rect x="616" y="320" width="324" height="42" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="630" y="345" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0F172A">Rp100.000</text>
+    </g>
+    <g>
+      <rect x="616" y="376" width="100" height="28" rx="14.0" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1" />
+      <text x="666.0" y="393.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#1D63ED">Uang Pas</text>
+    </g>
+    <g>
+      <rect x="726" y="376" width="102" height="28" rx="14.0" fill="#1D63ED" />
+      <text x="777.0" y="393.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF">Rp100.000</text>
+    </g>
+    <g>
+      <rect x="838" y="376" width="102" height="28" rx="14.0" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+      <text x="889.0" y="393.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#0F172A">Rp150.000</text>
+    </g>
+    <rect x="616" y="420" width="324" height="48" rx="12" fill="#DCFCE7" stroke="#16A34A" stroke-width="1" stroke-opacity="0.35" />
+    <text x="632" y="449" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16A34A">Kembalian</text>
+    <text x="926" y="450" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#16A34A">Rp7.000</text>
+    <g>
+      <rect x="616" y="492" width="324" height="50" rx="12" fill="#1D63ED" />
+      <text x="698.54" y="521.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">Proses &amp; Cetak Struk Thermal</text>
+      <g id="Icon_CTA_printer_492" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 681.29 520.75 H 680.04 a 1.25 1.25 0 0 1 -1.25 -1.25 v -3.12 a 1.25 1.25 0 0 1 1.25 -1.25 h 10 a 1.25 1.25 0 0 1 1.25 1.25 v 3.12 a 1.25 1.25 0 0 1 -1.25 1.25 h -1.25" />
+        <path d="M 681.29 515.12 V 511.38 a 0.62 0.62 0 0 1 0.62 -0.62 h 6.25 a 0.62 0.62 0 0 1 0.62 0.62 v 3.75" />
+        <rect x="681.29" y="518.25" width="7.5" height="5" rx="0.62" />
+      </g>
+    </g>
+    <g>
+      <rect x="616" y="554" width="324" height="42" rx="12" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2" />
+      <text x="694.9" y="579.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1D63ED">Kirim Nota Digital ke WhatsApp</text>
+      <g id="Icon_CTA_message-circle_554" fill="none" stroke="#1D63ED" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 678.84 580 A 5.62 5.62 0 1 0 676.4 577.56 L 675.15 581.25 Z" />
+      </g>
+    </g>
+    <rect x="0.5" y="0.5" width="959" height="639" rx="28" stroke="#E2E8F0" stroke-width="1" />
+  </g>
+</svg>

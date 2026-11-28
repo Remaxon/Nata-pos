@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="375" height="812" viewBox="0 0 375 812" fill="none">
+  <title>Sub-Layar Profil — Koneksi Bluetooth Scanner &amp; Printer</title>
+  <defs>
+    <clipPath id="screenClip">
+      <rect x="0" y="0" width="375" height="812" rx="28" />
+    </clipPath>
+  </defs>
+  <g id="Screen_Root" clip-path="url(#screenClip)">
+    <rect x="0" y="0" width="375" height="812" rx="28" fill="#F8FAFC" />
+    <g id="Status_Bar">
+      <rect id="Status_Bar_Bg" x="0" y="0" width="375" height="34" fill="#FFFFFF" />
+      <text id="Status_Time" x="24" y="22" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F172A">10:10</text>
+      <g id="Status_Signal">
+        <rect x="288" y="18" width="3" height="4" rx="1" fill="#0F172A" />
+        <rect x="292.5" y="16" width="3" height="6" rx="1" fill="#0F172A" />
+        <rect x="297" y="14" width="3" height="8" rx="1" fill="#0F172A" />
+        <rect x="301.5" y="12" width="3" height="10" rx="1" fill="#0F172A" />
+      </g>
+      <g id="Status_Wifi" fill="none" stroke="#0F172A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 315 22.33 h 0.01" />
+        <path d="M 308.33 14.88 a 10 10 0 0 1 13.33 0" />
+        <path d="M 310.33 17.57 a 6.67 6.67 0 0 1 9.33 0" />
+        <path d="M 312.67 19.95 a 3.33 3.33 0 0 1 4.67 0" />
+      </g>
+      <g id="Status_Battery">
+        <rect x="331.5" y="11.5" width="22" height="11" rx="3" fill="none" stroke="#0F172A" stroke-width="1.2" />
+        <rect x="333.5" y="13.5" width="15" height="7" rx="1.5" fill="#0F172A" />
+        <rect x="355" y="15" width="1.8" height="4" rx="0.9" fill="#0F172A" />
+      </g>
+    </g>
+    <g id="Top_Header">
+      <rect x="0" y="34" width="375" height="58" fill="#FFFFFF" />
+      <line x1="0" y1="92" x2="375" y2="92" stroke="#E2E8F0" stroke-width="1" />
+      <rect x="14" y="47" width="32" height="32" rx="10" fill="#F8FAFC" stroke="#E2E8F0" />
+      <g id="Header_Polished_Back" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 32 67 L 28 63 L 32 59" />
+      </g>
+      <text x="56" y="58" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F172A">Scanner &amp; Printer BT</text>
+      <text x="56" y="76" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Kelola koneksi perangkat Bluetooth</text>
+      <rect x="251" y="49" width="110" height="28" rx="14" fill="#EFF6FF" stroke="#BFDBFE" />
+      <text x="276" y="67" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#1D63ED">Pindai Ulang</text>
+      <g id="Header_Polished_Rescan" fill="none" stroke="#1D63ED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 261.5 63 a 4.5 4.5 0 0 1 4.5 -4.5 a 4.88 4.88 0 0 1 3.37 1.37 L 270.5 61" />
+        <path d="M 270.5 58.5 v 2.5 h -2.5" />
+        <path d="M 270.5 63 a 4.5 4.5 0 0 1 -4.5 4.5 a 4.88 4.88 0 0 1 -3.37 -1.37 L 261.5 65" />
+        <path d="M 264 65 H 261.5 v 2.5" />
+      </g>
+    </g>
+    <text x="16" y="114" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">Perangkat Terhubung (2)</text>
+    <rect x="16" y="124" width="343" height="98" rx="14" fill="#FFFFFF" stroke="#16A34A" stroke-width="1" />
+    <g id="Badge_BT_Printer">
+      <rect x="28" y="136" width="36" height="36" rx="10" fill="#EFF6FF" />
+      <g id="Icon_printer" fill="none" stroke="#1D63ED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 41.5 158.5 H 40 a 1.5 1.5 0 0 1 -1.5 -1.5 v -3.75 a 1.5 1.5 0 0 1 1.5 -1.5 h 12 a 1.5 1.5 0 0 1 1.5 1.5 v 3.75 a 1.5 1.5 0 0 1 -1.5 1.5 h -1.5" />
+        <path d="M 41.5 151.75 V 147.25 a 0.75 0.75 0 0 1 0.75 -0.75 h 7.5 a 0.75 0.75 0 0 1 0.75 0.75 v 4.5" />
+        <rect x="41.5" y="155.5" width="9" height="6" rx="0.75" />
+      </g>
+    </g>
+    <text x="74" y="150" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">RPP02N Thermal 58mm</text>
+    <g>
+      <rect x="262" y="134" width="84" height="22" rx="11.0" fill="#DCFCE7" />
+      <text x="283" y="148.8" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#16A34A">Terhubung</text>
+      <circle cx="274" cy="145" r="3" fill="#16A34A" />
+    </g>
+    <text x="74" y="170" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" fill="#64748B">Printer Struk ESC/POS · MAC 66:22:11:AB:90</text>
+    <g>
+      <rect x="30" y="182" width="148" height="30" rx="8" fill="#1D63ED" />
+      <text x="72.03" y="201.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Test Print Struk</text>
+      <g id="Icon_CTA_printer_182" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 57.4 200.38 H 56.28 a 1.12 1.12 0 0 1 -1.12 -1.12 v -2.81 a 1.12 1.12 0 0 1 1.12 -1.12 h 9 a 1.12 1.12 0 0 1 1.12 1.12 v 2.81 a 1.12 1.12 0 0 1 -1.12 1.12 h -1.12" />
+        <path d="M 57.4 195.31 V 191.94 a 0.56 0.56 0 0 1 0.56 -0.56 h 5.62 a 0.56 0.56 0 0 1 0.56 0.56 v 3.38" />
+        <rect x="57.4" y="198.12" width="6.75" height="4.5" rx="0.56" />
+      </g>
+    </g>
+    <g>
+      <rect x="188" y="182" width="156" height="30" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.2" stroke-opacity="0.30" />
+      <text x="229.79" y="201.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#DC2626">Putuskan Koneksi</text>
+      <g id="Icon_CTA_bluetooth-off_182" fill="none" stroke="#DC2626" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 221.35 199.81 L 218.54 202.62 V 197 L 215.73 199.81" />
+        <path d="M 218.54 193.91 V 191.38 L 221.35 194.19 L 219.95 195.59" />
+        <line x1="213.48" y1="191.94" x2="223.6" y2="202.06" />
+      </g>
+    </g>
+    <rect x="16" y="234" width="343" height="86" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <g id="Badge_BT_Scanner">
+      <rect x="28" y="246" width="36" height="36" rx="10" fill="#EFF6FF" />
+      <g id="Icon_scan_barcode" fill="none" stroke="#1D63ED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 39.25 260.25 V 258.75 a 1.5 1.5 0 0 1 1.5 -1.5 h 1.5" />
+        <path d="M 49.75 257.25 h 1.5 a 1.5 1.5 0 0 1 1.5 1.5 v 1.5" />
+        <path d="M 52.75 267.75 v 1.5 a 1.5 1.5 0 0 1 -1.5 1.5 h -1.5" />
+        <path d="M 42.25 270.75 H 40.75 a 1.5 1.5 0 0 1 -1.5 -1.5 v -1.5" />
+        <line x1="43" y1="260.25" x2="43" y2="267.75" />
+        <line x1="46" y1="260.25" x2="46" y2="267.75" />
+        <line x1="49" y1="260.25" x2="49" y2="267.75" />
+      </g>
+    </g>
+    <text x="74" y="260" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">EPPOS Barcode Scanner BT</text>
+    <g>
+      <rect x="262" y="244" width="84" height="22" rx="11.0" fill="#DCFCE7" />
+      <text x="283" y="258.8" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#16A34A">Terhubung</text>
+      <circle cx="274" cy="255" r="3" fill="#16A34A" />
+    </g>
+    <text x="74" y="280" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.3" fill="#64748B">Mode HID/SPP · Siap scan di layar kasir</text>
+    <text x="74" y="302" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#1D63ED">Uji Scan Barcode</text>
+    <g id="Icon_Test_Scan_Arrow" fill="none" stroke="#1D63ED" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="166.6" y1="298.75" x2="173.9" y2="298.75" />
+      <path d="M 170.25 295.1 L 173.9 298.75 L 170.25 302.4" />
+    </g>
+    <rect x="16" y="336" width="343" height="56" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <g id="Badge_BT_Auto">
+      <rect x="28" y="348" width="32" height="32" rx="9" fill="#EFF6FF" />
+      <g id="Icon_bluetooth" fill="none" stroke="#1D63ED" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 40.67 360.67 L 47.33 367.33 L 44 370.67 V 357.33 L 47.33 360.67 L 40.67 367.33" />
+      </g>
+    </g>
+    <text x="70" y="362" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">Auto-Reconnect Bluetooth</text>
+    <text x="70" y="378" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748B">Sambung ulang otomatis saat aplikasi dibuka</text>
+    <rect x="300" y="352" width="44" height="24" rx="12" fill="#1D63ED" />
+    <circle cx="332" cy="364" r="9" fill="#FFFFFF" />
+    <text x="16" y="422" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">Perangkat Sekitar Tersedia</text>
+    <rect x="16" y="434" width="343" height="62" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <g id="Badge_BT_Avail1">
+      <rect x="28" y="448" width="34" height="34" rx="9" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+      <g id="Icon_printer" fill="none" stroke="#64748B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 40.75 469.25 H 39.33 a 1.42 1.42 0 0 1 -1.42 -1.42 v -3.54 a 1.42 1.42 0 0 1 1.42 -1.42 h 11.33 a 1.42 1.42 0 0 1 1.42 1.42 v 3.54 a 1.42 1.42 0 0 1 -1.42 1.42 h -1.42" />
+        <path d="M 40.75 462.88 V 458.62 a 0.71 0.71 0 0 1 0.71 -0.71 h 7.08 a 0.71 0.71 0 0 1 0.71 0.71 v 4.25" />
+        <rect x="40.75" y="466.42" width="8.5" height="5.67" rx="0.71" />
+      </g>
+    </g>
+    <text x="72" y="460" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">Panda PRJ-80B (80mm)</text>
+    <text x="72" y="478" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748B">Printer Thermal · Siap dipasangkan</text>
+    <g>
+      <rect x="262" y="449" width="84" height="32" rx="8" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2" />
+      <text x="304.0" y="469.5" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#1D63ED">Hubungkan</text>
+    </g>
+    <rect x="16" y="506" width="343" height="62" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <g id="Badge_BT_Avail2">
+      <rect x="28" y="520" width="34" height="34" rx="9" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+      <g id="Icon_scan_barcode" fill="none" stroke="#64748B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 38.62 533.46 V 532.04 a 1.42 1.42 0 0 1 1.42 -1.42 h 1.42" />
+        <path d="M 48.54 530.62 h 1.42 a 1.42 1.42 0 0 1 1.42 1.42 v 1.42" />
+        <path d="M 51.38 540.54 v 1.42 a 1.42 1.42 0 0 1 -1.42 1.42 h -1.42" />
+        <path d="M 41.46 543.38 H 40.04 a 1.42 1.42 0 0 1 -1.42 -1.42 v -1.42" />
+        <line x1="42.17" y1="533.46" x2="42.17" y2="540.54" />
+        <line x1="45" y1="533.46" x2="45" y2="540.54" />
+        <line x1="47.83" y1="533.46" x2="47.83" y2="540.54" />
+      </g>
+    </g>
+    <text x="72" y="532" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">Barcode Scanner VSC-2D</text>
+    <text x="72" y="550" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748B">Scanner 1D/2D · Siap dipasangkan</text>
+    <g>
+      <rect x="262" y="521" width="84" height="32" rx="8" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2" />
+      <text x="304.0" y="541.5" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#1D63ED">Hubungkan</text>
+    </g>
+    <rect id="Home_Indicator" x="120.5" y="799" width="134" height="5" rx="2.5" fill="#0F172A" />
+    <rect x="0.5" y="0.5" width="374" height="811" rx="28" stroke="#E2E8F0" stroke-width="1" />
+  </g>
+</svg>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="375" height="812" viewBox="0 0 375 812" fill="none">
+  <title>10 — Pembayaran Berhasil &amp; Struk</title>
+  <defs>
+    <clipPath id="screenClip">
+      <rect x="0" y="0" width="375" height="812" rx="28" />
+    </clipPath>
+  </defs>
+  <g id="Screen_Root" clip-path="url(#screenClip)">
+    <rect x="0" y="0" width="375" height="812" rx="28" fill="#F8FAFC" />
+    <g id="Status_Bar">
+      <rect id="Status_Bar_Bg" x="0" y="0" width="375" height="34" fill="#FFFFFF" />
+      <text id="Status_Time" x="24" y="22" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F172A">10:10</text>
+      <g id="Status_Signal">
+        <rect x="288" y="18" width="3" height="4" rx="1" fill="#0F172A" />
+        <rect x="292.5" y="16" width="3" height="6" rx="1" fill="#0F172A" />
+        <rect x="297" y="14" width="3" height="8" rx="1" fill="#0F172A" />
+        <rect x="301.5" y="12" width="3" height="10" rx="1" fill="#0F172A" />
+      </g>
+      <g id="Status_Wifi" fill="none" stroke="#0F172A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 315 22.33 h 0.01" />
+        <path d="M 308.33 14.88 a 10 10 0 0 1 13.33 0" />
+        <path d="M 310.33 17.57 a 6.67 6.67 0 0 1 9.33 0" />
+        <path d="M 312.67 19.95 a 3.33 3.33 0 0 1 4.67 0" />
+      </g>
+      <g id="Status_Battery">
+        <rect x="331.5" y="11.5" width="22" height="11" rx="3" fill="none" stroke="#0F172A" stroke-width="1.2" />
+        <rect x="333.5" y="13.5" width="15" height="7" rx="1.5" fill="#0F172A" />
+        <rect x="355" y="15" width="1.8" height="4" rx="0.9" fill="#0F172A" />
+      </g>
+    </g>
+    <rect x="0" y="34" width="375" height="778" fill="#0F172A" fill-opacity="0.45" />
+    <rect x="20" y="126" width="335" height="558" rx="22" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <circle id="Success_Outer_Ring" cx="187" cy="184" r="36" fill="#DCFCE7" fill-opacity="0.45" />
+    <circle cx="187" cy="184" r="28" fill="#DCFCE7" />
+    <path d="M175 184 L184 193 L201 175" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="187" y="236" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="800" fill="#0F172A">Pembayaran Berhasil</text>
+    <text x="187" y="256" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748B">No. Struk: NATA-00125 · 19 Nov 2026</text>
+    <rect x="38" y="276" width="299" height="178" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+    <text x="52" y="302" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#0F172A">Beras Pandan 5kg (1x)</text>
+    <text x="322" y="302" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A">Rp68.000</text>
+    <text x="52" y="324" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#0F172A">Kopi Kapal Api 165g (2x)</text>
+    <text x="322" y="324" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A">Rp25.000</text>
+    <line x1="52" y1="340" x2="322" y2="340" stroke="#E2E8F0" stroke-dasharray="4 3" />
+    <text x="52" y="364" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#64748B">Metode</text>
+    <text x="322" y="364" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A">Tunai</text>
+    <text x="52" y="388" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#64748B">Total</text>
+    <text x="322" y="388" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="800" fill="#1D63ED">Rp93.000</text>
+    <text x="52" y="412" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#64748B">Bayar</text>
+    <text x="322" y="412" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A">Rp100.000</text>
+    <text x="52" y="436" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#16A34A">Kembali</text>
+    <text x="322" y="436" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="800" fill="#16A34A">Rp7.000</text>
+    <g>
+      <rect x="38" y="474" width="144" height="42" rx="11" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2" />
+      <text x="86.25" y="499.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1D63ED">Cetak Struk</text>
+      <g id="Icon_CTA_printer_474" fill="none" stroke="#1D63ED" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 69.38 498.62 H 68.17 a 1.21 1.21 0 0 1 -1.21 -1.21 v -3.02 a 1.21 1.21 0 0 1 1.21 -1.21 h 9.67 a 1.21 1.21 0 0 1 1.21 1.21 v 3.02 a 1.21 1.21 0 0 1 -1.21 1.21 h -1.21" />
+        <path d="M 69.38 493.19 V 489.56 a 0.6 0.6 0 0 1 0.6 -0.6 h 6.04 a 0.6 0.6 0 0 1 0.6 0.6 v 3.62" />
+        <rect x="69.38" y="496.21" width="7.25" height="4.83" rx="0.6" />
+      </g>
+    </g>
+    <g>
+      <rect x="193" y="474" width="144" height="42" rx="11" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="251" y="499.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">Nota WA</text>
+      <g id="Icon_CTA_message-circle_474" fill="none" stroke="#16A34A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 235.27 499.83 A 5.44 5.44 0 1 0 232.92 497.48 L 231.71 501.04 Z" />
+      </g>
+    </g>
+    <g>
+      <rect x="38" y="532" width="299" height="48" rx="12" fill="#1D63ED" />
+      <text x="152.63" y="560.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">Transaksi Baru</text>
+      <g id="Icon_CTA_plus_532" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="134.75" y1="556" x2="143.5" y2="556" />
+        <line x1="139.13" y1="551.62" x2="139.13" y2="560.38" />
+      </g>
+    </g>
+    <g id="Icon_Stock_Deducted" fill="none" stroke="#16A34A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="100.5" cy="604" r="5.15" />
+      <path d="M 98.6 604.11 L 99.85 605.35 L 102.4 602.81" />
+    </g>
+    <text x="112" y="608" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#16A34A">Stok barang otomatis berkurang</text>
+    <rect id="Home_Indicator" x="120.5" y="799" width="134" height="5" rx="2.5" fill="#0F172A" />
+    <rect x="0.5" y="0.5" width="374" height="811" rx="28" stroke="#E2E8F0" stroke-width="1" />
+  </g>
+</svg>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="375" height="812" viewBox="0 0 375 812" fill="none">
+  <title>27 — Paket Langganan (Free vs Pro)</title>
+  <defs>
+    <clipPath id="screenClip">
+      <rect x="0" y="0" width="375" height="812" rx="28" />
+    </clipPath>
+  </defs>
+  <g id="Screen_Root" clip-path="url(#screenClip)">
+    <rect x="0" y="0" width="375" height="812" rx="28" fill="#F8FAFC" />
+    <g id="Status_Bar">
+      <rect id="Status_Bar_Bg" x="0" y="0" width="375" height="34" fill="#FFFFFF" />
+      <text id="Status_Time" x="24" y="22" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F172A">10:10</text>
+      <g id="Status_Signal">
+        <rect x="288" y="18" width="3" height="4" rx="1" fill="#0F172A" />
+        <rect x="292.5" y="16" width="3" height="6" rx="1" fill="#0F172A" />
+        <rect x="297" y="14" width="3" height="8" rx="1" fill="#0F172A" />
+        <rect x="301.5" y="12" width="3" height="10" rx="1" fill="#0F172A" />
+      </g>
+      <g id="Status_Wifi" fill="none" stroke="#0F172A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 315 22.33 h 0.01" />
+        <path d="M 308.33 14.88 a 10 10 0 0 1 13.33 0" />
+        <path d="M 310.33 17.57 a 6.67 6.67 0 0 1 9.33 0" />
+        <path d="M 312.67 19.95 a 3.33 3.33 0 0 1 4.67 0" />
+      </g>
+      <g id="Status_Battery">
+        <rect x="331.5" y="11.5" width="22" height="11" rx="3" fill="none" stroke="#0F172A" stroke-width="1.2" />
+        <rect x="333.5" y="13.5" width="15" height="7" rx="1.5" fill="#0F172A" />
+        <rect x="355" y="15" width="1.8" height="4" rx="0.9" fill="#0F172A" />
+      </g>
+    </g>
+    <g id="Top_Header">
+      <rect x="0" y="34" width="375" height="58" fill="#FFFFFF" />
+      <line x1="0" y1="92" x2="375" y2="92" stroke="#E2E8F0" stroke-width="1" />
+      <rect x="14" y="47" width="32" height="32" rx="10" fill="#F8FAFC" stroke="#E2E8F0" />
+      <g id="Header_Polished_Back" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 32 67 L 28 63 L 32 59" />
+      </g>
+      <text x="56" y="58" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F172A">Paket Langganan</text>
+      <text x="56" y="76" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Pilih paket sesuai kebutuhan toko</text>
+    </g>
+    <rect x="16" y="108" width="343" height="212" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <text x="32" y="138" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#0F172A">Plan Free</text>
+    <g>
+      <rect x="282" y="120" width="62" height="24" rx="12.0" fill="#DCFCE7" />
+      <text x="313.0" y="135.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#16A34A">Aktif</text>
+    </g>
+    <g id="Icon_Plan_Check_170" fill="none" stroke="#16A34A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="38.75" cy="165.75" r="5.34" />
+      <path d="M 36.78 165.86 L 38.08 167.16 L 40.72 164.51" />
+    </g>
+    <text x="52" y="170" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#0F172A">1 Perangkat Full Offline (SQLite Lokal)</text>
+    <g id="Icon_Plan_Check_196" fill="none" stroke="#16A34A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="38.75" cy="191.75" r="5.34" />
+      <path d="M 36.78 191.86 L 38.08 193.16 L 40.72 190.51" />
+    </g>
+    <text x="52" y="196" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#0F172A">Tanpa Daftar Akun Cloud</text>
+    <g id="Icon_Plan_Check_222" fill="none" stroke="#16A34A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="38.75" cy="217.75" r="5.34" />
+      <path d="M 36.78 217.86 L 38.08 219.16 L 40.72 216.51" />
+    </g>
+    <text x="52" y="222" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#0F172A">Kasir, Stok, Multi-Satuan &amp; Buku Kasbon</text>
+    <g id="Icon_Plan_Check_248" fill="none" stroke="#16A34A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="38.75" cy="243.75" r="5.34" />
+      <path d="M 36.78 243.86 L 38.08 245.16 L 40.72 242.51" />
+    </g>
+    <text x="52" y="248" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#0F172A">Cetak Struk Bluetooth &amp; Nota WhatsApp</text>
+    <g id="Icon_Plan_Check_274" fill="none" stroke="#16A34A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="38.75" cy="269.75" r="5.34" />
+      <path d="M 36.78 269.86 L 38.08 271.16 L 40.72 268.51" />
+    </g>
+    <text x="52" y="274" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#0F172A">Laporan Laba/Rugi Lokal &amp; Ekspor</text>
+    <rect x="16" y="336" width="343" height="250" rx="16" fill="#EFF6FF" stroke="#1D63ED" stroke-width="1" />
+    <text x="32" y="368" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#1D63ED">Plan Pro</text>
+    <g>
+      <rect x="244" y="348" width="100" height="24" rx="12.0" fill="#1D63ED" />
+      <text x="294.0" y="363.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF">Rekomendasi</text>
+    </g>
+    <g id="Icon_Plan_Check_402" fill="none" stroke="#1D63ED" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="38.75" cy="397.75" r="5.34" />
+      <path d="M 36.78 397.86 L 38.08 399.16 L 40.72 396.51" />
+    </g>
+    <text x="52" y="402" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A">Multi-Perangkat Bersamaan (HP/Tablet/PC)</text>
+    <g id="Icon_Plan_Check_428" fill="none" stroke="#1D63ED" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="38.75" cy="423.75" r="5.34" />
+      <path d="M 36.78 423.86 L 38.08 425.16 L 40.72 422.51" />
+    </g>
+    <text x="52" y="428" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A">Auto Backup &amp; Sync Cloud (PostgreSQL)</text>
+    <g id="Icon_Plan_Check_454" fill="none" stroke="#1D63ED" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="38.75" cy="449.75" r="5.34" />
+      <path d="M 36.78 449.86 L 38.08 451.16 L 40.72 448.51" />
+    </g>
+    <text x="52" y="454" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A">Pantau Log Kasir Jarak Jauh</text>
+    <g id="Icon_Plan_Check_480" fill="none" stroke="#1D63ED" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="38.75" cy="475.75" r="5.34" />
+      <path d="M 36.78 475.86 L 38.08 477.16 L 40.72 474.51" />
+    </g>
+    <text x="52" y="480" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A">Pemulihan Data Aman Saat Ganti HP</text>
+    <g id="Icon_Plan_Check_506" fill="none" stroke="#1D63ED" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="38.75" cy="501.75" r="5.34" />
+      <path d="M 36.78 501.86 L 38.08 503.16 L 40.72 500.51" />
+    </g>
+    <text x="52" y="506" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A">Dukungan Prioritas</text>
+    <text x="32" y="564" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748B">Fitur Cloud aktif otomatis setelah upgrade ke Plan Pro</text>
+    <g>
+      <rect x="16" y="686" width="343" height="50" rx="12" fill="#1D63ED" />
+      <text x="124.55" y="715.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">Aktifkan Plan Pro</text>
+      <g id="Icon_CTA_arrow-up-right_686" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 239.83 707.88 h 6.25 v 6.25" />
+        <line x1="239.83" y1="714.12" x2="246.08" y2="707.88" />
+      </g>
+    </g>
+    <rect id="Home_Indicator" x="120.5" y="799" width="134" height="5" rx="2.5" fill="#0F172A" />
+    <rect x="0.5" y="0.5" width="374" height="811" rx="28" stroke="#E2E8F0" stroke-width="1" />
+  </g>
+</svg>

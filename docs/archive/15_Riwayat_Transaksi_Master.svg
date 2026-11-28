@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="375" height="812" viewBox="0 0 375 812" fill="none">
+  <title>15 — Riwayat Transaksi (Master)</title>
+  <defs>
+    <clipPath id="screenClip">
+      <rect x="0" y="0" width="375" height="812" rx="28" />
+    </clipPath>
+  </defs>
+  <g id="Screen_Root" clip-path="url(#screenClip)">
+    <rect x="0" y="0" width="375" height="812" rx="28" fill="#F8FAFC" />
+    <g id="Status_Bar">
+      <rect id="Status_Bar_Bg" x="0" y="0" width="375" height="34" fill="#FFFFFF" />
+      <text id="Status_Time" x="24" y="22" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F172A">10:10</text>
+      <g id="Status_Signal">
+        <rect x="288" y="18" width="3" height="4" rx="1" fill="#0F172A" />
+        <rect x="292.5" y="16" width="3" height="6" rx="1" fill="#0F172A" />
+        <rect x="297" y="14" width="3" height="8" rx="1" fill="#0F172A" />
+        <rect x="301.5" y="12" width="3" height="10" rx="1" fill="#0F172A" />
+      </g>
+      <g id="Status_Wifi" fill="none" stroke="#0F172A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 315 22.33 h 0.01" />
+        <path d="M 308.33 14.88 a 10 10 0 0 1 13.33 0" />
+        <path d="M 310.33 17.57 a 6.67 6.67 0 0 1 9.33 0" />
+        <path d="M 312.67 19.95 a 3.33 3.33 0 0 1 4.67 0" />
+      </g>
+      <g id="Status_Battery">
+        <rect x="331.5" y="11.5" width="22" height="11" rx="3" fill="none" stroke="#0F172A" stroke-width="1.2" />
+        <rect x="333.5" y="13.5" width="15" height="7" rx="1.5" fill="#0F172A" />
+        <rect x="355" y="15" width="1.8" height="4" rx="0.9" fill="#0F172A" />
+      </g>
+    </g>
+    <g id="Top_Header">
+      <rect x="0" y="34" width="375" height="58" fill="#FFFFFF" />
+      <line x1="0" y1="92" x2="375" y2="92" stroke="#E2E8F0" stroke-width="1" />
+      <text x="18" y="58" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F172A">Riwayat &amp; Kasbon</text>
+      <text x="18" y="76" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Mode Master · Akses Penuh</text>
+      <rect x="287" y="49" width="74" height="28" rx="14" fill="#EFF6FF" stroke="#BFDBFE" />
+      <text x="312" y="67" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#1D63ED">Master</text>
+      <g id="Header_Polished_MasterBadge" fill="none" stroke="#1D63ED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 306 63.5 c 0 2.5 -1.75 3.75 -3.83 4.47 a 0.5 0.5 0 0 1 -0.34 -0.01 C 299.75 67.25 298 66 298 63.5 V 60 a 0.5 0.5 0 0 1 0.5 -0.5 c 1 0 2.25 -0.6 3.12 -1.36 a 0.58 0.58 0 0 1 0.76 0 C 303.25 58.91 304.5 59.5 305.5 59.5 a 0.5 0.5 0 0 1 0.5 0.5 z" />
+        <path d="M 300.5 63 L 301.5 64 L 303.5 62" />
+      </g>
+    </g>
+    <rect x="16" y="104" width="343" height="38" rx="11" fill="#FFFFFF" stroke="#E2E8F0" />
+    <rect x="20" y="108" width="166" height="30" rx="8" fill="#1D63ED" />
+    <text x="103" y="127" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Riwayat</text>
+    <text x="272" y="127" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#64748B">Kasbon</text>
+    <g>
+      <rect x="16" y="152" width="74" height="28" rx="14.0" fill="#1D63ED" />
+      <text x="53.0" y="169.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Hari Ini</text>
+    </g>
+    <g>
+      <rect x="98" y="152" width="68" height="28" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+      <text x="132.0" y="169.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#64748B">7 Hari</text>
+    </g>
+    <g>
+      <rect x="174" y="152" width="64" height="28" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+      <text x="206.0" y="169.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#64748B">Bulan</text>
+    </g>
+    <g>
+      <rect x="246" y="152" width="58" height="28" rx="14.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+      <text x="275.0" y="169.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#64748B">Void</text>
+    </g>
+    <rect x="16" y="194" width="343" height="68" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <g id="Tx_Icon_194">
+      <rect x="26" y="211" width="34" height="34" rx="9" fill="#EFF6FF" />
+      <g id="Icon_receipt_text" fill="none" stroke="#1D63ED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 37.33 220.92 v 14.17 l 1.42 -0.71 l 1.42 0.71 l 1.42 -0.71 l 1.42 0.71 l 1.42 -0.71 l 1.42 0.71 l 1.42 -0.71 l 1.42 0.71 V 220.92 l -1.42 0.71 l -1.42 -0.71 l -1.42 0.71 l -1.42 -0.71 l -1.42 0.71 l -1.42 -0.71 l -1.42 0.71 Z" />
+        <path d="M 44.42 225.17 H 40.17" />
+        <path d="M 45.83 228 H 40.17" />
+        <path d="M 43.71 230.83 H 40.17" />
+      </g>
+    </g>
+    <text x="68" y="222" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">NATA-00125</text>
+    <g>
+      <rect x="160" y="207" width="60" height="20" rx="10.0" fill="#EFF6FF" />
+      <text x="190" y="220.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1D63ED">Tunai</text>
+    </g>
+    <text x="68" y="244" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">19 Nov · 10:05 · Budi</text>
+    <text x="344" y="232" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Rp93.000</text>
+    <rect x="16" y="272" width="343" height="68" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <g id="Tx_Icon_272">
+      <rect x="26" y="289" width="34" height="34" rx="9" fill="#DCFCE7" />
+      <g id="Icon_receipt_text" fill="none" stroke="#16A34A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 37.33 298.92 v 14.17 l 1.42 -0.71 l 1.42 0.71 l 1.42 -0.71 l 1.42 0.71 l 1.42 -0.71 l 1.42 0.71 l 1.42 -0.71 l 1.42 0.71 V 298.92 l -1.42 0.71 l -1.42 -0.71 l -1.42 0.71 l -1.42 -0.71 l -1.42 0.71 l -1.42 -0.71 l -1.42 0.71 Z" />
+        <path d="M 44.42 303.17 H 40.17" />
+        <path d="M 45.83 306 H 40.17" />
+        <path d="M 43.71 308.83 H 40.17" />
+      </g>
+    </g>
+    <text x="68" y="300" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">NATA-00124</text>
+    <g>
+      <rect x="160" y="285" width="60" height="20" rx="10.0" fill="#DCFCE7" />
+      <text x="190" y="298.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#16A34A">QRIS</text>
+    </g>
+    <text x="68" y="322" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">19 Nov · 09:48 · Siti</text>
+    <text x="344" y="310" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Rp75.000</text>
+    <rect x="16" y="350" width="343" height="68" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <g id="Tx_Icon_350">
+      <rect x="26" y="367" width="34" height="34" rx="9" fill="#EFF6FF" />
+      <g id="Icon_receipt_text" fill="none" stroke="#1D63ED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 37.33 376.92 v 14.17 l 1.42 -0.71 l 1.42 0.71 l 1.42 -0.71 l 1.42 0.71 l 1.42 -0.71 l 1.42 0.71 l 1.42 -0.71 l 1.42 0.71 V 376.92 l -1.42 0.71 l -1.42 -0.71 l -1.42 0.71 l -1.42 -0.71 l -1.42 0.71 l -1.42 -0.71 l -1.42 0.71 Z" />
+        <path d="M 44.42 381.17 H 40.17" />
+        <path d="M 45.83 384 H 40.17" />
+        <path d="M 43.71 386.83 H 40.17" />
+      </g>
+    </g>
+    <text x="68" y="378" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">NATA-00123</text>
+    <g>
+      <rect x="160" y="363" width="60" height="20" rx="10.0" fill="#EFF6FF" />
+      <text x="190" y="376.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1D63ED">Transfer</text>
+    </g>
+    <text x="68" y="400" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">19 Nov · 09:15 · Budi</text>
+    <text x="344" y="388" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Rp42.000</text>
+    <rect x="16" y="428" width="343" height="68" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <g id="Tx_Icon_428">
+      <rect x="26" y="445" width="34" height="34" rx="9" fill="#FEF2F2" />
+      <g id="Icon_receipt_text" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 37.33 454.92 v 14.17 l 1.42 -0.71 l 1.42 0.71 l 1.42 -0.71 l 1.42 0.71 l 1.42 -0.71 l 1.42 0.71 l 1.42 -0.71 l 1.42 0.71 V 454.92 l -1.42 0.71 l -1.42 -0.71 l -1.42 0.71 l -1.42 -0.71 l -1.42 0.71 l -1.42 -0.71 l -1.42 0.71 Z" />
+        <path d="M 44.42 459.17 H 40.17" />
+        <path d="M 45.83 462 H 40.17" />
+        <path d="M 43.71 464.83 H 40.17" />
+      </g>
+    </g>
+    <text x="68" y="456" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">NATA-00122</text>
+    <g>
+      <rect x="160" y="441" width="60" height="20" rx="10.0" fill="#FEF2F2" />
+      <text x="190" y="454.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#DC2626">Void</text>
+    </g>
+    <text x="68" y="478" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">19 Nov · 08:50 · Master</text>
+    <text x="344" y="466" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#DC2626">Rp55.000</text>
+    <rect x="16" y="506" width="343" height="68" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <g id="Tx_Icon_506">
+      <rect x="26" y="523" width="34" height="34" rx="9" fill="#EFF6FF" />
+      <g id="Icon_receipt_text" fill="none" stroke="#1D63ED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 37.33 532.92 v 14.17 l 1.42 -0.71 l 1.42 0.71 l 1.42 -0.71 l 1.42 0.71 l 1.42 -0.71 l 1.42 0.71 l 1.42 -0.71 l 1.42 0.71 V 532.92 l -1.42 0.71 l -1.42 -0.71 l -1.42 0.71 l -1.42 -0.71 l -1.42 0.71 l -1.42 -0.71 l -1.42 0.71 Z" />
+        <path d="M 44.42 537.17 H 40.17" />
+        <path d="M 45.83 540 H 40.17" />
+        <path d="M 43.71 542.83 H 40.17" />
+      </g>
+    </g>
+    <text x="68" y="534" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">NATA-00121</text>
+    <g>
+      <rect x="160" y="519" width="60" height="20" rx="10.0" fill="#EFF6FF" />
+      <text x="190" y="532.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1D63ED">Tunai</text>
+    </g>
+    <text x="68" y="556" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">19 Nov · 08:20 · Siti</text>
+    <text x="344" y="544" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Rp120.000</text>
+    <text x="187" y="616" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">Ketuk transaksi untuk lihat detail struk atau void (Master)</text>
+    <g id="Bottom_Navigation">
+      <rect id="Bottom_Nav_Bg" x="0" y="748" width="375" height="64" fill="#FFFFFF" />
+      <line x1="0" y1="748" x2="375" y2="748" stroke="#E2E8F0" stroke-width="1" />
+      <g id="Nav_Tab_Kasir">
+        <g id="Nav_Icon_Kasir" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="43.88" cy="774.75" r="0.75" />
+          <circle cx="52.12" cy="774.75" r="0.75" />
+          <path d="M 39.41 760.54 h 1.5 l 2 9.31 a 1.5 1.5 0 0 0 1.5 1.19 h 7.33 a 1.5 1.5 0 0 0 1.46 -1.18 l 1.24 -5.57 H 41.72" />
+        </g>
+        <text x="46.88" y="796" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Kasir</text>
+      </g>
+      <g id="Nav_Tab_Barang">
+        <g id="Nav_Icon_Barang" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 139.88 775.3 a 1.5 1.5 0 0 0 1.5 0 l 5.25 -3 A 1.5 1.5 0 0 0 147.38 771 V 765 a 1.5 1.5 0 0 0 -0.75 -1.3 l -5.25 -3 a 1.5 1.5 0 0 0 -1.5 0 l -5.25 3 A 1.5 1.5 0 0 0 133.88 765 v 6 a 1.5 1.5 0 0 0 0.75 1.3 z" />
+          <path d="M 140.62 775.5 V 768" />
+          <path d="M 134.09 764.25 L 140.62 768 L 147.16 764.25" />
+          <path d="M 137.25 762.2 L 144 766.07" />
+        </g>
+        <text x="140.62" y="796" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Barang</text>
+      </g>
+      <g id="Nav_Tab_Transaksi">
+        <rect x="208.38" y="754" width="52" height="28" rx="14" fill="#EFF6FF" />
+        <g id="Nav_Icon_Transaksi" fill="none" stroke="#1D63ED" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 228.38 760.5 v 15 l 1.5 -0.75 l 1.5 0.75 l 1.5 -0.75 l 1.5 0.75 l 1.5 -0.75 l 1.5 0.75 l 1.5 -0.75 l 1.5 0.75 V 760.5 l -1.5 0.75 l -1.5 -0.75 l -1.5 0.75 l -1.5 -0.75 l -1.5 0.75 l -1.5 -0.75 l -1.5 0.75 Z" />
+          <path d="M 235.88 765 H 231.38" />
+          <path d="M 237.38 768 H 231.38" />
+          <path d="M 235.12 771 H 231.38" />
+        </g>
+        <text x="234.38" y="796" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1D63ED">Transaksi</text>
+      </g>
+      <g id="Nav_Tab_Profil">
+        <g id="Nav_Icon_Profil" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 333.38 774.75 v -1.5 a 3 3 0 0 0 -3 -3 H 325.88 a 3 3 0 0 0 -3 3 v 1.5" />
+          <circle cx="328.12" cy="764.25" r="3" />
+        </g>
+        <text x="328.12" y="796" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#94A3B8">Profil</text>
+      </g>
+      <rect id="Home_Indicator" x="137.5" y="804" width="100" height="3.5" rx="1.75" fill="#E2E8F0" />
+    </g>
+    <rect x="0.5" y="0.5" width="374" height="811" rx="28" stroke="#E2E8F0" stroke-width="1" />
+  </g>
+</svg>

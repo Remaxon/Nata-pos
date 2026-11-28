@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="375" height="812" viewBox="0 0 375 812" fill="none">
+  <title>Revisi 06 — Checkout + Transfer &amp; Input Diskon</title>
+  <defs>
+    <clipPath id="screenClip">
+      <rect x="0" y="0" width="375" height="812" rx="28" />
+    </clipPath>
+  </defs>
+  <g id="Screen_Root" clip-path="url(#screenClip)">
+    <rect x="0" y="0" width="375" height="812" rx="28" fill="#F8FAFC" />
+    <g id="Status_Bar">
+      <rect id="Status_Bar_Bg" x="0" y="0" width="375" height="34" fill="#FFFFFF" />
+      <text id="Status_Time" x="24" y="22" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F172A">10:10</text>
+      <g id="Status_Signal">
+        <rect x="288" y="18" width="3" height="4" rx="1" fill="#0F172A" />
+        <rect x="292.5" y="16" width="3" height="6" rx="1" fill="#0F172A" />
+        <rect x="297" y="14" width="3" height="8" rx="1" fill="#0F172A" />
+        <rect x="301.5" y="12" width="3" height="10" rx="1" fill="#0F172A" />
+      </g>
+      <g id="Status_Wifi" fill="none" stroke="#0F172A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 315 22.33 h 0.01" />
+        <path d="M 308.33 14.88 a 10 10 0 0 1 13.33 0" />
+        <path d="M 310.33 17.57 a 6.67 6.67 0 0 1 9.33 0" />
+        <path d="M 312.67 19.95 a 3.33 3.33 0 0 1 4.67 0" />
+      </g>
+      <g id="Status_Battery">
+        <rect x="331.5" y="11.5" width="22" height="11" rx="3" fill="none" stroke="#0F172A" stroke-width="1.2" />
+        <rect x="333.5" y="13.5" width="15" height="7" rx="1.5" fill="#0F172A" />
+        <rect x="355" y="15" width="1.8" height="4" rx="0.9" fill="#0F172A" />
+      </g>
+    </g>
+    <rect x="0" y="34" width="375" height="778" fill="#0F172A" fill-opacity="0.45" />
+    <rect x="0" y="130" width="375" height="682" rx="24" fill="#FFFFFF" />
+    <rect x="165" y="142" width="45" height="4" rx="2" fill="#E2E8F0" />
+    <text x="20" y="174" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F172A">Keranjang &amp; Checkout</text>
+    <g id="Btn_Close_Checkout">
+      <rect x="327" y="155" width="28" height="28" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+      <g id="Icon_x" fill="none" stroke="#64748B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="344.5" y1="165.5" x2="337.5" y2="172.5" />
+        <line x1="337.5" y1="165.5" x2="344.5" y2="172.5" />
+      </g>
+    </g>
+    <rect x="20" y="190" width="335" height="92" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+    <text x="34" y="216" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">Beras Pandan 5kg</text>
+    <text x="34" y="232" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">1 × Rp68.000</text>
+    <text x="340" y="222" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">Rp68.000</text>
+    <line x1="34" y1="244" x2="340" y2="244" stroke="#E2E8F0" />
+    <text x="34" y="264" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">Kopi Kapal Api 165g</text>
+    <text x="34" y="278" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748B">2 × Rp12.500</text>
+    <text x="340" y="270" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">Rp25.000</text>
+    <text x="20" y="308" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#64748B">Subtotal</text>
+    <text x="355" y="308" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A">Rp93.000</text>
+    <text x="20" y="336" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A">Potongan / Diskon</text>
+    <rect x="165" y="318" width="118" height="30" rx="8" fill="#FFFFFF" stroke="#1D63ED" stroke-width="1" />
+    <text x="176" y="337" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1D63ED">- Rp3.000</text>
+    <g>
+      <rect x="290" y="318" width="65" height="30" rx="15.0" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1" />
+      <text x="322.5" y="336.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#1D63ED">Rp | %</text>
+    </g>
+    <line x1="20" y1="362" x2="355" y2="362" stroke="#E2E8F0" />
+    <text x="20" y="388" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F172A">Total Bayar</text>
+    <text x="355" y="388" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="800" fill="#1D63ED">Rp90.000</text>
+    <text x="20" y="422" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">Metode Pembayaran (4 Opsi)</text>
+    <g>
+      <rect x="20" y="434" width="78" height="38" rx="10" fill="#1D63ED" />
+      <text x="52.72" y="457.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#FFFFFF">Tunai</text>
+      <g id="Icon_Pay_Tunai" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="36.76" y="449.88" width="10.42" height="6.25" rx="1.04" />
+        <circle cx="41.97" cy="453" r="1.04" />
+        <path d="M 38.85 453 h 0.01" />
+        <path d="M 45.1 453 h 0.01" />
+      </g>
+    </g>
+    <g>
+      <rect x="105" y="434" width="82" height="38" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2" />
+      <text x="131.79" y="457.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1D63ED">Transfer</text>
+      <g id="Icon_Pay_Transfer" fill="none" stroke="#1D63ED" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="116.35" y1="458.21" x2="125.72" y2="458.21" />
+        <line x1="117.91" y1="456.12" x2="117.91" y2="452.48" />
+        <line x1="120" y1="456.12" x2="120" y2="452.48" />
+        <line x1="122.08" y1="456.12" x2="122.08" y2="452.48" />
+        <line x1="124.16" y1="456.12" x2="124.16" y2="452.48" />
+        <path d="M 121.04 447.79 L 125.2 450.4 H 116.87 Z" />
+      </g>
+    </g>
+    <g>
+      <rect x="194" y="434" width="76" height="38" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="227.56" y="457.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#64748B">QRIS</text>
+      <g id="Icon_Pay_QRIS" fill="none" stroke="#64748B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="212.12" y="448.31" width="3.12" height="3.12" rx="0.52" />
+        <rect x="218.38" y="448.31" width="3.12" height="3.12" rx="0.52" />
+        <rect x="212.12" y="454.56" width="3.12" height="3.12" rx="0.52" />
+        <path d="M 221.5 455.08 h -1.56 a 1.04 1.04 0 0 0 -1.04 1.04 v 1.56" />
+        <path d="M 221.5 457.69 h 0.01" />
+        <path d="M 216.81 450.4 v 1.56 a 1.04 1.04 0 0 1 -1.04 1.04 H 214.21" />
+        <path d="M 216.81 454.56 v 3.12" />
+        <path d="M 218.9 453 h 2.6" />
+      </g>
+    </g>
+    <g>
+      <rect x="277" y="434" width="78" height="38" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="305.24" y="457.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#64748B">Kasbon</text>
+      <g id="Icon_Pay_Kasbon" fill="none" stroke="#64748B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 289.28 448.31 h 3.12 a 2.08 2.08 0 0 1 2.08 2.08 v 7.29 a 1.56 1.56 0 0 0 -1.56 -1.56 H 289.28 z" />
+        <path d="M 299.7 448.31 h -3.12 a 2.08 2.08 0 0 0 -2.08 2.08 v 7.29 a 1.56 1.56 0 0 1 1.56 -1.56 h 3.65 z" />
+      </g>
+    </g>
+    <text x="20" y="498" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A">Pecahan Cepat</text>
+    <g>
+      <rect x="20" y="508" width="104" height="32" rx="16.0" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1" />
+      <text x="72.0" y="527.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#1D63ED">Uang Pas</text>
+    </g>
+    <g>
+      <rect x="134" y="508" width="106" height="32" rx="16.0" fill="#1D63ED" />
+      <text x="187.0" y="527.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Rp100.000</text>
+    </g>
+    <g>
+      <rect x="250" y="508" width="105" height="32" rx="16.0" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+      <text x="302.5" y="527.8" text-anchor="middle" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F172A">Rp150.000</text>
+    </g>
+    <g>
+      <text x="20" y="566" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">Uang Diterima</text>
+      <rect x="20" y="574" width="335" height="42" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+      <text x="34" y="599" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0F172A">Rp100.000</text>
+    </g>
+    <rect x="20" y="636" width="335" height="48" rx="12" fill="#DCFCE7" stroke="#16A34A" stroke-width="1" stroke-opacity="0.35" />
+    <text x="36" y="665" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#16A34A">Kembalian</text>
+    <text x="340" y="666" text-anchor="end" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#16A34A">Rp10.000</text>
+    <g>
+      <rect x="20" y="704" width="335" height="50" rx="12" fill="#1D63ED" />
+      <text x="138.72" y="733.5" text-anchor="start" font-family="Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">Proses Pembayaran</text>
+      <g id="Icon_CTA_check-circle_704" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="125.22" cy="729" r="5.94" />
+        <path d="M 123.03 729.12 L 124.47 730.56 L 127.41 727.62" />
+      </g>
+    </g>
+    <rect id="Home_Indicator" x="120.5" y="799" width="134" height="5" rx="2.5" fill="#0F172A" />
+    <rect x="0.5" y="0.5" width="374" height="811" rx="28" stroke="#E2E8F0" stroke-width="1" />
+  </g>
+</svg>
