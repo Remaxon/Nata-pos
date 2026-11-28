@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import 'daos/auth_dao.dart';
 import 'daos/product_dao.dart';
 import 'tables/pos_tables.dart';
 
@@ -9,8 +10,8 @@ part 'app_database.g.dart';
 /// Database SQLite lokal NATA POS (Drift ORM + FTS5 + Triggers sinkronisasi).
 ///
 /// Mengimplementasikan 10 tabel penuh dari `docs/ERD_SCHEMA.md` ditambah
-/// virtual table `products_fts` (FTS5 `unicode61`) dan partial unique index
-/// barcode aktif.
+/// virtual table `products_fts` (FTS5 `unicode61`), partial unique index
+/// barcode aktif, serta tabel `local_settings` khusus konfigurasi perangkat.
 @DriftDatabase(
   tables: [
     Stores,
@@ -23,8 +24,9 @@ part 'app_database.g.dart';
     KasbonPayments,
     StockPriceLogs,
     SyncQueue,
+    LocalSettings,
   ],
-  daos: [ProductDao],
+  daos: [ProductDao, AuthDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
@@ -38,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -49,6 +51,11 @@ class AppDatabase extends _$AppDatabase {
         onCreate: (Migrator m) async {
           await m.createAll();
           await _createIndexesAndFts5();
+        },
+        onUpgrade: (Migrator m, int from, int to) async {
+          if (from < 2) {
+            await m.createTable(localSettings);
+          }
         },
       );
 

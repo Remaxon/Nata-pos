@@ -271,3 +271,17 @@ class SyncQueue extends Table {
   @override
   Set<Column<Object>> get primaryKey => {queueId};
 }
+
+/// Tabel konfigurasi lokal khusus perangkat (tidak disinkronkan ke Cloud):
+/// menyimpan `device_id`, pertanyaan pemulihan lokal & hash jawabannya.
+class LocalSettings extends Table {
+  @override
+  String get tableName => 'local_settings';
+
+  TextColumn get settingKey => text()();
+  TextColumn get settingValue => text()();
+  TextColumn get updatedAt => text().clientDefault(nowUtcIso8601)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {settingKey};
+}

@@ -12,30 +12,54 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('NataApp boots with Toko Ayuk seed and filters via FTS5',
-      (WidgetTester tester) async {
-    final testDb = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(testDb.close);
+  testWidgets(
+    'NataApp onboarding -> demo Toko Ayuk -> Master PIN -> FTS5 search',
+    (WidgetTester tester) async {
+      final testDb = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(testDb.close);
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          appDatabaseProvider.overrideWithValue(testDb),
-        ],
-        child: const NataApp(),
-      ),
-    );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(testDb),
+            splashDelayProvider.overrideWithValue(Duration.zero),
+          ],
+          child: const NataApp(),
+        ),
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    expect(find.text('Toko Ayuk · NATA POS'), findsOneWidget);
-    expect(find.text('Beras Pandan 5kg'), findsOneWidget);
-    expect(find.text('Rp68.000'), findsOneWidget);
+      // Fresh DB mengarah ke Layar Pilih Paket Awal
+      expect(find.text('Pilih Paket Awal'), findsOneWidget);
+      expect(find.text('Plan Free (Full Offline)'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), 'indomie');
-    await tester.pumpAndSettle();
+      // Muat data demo Toko Ayuk dan masuk ke Login PIN
+      await tester.ensureVisible(
+        find.text('Coba Cepat dengan Data Demo (Toko Ayuk)'),
+      );
+      await tester.tap(find.text('Coba Cepat dengan Data Demo (Toko Ayuk)'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Indomie Goreng'), findsOneWidget);
-    expect(find.text('Beras Pandan 5kg'), findsNothing);
-  });
+      expect(find.text('Toko Ayuk'), findsOneWidget);
+
+      // Masukkan PIN Master demo 1234
+      for (final digit in ['1', '2', '3', '4']) {
+        await tester.tap(find.byKey(Key('pin_key_$digit')));
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kasir · Toko Ayuk'), findsOneWidget);
+      expect(find.text('Beras Pandan 5kg'), findsOneWidget);
+      expect(find.text('Rp68.000'), findsOneWidget);
+
+      // Filter FTS5 pada layar Kasir
+      await tester.enterText(find.byType(TextField), 'indomie');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Indomie Goreng'), findsOneWidget);
+      expect(find.text('Beras Pandan 5kg'), findsNothing);
+    },
+  );
 }
