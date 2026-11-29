@@ -13,7 +13,7 @@ void main() {
   });
 
   testWidgets(
-    'NataApp onboarding -> demo Toko Ayuk -> Master PIN -> FTS5 search',
+    'NataApp onboarding -> demo Toko Ayuk -> Master PIN -> FTS5 autocomplete & checkout',
     (WidgetTester tester) async {
       final testDb = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(testDb.close);
@@ -54,12 +54,15 @@ void main() {
       expect(find.text('Beras Pandan 5kg'), findsOneWidget);
       expect(find.text('Rp68.000'), findsOneWidget);
 
-      // Filter FTS5 pada layar Kasir
-      await tester.enterText(find.byType(TextField), 'indomie');
+      // Ketik 'indomie' pada Search Bar -> dropdown rekomendasi FTS5 tampil
+      await tester.enterText(
+        find.byKey(const Key('kasir_search_field')),
+        'indomie',
+      );
       await tester.pumpAndSettle();
 
-      expect(find.text('Indomie Goreng'), findsOneWidget);
-      expect(find.text('Beras Pandan 5kg'), findsNothing);
+      expect(find.text('Rekomendasi Produk (1)'), findsOneWidget);
+      expect(find.text('Indomie Goreng'), findsAtLeastNWidgets(1));
     },
   );
 }

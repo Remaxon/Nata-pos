@@ -320,16 +320,61 @@ abstract final class AppTheme {
           borderSide: const BorderSide(color: NataColors.danger, width: 1.5),
         ),
       ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(
+            Size(NataConstants.minTouchTarget, NataConstants.minTouchTarget),
+          ),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          ),
+          elevation: const WidgetStatePropertyAll(0),
+          side: const WidgetStatePropertyAll(
+            BorderSide(color: NataColors.border, width: 1),
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(NataRadius.button),
+            ),
+          ),
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return NataColors.primary;
+            }
+            return NataColors.surface;
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return NataColors.surface;
+            }
+            return NataColors.textSecondary;
+          }),
+          iconColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return NataColors.surface;
+            }
+            return NataColors.textSecondary;
+          }),
+          textStyle: WidgetStatePropertyAll(
+            NataTextStyles.caption.copyWith(fontSize: 13),
+          ),
+        ),
+      ),
       chipTheme: ChipThemeData(
         backgroundColor: NataColors.surface,
         selectedColor: NataColors.primary,
         secondarySelectedColor: NataColors.primarySoft,
         disabledColor: NataColors.background,
+        checkmarkColor: NataColors.surface,
         side: const BorderSide(color: NataColors.border, width: 1),
         shape: const StadiumBorder(),
-        labelStyle: NataTextStyles.caption.copyWith(
-          color: NataColors.textSecondary,
-        ),
+        labelStyle: WidgetStateTextStyle.resolveWith((states) {
+          return NataTextStyles.caption.copyWith(
+            color: states.contains(WidgetState.selected)
+                ? NataColors.surface
+                : NataColors.textSecondary,
+          );
+        }),
         secondaryLabelStyle: NataTextStyles.caption.copyWith(
           color: NataColors.surface,
         ),

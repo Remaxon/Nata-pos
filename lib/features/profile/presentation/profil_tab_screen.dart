@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/nata_bottom_sheet.dart';
 import '../../../data/local/database_provider.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/domain/rbac_guard.dart';
@@ -26,98 +27,89 @@ class ProfilTabScreen extends ConsumerWidget {
     final pinController = TextEditingController();
     String? errorMsg;
 
-    await showModalBottomSheet<void>(
+    await showNataModalBottomSheet<void>(
       context: context,
-      isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
-          return Padding(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              20,
-              20,
-              MediaQuery.viewInsetsOf(ctx).bottom + 24,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('Tambah Akun Kasir', style: NataTextStyles.headline),
-                const SizedBox(height: 6),
-                Text(
-                  'Kasir hanya mendapat akses 3 Tab (Kasir, Barang, Transaksi Read-Only).',
-                  style: NataTextStyles.caption,
-                ),
-                const SizedBox(height: 14),
-                if (errorMsg != null) ...[
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: NataColors.dangerBg,
-                      borderRadius: BorderRadius.circular(NataRadius.input),
-                    ),
-                    child: Text(
-                      errorMsg!,
-                      style: NataTextStyles.caption.copyWith(
-                        color: NataColors.danger,
-                      ),
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Tambah Akun Kasir', style: NataTextStyles.headline),
+              const SizedBox(height: 6),
+              Text(
+                'Kasir hanya mendapat akses 3 Tab (Kasir, Barang, Transaksi Read-Only).',
+                style: NataTextStyles.caption,
+              ),
+              const SizedBox(height: 14),
+              if (errorMsg != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: NataColors.dangerBg,
+                    borderRadius: BorderRadius.circular(NataRadius.input),
+                  ),
+                  child: Text(
+                    errorMsg!,
+                    style: NataTextStyles.caption.copyWith(
+                      color: NataColors.danger,
                     ),
                   ),
-                  const SizedBox(height: 10),
-                ],
-                TextField(
-                  controller: nameController,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Nama Kasir *',
-                    hintText: 'Contoh: Budi Santoso',
-                  ),
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: pinController,
-                  obscureText: true,
-                  keyboardType: TextInputType.number,
-                  maxLength: NataConstants.pinLength,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: const InputDecoration(
-                    labelText: 'PIN Kasir (4 Digit) *',
-                    counterText: '',
-                  ),
-                ),
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: () async {
-                    final pin = pinController.text.trim();
-                    if (nameController.text.trim().length < 2) {
-                      setSheetState(
-                        () => errorMsg = 'Nama kasir minimal 2 karakter.',
-                      );
-                      return;
-                    }
-                    if (!AuthRepository.isValidPinFormat(pin)) {
-                      setSheetState(
-                        () => errorMsg = 'PIN Kasir wajib tepat 4 digit angka.',
-                      );
-                      return;
-                    }
-                    try {
-                      await ref.read(authRepositoryProvider).createCashierAccount(
-                            actorRole: session.activeRole,
-                            storeId: session.storeId!,
-                            fullName: nameController.text,
-                            pin: pin,
-                          );
-                      ref.invalidate(storeUsersProvider);
-                      if (ctx.mounted) Navigator.of(ctx).pop();
-                    } catch (e) {
-                      setSheetState(() => errorMsg = e.toString());
-                    }
-                  },
-                  child: const Text('Simpan Akun Kasir'),
-                ),
+                const SizedBox(height: 10),
               ],
-            ),
+              TextField(
+                controller: nameController,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                  labelText: 'Nama Kasir *',
+                  hintText: 'Contoh: Budi Santoso',
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: pinController,
+                obscureText: true,
+                keyboardType: TextInputType.number,
+                maxLength: NataConstants.pinLength,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: const InputDecoration(
+                  labelText: 'PIN Kasir (4 Digit) *',
+                  counterText: '',
+                ),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: () async {
+                  final pin = pinController.text.trim();
+                  if (nameController.text.trim().length < 2) {
+                    setSheetState(
+                      () => errorMsg = 'Nama kasir minimal 2 karakter.',
+                    );
+                    return;
+                  }
+                  if (!AuthRepository.isValidPinFormat(pin)) {
+                    setSheetState(
+                      () => errorMsg = 'PIN Kasir wajib tepat 4 digit angka.',
+                    );
+                    return;
+                  }
+                  try {
+                    await ref.read(authRepositoryProvider).createCashierAccount(
+                          actorRole: session.activeRole,
+                          storeId: session.storeId!,
+                          fullName: nameController.text,
+                          pin: pin,
+                        );
+                    ref.invalidate(storeUsersProvider);
+                    if (ctx.mounted) Navigator.of(ctx).pop();
+                  } catch (e) {
+                    setSheetState(() => errorMsg = e.toString());
+                  }
+                },
+                child: const Text('Simpan Akun Kasir'),
+              ),
+            ],
           );
         },
       ),

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/nata_bottom_sheet.dart';
 import '../../../data/local/app_database.dart';
 import '../../../data/local/database_provider.dart';
 import '../data/auth_repository.dart';
@@ -187,114 +188,105 @@ class _PinLoginScreenState extends ConsumerState<PinLoginScreen> {
     final newPinController = TextEditingController();
     String? sheetError;
 
-    await showModalBottomSheet<void>(
+    await showNataModalBottomSheet<void>(
       context: context,
-      isScrollControlled: true,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setSheetState) {
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                20,
-                20,
-                MediaQuery.viewInsetsOf(ctx).bottom + 24,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Pemulihan PIN Master Lokal',
-                    style: NataTextStyles.headline,
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Pemulihan PIN Master Lokal',
+                  style: NataTextStyles.headline,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  question,
+                  style: NataTextStyles.body.copyWith(
+                    color: NataColors.primaryDark,
+                    fontWeight: FontWeight.w600,
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    question,
-                    style: NataTextStyles.body.copyWith(
-                      color: NataColors.primaryDark,
-                      fontWeight: FontWeight.w600,
+                ),
+                const SizedBox(height: 12),
+                if (sheetError != null) ...[
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: NataColors.dangerBg,
+                      borderRadius: BorderRadius.circular(NataRadius.input),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (sheetError != null) ...[
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: NataColors.dangerBg,
-                        borderRadius: BorderRadius.circular(NataRadius.input),
-                      ),
-                      child: Text(
-                        sheetError!,
-                        style: NataTextStyles.caption.copyWith(
-                          color: NataColors.danger,
-                        ),
+                    child: Text(
+                      sheetError!,
+                      style: NataTextStyles.caption.copyWith(
+                        color: NataColors.danger,
                       ),
                     ),
-                    const SizedBox(height: 10),
-                  ],
-                  TextField(
-                    controller: answerController,
-                    decoration: const InputDecoration(
-                      labelText: 'Jawaban Pemulihan *',
-                    ),
                   ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: newPinController,
-                    obscureText: true,
-                    keyboardType: TextInputType.number,
-                    maxLength: NataConstants.pinLength,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(
-                      labelText: 'PIN Master Baru (4 Digit) *',
-                      counterText: '',
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: () async {
-                      final newPin = newPinController.text.trim();
-                      if (!AuthRepository.isValidPinFormat(newPin)) {
-                        setSheetState(
-                          () => sheetError = 'PIN baru wajib 4 digit angka.',
-                        );
-                        return;
-                      }
-                      final ok = await repo.resetMasterPinWithRecovery(
-                        storeId: store.storeId,
-                        recoveryAnswer: answerController.text,
-                        newPin: newPin,
-                      );
-                      if (!ctx.mounted) return;
-                      if (!ok) {
-                        setSheetState(
-                          () => sheetError = 'Jawaban pemulihan tidak cocok.',
-                        );
-                        return;
-                      }
-                      Navigator.of(ctx).pop();
-                      ref.invalidate(storeUsersProvider);
-                      setState(() {
-                        _lockoutTimer?.cancel();
-                        _lockoutRemainingSeconds = 0;
-                        _enteredPin = '';
-                        _errorMessage = null;
-                      });
-                      if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'PIN Master berhasil diperbarui. Silakan login dengan PIN baru.',
-                            ),
-                          ),
-                        );
-                      }
-                    },
-                    child: const Text('Reset PIN Master'),
-                  ),
+                  const SizedBox(height: 10),
                 ],
-              ),
+                TextField(
+                  controller: answerController,
+                  decoration: const InputDecoration(
+                    labelText: 'Jawaban Pemulihan *',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: newPinController,
+                  obscureText: true,
+                  keyboardType: TextInputType.number,
+                  maxLength: NataConstants.pinLength,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: const InputDecoration(
+                    labelText: 'PIN Master Baru (4 Digit) *',
+                    counterText: '',
+                  ),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () async {
+                    final newPin = newPinController.text.trim();
+                    if (!AuthRepository.isValidPinFormat(newPin)) {
+                      setSheetState(
+                        () => sheetError = 'PIN baru wajib 4 digit angka.',
+                      );
+                      return;
+                    }
+                    final ok = await repo.resetMasterPinWithRecovery(
+                      storeId: store.storeId,
+                      recoveryAnswer: answerController.text,
+                      newPin: newPin,
+                    );
+                    if (!ctx.mounted) return;
+                    if (!ok) {
+                      setSheetState(
+                        () => sheetError = 'Jawaban pemulihan tidak cocok.',
+                      );
+                      return;
+                    }
+                    Navigator.of(ctx).pop();
+                    ref.invalidate(storeUsersProvider);
+                    setState(() {
+                      _lockoutTimer?.cancel();
+                      _lockoutRemainingSeconds = 0;
+                      _enteredPin = '';
+                      _errorMessage = null;
+                    });
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'PIN Master berhasil diperbarui. Silakan login dengan PIN baru.',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  child: const Text('Reset PIN Master'),
+                ),
+              ],
             );
           },
         );

@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/auth/data/auth_repository.dart';
+import '../../features/catalog/data/inventory_repository.dart';
+import '../../features/pos/data/checkout_repository.dart';
+import '../../features/pos/services/receipt_output_service.dart';
 import 'app_database.dart';
 import 'daos/auth_dao.dart';
 import 'daos/product_dao.dart';
@@ -37,6 +40,28 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
     ref.watch(appDatabaseProvider),
     clock: ref.watch(clockProvider),
   );
+});
+
+/// Provider [CheckoutRepository] untuk transaksi checkout ACID & quick product.
+final checkoutRepositoryProvider = Provider<CheckoutRepository>((ref) {
+  return CheckoutRepository(
+    ref.watch(appDatabaseProvider),
+    clock: ref.watch(clockProvider),
+  );
+});
+
+/// Provider [InventoryRepository] untuk CRUD barang, multi-satuan, stok/retur,
+/// Daftar Kulakan, soft-delete arsip, dan audit log Master+Kasir (BR-02).
+final inventoryRepositoryProvider = Provider<InventoryRepository>((ref) {
+  return InventoryRepository(
+    ref.watch(appDatabaseProvider),
+    clock: ref.watch(clockProvider),
+  );
+});
+
+/// Provider [ReceiptOutputService] untuk cetak printer thermal & Share Nota WA.
+final receiptOutputServiceProvider = Provider<ReceiptOutputService>((ref) {
+  return ReceiptOutputService();
 });
 
 /// Riverpod 3.x [AsyncNotifier] utilitas seeding contoh **Toko Ayuk** apabila

@@ -23,6 +23,24 @@ final productSearchQueryProvider =
   ProductSearchQueryNotifier.new,
 );
 
+/// Riverpod 3.x [Notifier] untuk filter kategori aktif di layar Kasir.
+class ProductCategoryFilterNotifier extends Notifier<String> {
+  @override
+  String build() {
+    ref.watch(sessionProvider.select((s) => s.storeId));
+    return 'Semua';
+  }
+
+  void selectCategory(String category) {
+    state = category;
+  }
+}
+
+final productCategoryFilterProvider =
+    NotifierProvider<ProductCategoryFilterNotifier, String>(
+  ProductCategoryFilterNotifier.new,
+);
+
 /// Riverpod 3.x [AsyncNotifier] yang mengeksekusi query FTS5 (`products_fts`)
 /// secara reaktif untuk toko yang sedang aktif di [sessionProvider].
 class ProductSearchResultsNotifier
@@ -40,4 +58,21 @@ class ProductSearchResultsNotifier
 final productSearchResultsProvider =
     AsyncNotifierProvider<ProductSearchResultsNotifier, List<ProductWithUnits>>(
   ProductSearchResultsNotifier.new,
+);
+
+/// Riverpod 3.x [AsyncNotifier] daftar seluruh katalog aktif (beserta multi-satuan)
+/// untuk grid Kasir & daftar kategori.
+class StoreCatalogNotifier extends AsyncNotifier<List<ProductWithUnits>> {
+  @override
+  Future<List<ProductWithUnits>> build() async {
+    final storeId = ref.watch(sessionProvider.select((s) => s.storeId));
+    if (storeId == null) return const [];
+    final dao = ref.watch(productDaoProvider);
+    return dao.searchProductsWithUnitsFts(storeId, '', limit: 500);
+  }
+}
+
+final storeCatalogProvider =
+    AsyncNotifierProvider<StoreCatalogNotifier, List<ProductWithUnits>>(
+  StoreCatalogNotifier.new,
 );

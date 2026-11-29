@@ -70,24 +70,23 @@ class _TransaksiTabScreenState extends ConsumerState<TransaksiTabScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: ChoiceChip(
-                      label: const Center(child: Text('Riwayat Transaksi')),
-                      selected: _selectedSubTab == 0,
-                      onSelected: (_) => setState(() => _selectedSubTab = 0),
-                    ),
+              SegmentedButton<int>(
+                key: const Key('transaksi_subtab_segmented'),
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment<int>(
+                    value: 0,
+                    label: Text('Riwayat Transaksi'),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: ChoiceChip(
-                      label: const Center(child: Text('Buku Kasbon')),
-                      selected: _selectedSubTab == 1,
-                      onSelected: (_) => setState(() => _selectedSubTab = 1),
-                    ),
+                  ButtonSegment<int>(
+                    value: 1,
+                    label: Text('Buku Kasbon'),
                   ),
                 ],
+                selected: {_selectedSubTab},
+                onSelectionChanged: (selection) {
+                  setState(() => _selectedSubTab = selection.first);
+                },
               ),
               const SizedBox(height: 20),
               Expanded(
