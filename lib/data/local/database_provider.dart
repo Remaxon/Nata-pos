@@ -2,8 +2,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/auth/data/auth_repository.dart';
 import '../../features/catalog/data/inventory_repository.dart';
+import '../../features/cloud/services/cloud_auth_service.dart';
+import '../../features/cloud/services/cloud_sync_gateway.dart';
+import '../../features/cloud/services/initial_push_service.dart';
+import '../../features/cloud/services/outbox_sync_worker.dart';
 import '../../features/pos/data/checkout_repository.dart';
 import '../../features/pos/services/receipt_output_service.dart';
+import '../../features/profile/data/profile_repository.dart';
+import '../../features/profile/services/bluetooth_device_service.dart';
+import '../../features/profile/services/local_backup_service.dart';
+import '../../features/profile/services/profit_loss_report_service.dart';
+import '../../features/transactions/data/transaction_repository.dart';
 import 'app_database.dart';
 import 'daos/auth_dao.dart';
 import 'daos/product_dao.dart';
@@ -59,9 +68,73 @@ final inventoryRepositoryProvider = Provider<InventoryRepository>((ref) {
   );
 });
 
+/// Provider [TransactionRepository] untuk Riwayat Transaksi, Void Master ACID,
+/// Buku Kasbon, dan pencatatan cicilan Kasbon.
+final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
+  return TransactionRepository(
+    ref.watch(appDatabaseProvider),
+    clock: ref.watch(clockProvider),
+  );
+});
+
 /// Provider [ReceiptOutputService] untuk cetak printer thermal & Share Nota WA.
 final receiptOutputServiceProvider = Provider<ReceiptOutputService>((ref) {
   return ReceiptOutputService();
+});
+
+/// Provider [ProfileRepository] untuk Profil Toko, PIN Master, Kasir, & Log Aktivitas.
+final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
+  return ProfileRepository(
+    ref.watch(appDatabaseProvider),
+    clock: ref.watch(clockProvider),
+  );
+});
+
+/// Provider [BluetoothDeviceService] untuk pairing Bluetooth & Test Print ESC/POS.
+final bluetoothDeviceServiceProvider = Provider<BluetoothDeviceService>((ref) {
+  return BluetoothDeviceService(ref.watch(appDatabaseProvider));
+});
+
+/// Provider [ProfitLossReportService] untuk Laporan Laba/Rugi Akrual, PDF, & Excel 3 Sheet.
+final profitLossReportServiceProvider =
+    Provider<ProfitLossReportService>((ref) {
+  return ProfitLossReportService(ref.watch(appDatabaseProvider));
+});
+
+/// Provider [LocalBackupService] untuk Ekspor & Impor Backup Lokal JSON (Plan Free).
+final localBackupServiceProvider = Provider<LocalBackupService>((ref) {
+  return LocalBackupService(
+    ref.watch(appDatabaseProvider),
+    clock: ref.watch(clockProvider),
+  );
+});
+
+/// Provider [CloudAuthService] untuk Supabase Auth (Email/Password & Google Sign-In).
+final cloudAuthServiceProvider = Provider<CloudAuthService>((ref) {
+  return CloudAuthService();
+});
+
+/// Provider [CloudSyncGateway] untuk PostgREST Upsert & RPC `apply_stock_delta`.
+final cloudSyncGatewayProvider = Provider<CloudSyncGateway>((ref) {
+  return const SupabaseCloudSyncGateway();
+});
+
+/// Provider [OutboxSyncWorker] (FIFO + exponential backoff 5s/15s/60s/5m).
+final outboxSyncWorkerProvider = Provider<OutboxSyncWorker>((ref) {
+  return OutboxSyncWorker(
+    ref.watch(appDatabaseProvider),
+    ref.watch(cloudSyncGatewayProvider),
+    clock: ref.watch(clockProvider),
+  );
+});
+
+/// Provider [InitialPushService] migrasi Plan Free -> Plan Pro (batch 100 baris).
+final initialPushServiceProvider = Provider<InitialPushService>((ref) {
+  return InitialPushService(
+    ref.watch(appDatabaseProvider),
+    ref.watch(cloudSyncGatewayProvider),
+    clock: ref.watch(clockProvider),
+  );
 });
 
 /// Riverpod 3.x [AsyncNotifier] utilitas seeding contoh **Toko Ayuk** apabila

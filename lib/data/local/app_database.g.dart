@@ -4633,6 +4633,17 @@ class $KasbonRecordsTable extends KasbonRecords
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _customerAddressMeta = const VerificationMeta(
+    'customerAddress',
+  );
+  @override
+  late final GeneratedColumn<String> customerAddress = GeneratedColumn<String>(
+    'customer_address',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _totalDebtMeta = const VerificationMeta(
     'totalDebt',
   );
@@ -4700,6 +4711,7 @@ class $KasbonRecordsTable extends KasbonRecords
     trxId,
     customerName,
     customerPhone,
+    customerAddress,
     totalDebt,
     paidDebt,
     status,
@@ -4757,6 +4769,15 @@ class $KasbonRecordsTable extends KasbonRecords
         customerPhone.isAcceptableOrUnknown(
           data['customer_phone']!,
           _customerPhoneMeta,
+        ),
+      );
+    }
+    if (data.containsKey('customer_address')) {
+      context.handle(
+        _customerAddressMeta,
+        customerAddress.isAcceptableOrUnknown(
+          data['customer_address']!,
+          _customerAddressMeta,
         ),
       );
     }
@@ -4821,6 +4842,10 @@ class $KasbonRecordsTable extends KasbonRecords
         DriftSqlType.string,
         data['${effectivePrefix}customer_phone'],
       ),
+      customerAddress: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_address'],
+      ),
       totalDebt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}total_debt'],
@@ -4856,6 +4881,7 @@ class KasbonRecord extends DataClass implements Insertable<KasbonRecord> {
   final String trxId;
   final String customerName;
   final String? customerPhone;
+  final String? customerAddress;
   final int totalDebt;
   final int paidDebt;
   final String status;
@@ -4867,6 +4893,7 @@ class KasbonRecord extends DataClass implements Insertable<KasbonRecord> {
     required this.trxId,
     required this.customerName,
     this.customerPhone,
+    this.customerAddress,
     required this.totalDebt,
     required this.paidDebt,
     required this.status,
@@ -4882,6 +4909,9 @@ class KasbonRecord extends DataClass implements Insertable<KasbonRecord> {
     map['customer_name'] = Variable<String>(customerName);
     if (!nullToAbsent || customerPhone != null) {
       map['customer_phone'] = Variable<String>(customerPhone);
+    }
+    if (!nullToAbsent || customerAddress != null) {
+      map['customer_address'] = Variable<String>(customerAddress);
     }
     map['total_debt'] = Variable<int>(totalDebt);
     map['paid_debt'] = Variable<int>(paidDebt);
@@ -4900,6 +4930,9 @@ class KasbonRecord extends DataClass implements Insertable<KasbonRecord> {
       customerPhone: customerPhone == null && nullToAbsent
           ? const Value.absent()
           : Value(customerPhone),
+      customerAddress: customerAddress == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customerAddress),
       totalDebt: Value(totalDebt),
       paidDebt: Value(paidDebt),
       status: Value(status),
@@ -4919,6 +4952,7 @@ class KasbonRecord extends DataClass implements Insertable<KasbonRecord> {
       trxId: serializer.fromJson<String>(json['trxId']),
       customerName: serializer.fromJson<String>(json['customerName']),
       customerPhone: serializer.fromJson<String?>(json['customerPhone']),
+      customerAddress: serializer.fromJson<String?>(json['customerAddress']),
       totalDebt: serializer.fromJson<int>(json['totalDebt']),
       paidDebt: serializer.fromJson<int>(json['paidDebt']),
       status: serializer.fromJson<String>(json['status']),
@@ -4935,6 +4969,7 @@ class KasbonRecord extends DataClass implements Insertable<KasbonRecord> {
       'trxId': serializer.toJson<String>(trxId),
       'customerName': serializer.toJson<String>(customerName),
       'customerPhone': serializer.toJson<String?>(customerPhone),
+      'customerAddress': serializer.toJson<String?>(customerAddress),
       'totalDebt': serializer.toJson<int>(totalDebt),
       'paidDebt': serializer.toJson<int>(paidDebt),
       'status': serializer.toJson<String>(status),
@@ -4949,6 +4984,7 @@ class KasbonRecord extends DataClass implements Insertable<KasbonRecord> {
     String? trxId,
     String? customerName,
     Value<String?> customerPhone = const Value.absent(),
+    Value<String?> customerAddress = const Value.absent(),
     int? totalDebt,
     int? paidDebt,
     String? status,
@@ -4962,6 +4998,9 @@ class KasbonRecord extends DataClass implements Insertable<KasbonRecord> {
     customerPhone: customerPhone.present
         ? customerPhone.value
         : this.customerPhone,
+    customerAddress: customerAddress.present
+        ? customerAddress.value
+        : this.customerAddress,
     totalDebt: totalDebt ?? this.totalDebt,
     paidDebt: paidDebt ?? this.paidDebt,
     status: status ?? this.status,
@@ -4979,6 +5018,9 @@ class KasbonRecord extends DataClass implements Insertable<KasbonRecord> {
       customerPhone: data.customerPhone.present
           ? data.customerPhone.value
           : this.customerPhone,
+      customerAddress: data.customerAddress.present
+          ? data.customerAddress.value
+          : this.customerAddress,
       totalDebt: data.totalDebt.present ? data.totalDebt.value : this.totalDebt,
       paidDebt: data.paidDebt.present ? data.paidDebt.value : this.paidDebt,
       status: data.status.present ? data.status.value : this.status,
@@ -4997,6 +5039,7 @@ class KasbonRecord extends DataClass implements Insertable<KasbonRecord> {
           ..write('trxId: $trxId, ')
           ..write('customerName: $customerName, ')
           ..write('customerPhone: $customerPhone, ')
+          ..write('customerAddress: $customerAddress, ')
           ..write('totalDebt: $totalDebt, ')
           ..write('paidDebt: $paidDebt, ')
           ..write('status: $status, ')
@@ -5013,6 +5056,7 @@ class KasbonRecord extends DataClass implements Insertable<KasbonRecord> {
     trxId,
     customerName,
     customerPhone,
+    customerAddress,
     totalDebt,
     paidDebt,
     status,
@@ -5028,6 +5072,7 @@ class KasbonRecord extends DataClass implements Insertable<KasbonRecord> {
           other.trxId == this.trxId &&
           other.customerName == this.customerName &&
           other.customerPhone == this.customerPhone &&
+          other.customerAddress == this.customerAddress &&
           other.totalDebt == this.totalDebt &&
           other.paidDebt == this.paidDebt &&
           other.status == this.status &&
@@ -5041,6 +5086,7 @@ class KasbonRecordsCompanion extends UpdateCompanion<KasbonRecord> {
   final Value<String> trxId;
   final Value<String> customerName;
   final Value<String?> customerPhone;
+  final Value<String?> customerAddress;
   final Value<int> totalDebt;
   final Value<int> paidDebt;
   final Value<String> status;
@@ -5053,6 +5099,7 @@ class KasbonRecordsCompanion extends UpdateCompanion<KasbonRecord> {
     this.trxId = const Value.absent(),
     this.customerName = const Value.absent(),
     this.customerPhone = const Value.absent(),
+    this.customerAddress = const Value.absent(),
     this.totalDebt = const Value.absent(),
     this.paidDebt = const Value.absent(),
     this.status = const Value.absent(),
@@ -5066,6 +5113,7 @@ class KasbonRecordsCompanion extends UpdateCompanion<KasbonRecord> {
     required String trxId,
     required String customerName,
     this.customerPhone = const Value.absent(),
+    this.customerAddress = const Value.absent(),
     required int totalDebt,
     this.paidDebt = const Value.absent(),
     this.status = const Value.absent(),
@@ -5082,6 +5130,7 @@ class KasbonRecordsCompanion extends UpdateCompanion<KasbonRecord> {
     Expression<String>? trxId,
     Expression<String>? customerName,
     Expression<String>? customerPhone,
+    Expression<String>? customerAddress,
     Expression<int>? totalDebt,
     Expression<int>? paidDebt,
     Expression<String>? status,
@@ -5095,6 +5144,7 @@ class KasbonRecordsCompanion extends UpdateCompanion<KasbonRecord> {
       if (trxId != null) 'trx_id': trxId,
       if (customerName != null) 'customer_name': customerName,
       if (customerPhone != null) 'customer_phone': customerPhone,
+      if (customerAddress != null) 'customer_address': customerAddress,
       if (totalDebt != null) 'total_debt': totalDebt,
       if (paidDebt != null) 'paid_debt': paidDebt,
       if (status != null) 'status': status,
@@ -5110,6 +5160,7 @@ class KasbonRecordsCompanion extends UpdateCompanion<KasbonRecord> {
     Value<String>? trxId,
     Value<String>? customerName,
     Value<String?>? customerPhone,
+    Value<String?>? customerAddress,
     Value<int>? totalDebt,
     Value<int>? paidDebt,
     Value<String>? status,
@@ -5123,6 +5174,7 @@ class KasbonRecordsCompanion extends UpdateCompanion<KasbonRecord> {
       trxId: trxId ?? this.trxId,
       customerName: customerName ?? this.customerName,
       customerPhone: customerPhone ?? this.customerPhone,
+      customerAddress: customerAddress ?? this.customerAddress,
       totalDebt: totalDebt ?? this.totalDebt,
       paidDebt: paidDebt ?? this.paidDebt,
       status: status ?? this.status,
@@ -5149,6 +5201,9 @@ class KasbonRecordsCompanion extends UpdateCompanion<KasbonRecord> {
     }
     if (customerPhone.present) {
       map['customer_phone'] = Variable<String>(customerPhone.value);
+    }
+    if (customerAddress.present) {
+      map['customer_address'] = Variable<String>(customerAddress.value);
     }
     if (totalDebt.present) {
       map['total_debt'] = Variable<int>(totalDebt.value);
@@ -5179,6 +5234,7 @@ class KasbonRecordsCompanion extends UpdateCompanion<KasbonRecord> {
           ..write('trxId: $trxId, ')
           ..write('customerName: $customerName, ')
           ..write('customerPhone: $customerPhone, ')
+          ..write('customerAddress: $customerAddress, ')
           ..write('totalDebt: $totalDebt, ')
           ..write('paidDebt: $paidDebt, ')
           ..write('status: $status, ')
@@ -11583,6 +11639,7 @@ typedef $$KasbonRecordsTableCreateCompanionBuilder =
       required String trxId,
       required String customerName,
       Value<String?> customerPhone,
+      Value<String?> customerAddress,
       required int totalDebt,
       Value<int> paidDebt,
       Value<String> status,
@@ -11597,6 +11654,7 @@ typedef $$KasbonRecordsTableUpdateCompanionBuilder =
       Value<String> trxId,
       Value<String> customerName,
       Value<String?> customerPhone,
+      Value<String?> customerAddress,
       Value<int> totalDebt,
       Value<int> paidDebt,
       Value<String> status,
@@ -11688,6 +11746,11 @@ class $$KasbonRecordsTableFilterComposer
 
   ColumnFilters<String> get customerPhone => $composableBuilder(
     column: $table.customerPhone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customerAddress => $composableBuilder(
+    column: $table.customerAddress,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11812,6 +11875,11 @@ class $$KasbonRecordsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get customerAddress => $composableBuilder(
+    column: $table.customerAddress,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get totalDebt => $composableBuilder(
     column: $table.totalDebt,
     builder: (column) => ColumnOrderings(column),
@@ -11903,6 +11971,11 @@ class $$KasbonRecordsTableAnnotationComposer
 
   GeneratedColumn<String> get customerPhone => $composableBuilder(
     column: $table.customerPhone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get customerAddress => $composableBuilder(
+    column: $table.customerAddress,
     builder: (column) => column,
   );
 
@@ -12032,6 +12105,7 @@ class $$KasbonRecordsTableTableManager
                 Value<String> trxId = const Value.absent(),
                 Value<String> customerName = const Value.absent(),
                 Value<String?> customerPhone = const Value.absent(),
+                Value<String?> customerAddress = const Value.absent(),
                 Value<int> totalDebt = const Value.absent(),
                 Value<int> paidDebt = const Value.absent(),
                 Value<String> status = const Value.absent(),
@@ -12044,6 +12118,7 @@ class $$KasbonRecordsTableTableManager
                 trxId: trxId,
                 customerName: customerName,
                 customerPhone: customerPhone,
+                customerAddress: customerAddress,
                 totalDebt: totalDebt,
                 paidDebt: paidDebt,
                 status: status,
@@ -12058,6 +12133,7 @@ class $$KasbonRecordsTableTableManager
                 required String trxId,
                 required String customerName,
                 Value<String?> customerPhone = const Value.absent(),
+                Value<String?> customerAddress = const Value.absent(),
                 required int totalDebt,
                 Value<int> paidDebt = const Value.absent(),
                 Value<String> status = const Value.absent(),
@@ -12070,6 +12146,7 @@ class $$KasbonRecordsTableTableManager
                 trxId: trxId,
                 customerName: customerName,
                 customerPhone: customerPhone,
+                customerAddress: customerAddress,
                 totalDebt: totalDebt,
                 paidDebt: paidDebt,
                 status: status,

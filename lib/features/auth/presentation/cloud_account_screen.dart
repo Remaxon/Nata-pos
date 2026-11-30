@@ -5,14 +5,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../data/local/database_provider.dart';
 import '../data/auth_repository.dart';
 import '../providers/session_provider.dart';
 
-/// Layar 03 & 04 — Daftar / Masuk Akun Toko (Plan Pro Cloud).
+/// Layar 03 & 04 — Daftar / Masuk Akun Toko (Plan Pro Cloud — `supabase_flutter`).
 ///
-/// Menyimpan `plan_type = 'PRO'` dan `cloud_account_email` secara lokal agar
-/// alur onboarding penuh dapat dijalankan sekarang; sinkronisasi Supabase Cloud
-/// aktif pada Tahap 5.
+/// Mendukung Email/Password dan Google Sign-In melalui [CloudAuthService].
+/// Apabila kredensial Supabase belum dipasang pada build lokal (`--dart-define`),
+/// pendaftaran lokal Plan Pro tetap dapat dilanjutkan agar onboarding dapat diuji.
 class CloudAccountScreen extends ConsumerStatefulWidget {
   const CloudAccountScreen({super.key});
 
@@ -22,6 +23,7 @@ class CloudAccountScreen extends ConsumerStatefulWidget {
 
 class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
   final _registerFormKey = GlobalKey<FormState>();
+  final _loginFormKey = GlobalKey<FormState>();
   final _storeNameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
@@ -32,6 +34,8 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
   bool _isRegisterTab = true;
   bool _obscurePassword = true;
   bool _submitting = false;
+  String? _cloudError;
+  String? _cloudInfo;
 
   @override
   void dispose() {
@@ -46,8 +50,30 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
 
   Future<void> _submitRegister() async {
     if (!_registerFormKey.currentState!.validate() || _submitting) return;
-    setState(() => _submitting = true);
+    setState(() {
+      _submitting = true;
+      _cloudError = null;
+      _cloudInfo = null;
+    });
+
     try {
+      final cloudAuth = ref.read(cloudAuthServiceProvider);
+      if (cloudAuth.isConfigured) {
+        final authRes = await cloudAuth.signUpWithEmail(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+          storeName: _storeNameController.text.trim(),
+        );
+        if (!authRes.isSuccess) {
+          if (!mounted) return;
+          setState(() {
+            _submitting = false;
+            _cloudError = authRes.message;
+          });
+          return;
+        }
+      }
+
       await ref.read(sessionProvider.notifier).completeSetup(
             storeName: _storeNameController.text,
             ownerName: 'Master ${_storeNameController.text.trim()}',
@@ -58,23 +84,86 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
             cloudEmail: _emailController.text,
             phone: _phoneController.text,
           );
+    } catch (e) {
+      if (mounted) {
+        setState(() => _cloudError = 'Gagal mendaftarkan akun Pro: $e');
+      }
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
   }
 
-  void _showCloudStage5Info() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Login Cloud lintas perangkat (Supabase Auth) akan diaktifkan penuh pada Tahap 5. Gunakan tab Daftar untuk menyiapkan toko Pro secara lokal.',
-        ),
-      ),
-    );
+  Future<void> _submitEmailLogin() async {
+    if (!_loginFormKey.currentState!.validate() || _submitting) return;
+    setState(() {
+      _submitting = true;
+      _cloudError = null;
+      _cloudInfo = null;
+    });
+
+    try {
+      final cloudAuth = ref.read(cloudAuthServiceProvider);
+      final res = await cloudAuth.signInWithEmail(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+      if (!res.isSuccess) {
+        setState(() {
+          _submitting = false;
+          _cloudError = res.message;
+        });
+        return;
+      }
+
+      setState(() {
+        _submitting = false;
+        _cloudInfo =
+            'Berhasil masuk sebagai ${res.email}. Lanjutkan ke tab Daftar untuk membuat PIN lokal perangkat ini atau sinkronkan dari Profil.';
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+          _cloudError = 'Login Cloud gagal: $e';
+        });
+      }
+    }
+  }
+
+  Future<void> _submitGoogleSignIn() async {
+    if (_submitting) return;
+    setState(() {
+      _submitting = true;
+      _cloudError = null;
+      _cloudInfo = null;
+    });
+
+    try {
+      final res = await ref.read(cloudAuthServiceProvider).signInWithGoogle();
+      if (!mounted) return;
+      setState(() {
+        _submitting = false;
+        if (res.isSuccess) {
+          _cloudInfo = res.message;
+        } else {
+          _cloudError = res.message;
+        }
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+          _cloudError = 'Google Sign-In gagal: $e';
+        });
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isSupabaseReady = ref.read(cloudAuthServiceProvider).isConfigured;
+
     return Scaffold(
       backgroundColor: NataColors.background,
       body: Column(
@@ -118,8 +207,8 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
                               ),
                               Text(
                                 _isRegisterTab
-                                    ? 'Buat akun baru untuk sinkronisasi Cloud'
-                                    : 'Masuk untuk memuat data & akun kasir',
+                                    ? 'Daftar akun Supabase Cloud & PIN Master'
+                                    : 'Masuk dengan Email atau Google',
                                 style: NataTextStyles.caption.copyWith(
                                   color: NataColors.primarySoft,
                                 ),
@@ -142,16 +231,22 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
                             child: _SegmentButton(
                               label: 'Daftar',
                               selected: _isRegisterTab,
-                              onTap: () =>
-                                  setState(() => _isRegisterTab = true),
+                              onTap: () => setState(() {
+                                _isRegisterTab = true;
+                                _cloudError = null;
+                                _cloudInfo = null;
+                              }),
                             ),
                           ),
                           Expanded(
                             child: _SegmentButton(
                               label: 'Masuk',
                               selected: !_isRegisterTab,
-                              onTap: () =>
-                                  setState(() => _isRegisterTab = false),
+                              onTap: () => setState(() {
+                                _isRegisterTab = false;
+                                _cloudError = null;
+                                _cloudInfo = null;
+                              }),
                             ),
                           ),
                         ],
@@ -168,9 +263,56 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 560),
-                  child: _isRegisterTab
-                      ? _buildRegisterForm()
-                      : _buildLoginCloudForm(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (_cloudError != null) ...[
+                        Container(
+                          key: const Key('cloud_auth_error_banner'),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: NataColors.dangerBg,
+                            borderRadius:
+                                BorderRadius.circular(NataRadius.button),
+                            border: Border.all(color: NataColors.danger),
+                          ),
+                          child: Text(
+                            _cloudError!,
+                            softWrap: true,
+                            style: NataTextStyles.caption.copyWith(
+                              color: NataColors.danger,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      if (_cloudInfo != null) ...[
+                        Container(
+                          key: const Key('cloud_auth_info_banner'),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: NataColors.successBg,
+                            borderRadius:
+                                BorderRadius.circular(NataRadius.button),
+                            border: Border.all(color: NataColors.success),
+                          ),
+                          child: Text(
+                            _cloudInfo!,
+                            softWrap: true,
+                            style: NataTextStyles.caption.copyWith(
+                              color: NataColors.success,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      _isRegisterTab
+                          ? _buildRegisterForm(isSupabaseReady)
+                          : _buildLoginCloudForm(isSupabaseReady),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -180,7 +322,7 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
     );
   }
 
-  Widget _buildRegisterForm() {
+  Widget _buildRegisterForm(bool isSupabaseReady) {
     return Form(
       key: _registerFormKey,
       child: Column(
@@ -193,8 +335,9 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
               labelText: 'Nama Toko *',
               hintText: 'Contoh: Toko Ayuk Sembako',
             ),
-            validator: (v) =>
-                (v == null || v.trim().length < 2) ? 'Nama toko wajib diisi' : null,
+            validator: (v) => (v == null || v.trim().length < 2)
+                ? 'Nama toko wajib diisi'
+                : null,
           ),
           const SizedBox(height: 12),
           TextFormField(
@@ -225,7 +368,7 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
             controller: _passwordController,
             obscureText: _obscurePassword,
             decoration: InputDecoration(
-              labelText: 'Kata Sandi *',
+              labelText: 'Kata Sandi Cloud *',
               suffixIcon: IconButton(
                 icon: Icon(
                   _obscurePassword ? LucideIcons.eye : LucideIcons.eyeOff,
@@ -258,7 +401,8 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
           TextFormField(
             controller: _recoveryAnswerController,
             decoration: InputDecoration(
-              labelText: 'Jawaban Pemulihan (${kDefaultRecoveryQuestions.first}) *',
+              labelText:
+                  'Jawaban Pemulihan (${kDefaultRecoveryQuestions.first}) *',
               hintText: 'Contoh: Jl. Merdeka',
             ),
             validator: (v) => (v == null || v.trim().length < 2)
@@ -274,7 +418,10 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
               borderRadius: BorderRadius.circular(NataRadius.button),
             ),
             child: Text(
-              'PIN Master dipakai untuk akses penuh toko. Sinkronisasi otomatis ke Supabase Cloud aktif penuh pada Tahap 5.',
+              isSupabaseReady
+                  ? 'Supabase Cloud aktif. Akun akan didaftarkan ke Supabase Auth & sinkronisasi outbox langsung berjalan.'
+                  : 'Mode uji lokal: Supabase URL belum dipasang lewat --dart-define. Toko Pro tetap dibuat lokal beserta antrean sync_queue.',
+              softWrap: true,
               style: NataTextStyles.caption.copyWith(
                 color: NataColors.primaryDark,
               ),
@@ -282,64 +429,96 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
           ),
           const SizedBox(height: 18),
           FilledButton(
+            key: const Key('cloud_register_submit_button'),
             onPressed: _submitting ? null : _submitRegister,
             child: Text(
-              _submitting ? 'Menyiapkan Akun Toko...' : 'Daftar Akun Toko',
+              _submitting ? 'Menyiapkan Akun Toko...' : 'Daftar Akun Toko Pro',
             ),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            key: const Key('cloud_register_google_button'),
+            onPressed: _submitting ? null : _submitGoogleSignIn,
+            icon: const Icon(LucideIcons.globe, size: 18),
+            label: const Text('Daftar dengan Google'),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildLoginCloudForm() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: _emailController,
-          keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(
-            labelText: 'Email atau No. Telepon *',
-            hintText: 'tokoayuk@gmail.com',
+  Widget _buildLoginCloudForm(bool isSupabaseReady) {
+    return Form(
+      key: _loginFormKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 8),
+          TextFormField(
+            key: const Key('cloud_login_email_field'),
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            decoration: const InputDecoration(
+              labelText: 'Email Pemilik Toko *',
+              hintText: 'tokoayuk@gmail.com',
+            ),
+            validator: (v) => (v == null || !v.contains('@'))
+                ? 'Masukkan alamat email yang valid'
+                : null,
           ),
-        ),
-        const SizedBox(height: 12),
-        TextFormField(
-          controller: _passwordController,
-          obscureText: _obscurePassword,
-          decoration: const InputDecoration(
-            labelText: 'Kata Sandi *',
+          const SizedBox(height: 12),
+          TextFormField(
+            key: const Key('cloud_login_password_field'),
+            controller: _passwordController,
+            obscureText: _obscurePassword,
+            decoration: InputDecoration(
+              labelText: 'Kata Sandi *',
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscurePassword ? LucideIcons.eye : LucideIcons.eyeOff,
+                  size: 20,
+                  color: NataColors.textMuted,
+                ),
+                onPressed: () =>
+                    setState(() => _obscurePassword = !_obscurePassword),
+              ),
+            ),
+            validator: (v) =>
+                (v == null || v.isEmpty) ? 'Kata sandi wajib diisi' : null,
           ),
-        ),
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: _showCloudStage5Info,
-          child: const Text('Masuk ke Toko'),
-        ),
-        const SizedBox(height: 12),
-        OutlinedButton.icon(
-          onPressed: _showCloudStage5Info,
-          icon: const Icon(LucideIcons.globe, size: 18),
-          label: const Text('Masuk dengan Google'),
-        ),
-        const SizedBox(height: 14),
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: NataColors.primarySoft,
-            border: Border.all(color: NataColors.primaryBorder),
-            borderRadius: BorderRadius.circular(NataRadius.button),
+          const SizedBox(height: 16),
+          FilledButton(
+            key: const Key('cloud_login_submit_button'),
+            onPressed: _submitting ? null : _submitEmailLogin,
+            child: Text(_submitting ? 'Memproses...' : 'Masuk ke Toko Cloud'),
           ),
-          child: Text(
-            'Sinkronisasi Otomatis Cloud (Supabase Auth + Outbox Sync) akan terhubung penuh pada Tahap 5.',
-            style: NataTextStyles.caption.copyWith(
-              color: NataColors.primaryDark,
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: const Key('cloud_google_signin_button'),
+            onPressed: _submitting ? null : _submitGoogleSignIn,
+            icon: const Icon(LucideIcons.globe, size: 18),
+            label: const Text('Masuk dengan Google'),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: NataColors.primarySoft,
+              border: Border.all(color: NataColors.primaryBorder),
+              borderRadius: BorderRadius.circular(NataRadius.button),
+            ),
+            child: Text(
+              isSupabaseReady
+                  ? 'Terhubung ke Supabase Auth (Email/Password & Google OAuth). Sinkronisasi stok memakai RPC apply_stock_delta.'
+                  : 'Pasang kredensial Supabase Free lewat --dart-define=SUPABASE_URL & SUPABASE_ANON_KEY dan jalankan docs/supabase_migration.sql di dashboard Supabase.',
+              softWrap: true,
+              style: NataTextStyles.caption.copyWith(
+                color: NataColors.primaryDark,
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

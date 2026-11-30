@@ -212,6 +212,11 @@ class SessionNotifier extends Notifier<SessionState> {
     );
   }
 
+  /// Memperbarui data toko pada sesi aktif (mis. setelah edit Profil / Template Struk).
+  void updateActiveStore(Store store) {
+    state = state.copyWith(store: store);
+  }
+
   /// Helper untuk mengatur sesi terautentikasi secara langsung (mis. unit test).
   void setAuthenticatedSession({
     required Store store,

@@ -187,6 +187,7 @@ class KasbonRecords extends Table {
   TextColumn get trxId => text().unique().references(Transactions, #trxId)();
   TextColumn get customerName => text()();
   TextColumn get customerPhone => text().nullable()();
+  TextColumn get customerAddress => text().nullable()();
   IntColumn get totalDebt =>
       integer().check(totalDebt.isBiggerOrEqualValue(0))();
   IntColumn get paidDebt => integer()

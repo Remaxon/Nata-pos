@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../data/local/daos/product_dao.dart';
+import '../../cloud/presentation/widgets/sync_status_badge.dart';
 import '../data/inventory_repository.dart';
 import '../providers/inventory_provider.dart';
 import '../providers/product_search_provider.dart';
@@ -104,12 +105,22 @@ class _BarangTabScreenState extends ConsumerState<BarangTabScreen> {
                               color: NataColors.surface,
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Kelola barang, multi-satuan, & kulakan',
-                            style: NataTextStyles.caption.copyWith(
-                              color: NataColors.primarySoft,
-                            ),
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  'Stok, satuan, & kulakan',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: NataTextStyles.caption.copyWith(
+                                    color: NataColors.primarySoft,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              const SyncStatusBadge(),
+                            ],
                           ),
                         ],
                       ),

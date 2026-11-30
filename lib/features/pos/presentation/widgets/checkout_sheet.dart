@@ -11,6 +11,8 @@ import '../../../../core/widgets/nata_bottom_sheet.dart';
 import '../../../../data/local/database_provider.dart';
 import '../../../auth/providers/session_provider.dart';
 import '../../../catalog/providers/product_search_provider.dart';
+import '../../../cloud/providers/cloud_sync_provider.dart';
+import '../../../transactions/providers/transactions_provider.dart';
 import '../../data/checkout_repository.dart';
 import '../../domain/cart_models.dart';
 import '../../providers/cart_provider.dart';
@@ -41,6 +43,7 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
   final _paidAmountController = TextEditingController();
   final _customerNameController = TextEditingController();
   final _customerPhoneController = TextEditingController();
+  final _customerAddressController = TextEditingController();
   bool _processing = false;
   String? _errorMsg;
 
@@ -60,6 +63,7 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
     _paidAmountController.dispose();
     _customerNameController.dispose();
     _customerPhoneController.dispose();
+    _customerAddressController.dispose();
     super.dispose();
   }
 
@@ -179,12 +183,16 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
               paidAmount: paidAmount,
               customerName: _customerNameController.text,
               customerPhone: _customerPhoneController.text,
+              customerAddress: _customerAddressController.text,
             ),
           );
 
       ref.read(cartProvider.notifier).clearCart();
       ref.invalidate(storeCatalogProvider);
       ref.invalidate(productSearchResultsProvider);
+      ref.invalidate(transactionHistoryProvider);
+      ref.invalidate(kasbonListProvider);
+      await ref.read(cloudSyncProvider.notifier).refreshStatus();
 
       if (mounted) Navigator.of(context).pop(receipt);
     } on CheckoutValidationException catch (e) {
@@ -610,7 +618,26 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
             decoration: const InputDecoration(
               labelText: 'Nomor WhatsApp (Opsional)',
               hintText: 'Contoh: 0812-3456-7890',
-              helperText: 'Untuk membedakan pembeli lama/baru & kirim nota WA',
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            key: const Key('kasbon_customer_address_field'),
+            controller: _customerAddressController,
+            textCapitalization: TextCapitalization.sentences,
+            maxLines: 2,
+            minLines: 1,
+            decoration: const InputDecoration(
+              labelText: 'Alamat (Opsional)',
+              hintText: 'Contoh: RT 03 / Jl. Melati No. 5',
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Nomor WhatsApp & alamat membantu membedakan pembeli lama/baru serta memudahkan pengiriman nota WA.',
+            softWrap: true,
+            style: NataTextStyles.caption.copyWith(
+              color: NataColors.textSecondary,
             ),
           ),
         ],

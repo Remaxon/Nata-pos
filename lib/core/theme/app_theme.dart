@@ -360,28 +360,43 @@ abstract final class AppTheme {
           ),
         ),
       ),
-      chipTheme: ChipThemeData(
-        backgroundColor: NataColors.surface,
-        selectedColor: NataColors.primary,
-        secondarySelectedColor: NataColors.primarySoft,
-        disabledColor: NataColors.background,
-        checkmarkColor: NataColors.surface,
-        side: const BorderSide(color: NataColors.border, width: 1),
-        shape: const StadiumBorder(),
-        labelStyle: WidgetStateTextStyle.resolveWith((states) {
+      chipTheme: () {
+        final chipLabelStyle = WidgetStateTextStyle.resolveWith((states) {
           return NataTextStyles.caption.copyWith(
             color: states.contains(WidgetState.selected)
-                ? NataColors.surface
-                : NataColors.textSecondary,
+                ? Colors.white
+                : const Color(0xFF334155),
           );
-        }),
-        secondaryLabelStyle: NataTextStyles.caption.copyWith(
-          color: NataColors.surface,
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        elevation: 0,
-        pressElevation: 0,
-      ),
+        });
+        return ChipThemeData(
+          backgroundColor: Colors.white,
+          selectedColor: const Color(0xFF1D63ED),
+          secondarySelectedColor: const Color(0xFF1D63ED),
+          disabledColor: NataColors.background,
+          checkmarkColor: Colors.white,
+          color: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return const Color(0xFF1D63ED);
+            }
+            if (states.contains(WidgetState.disabled)) {
+              return NataColors.background;
+            }
+            return Colors.white;
+          }),
+          side: WidgetStateBorderSide.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return const BorderSide(color: Color(0xFF1D63ED), width: 1);
+            }
+            return const BorderSide(color: NataColors.border, width: 1);
+          }),
+          shape: const StadiumBorder(),
+          labelStyle: chipLabelStyle,
+          secondaryLabelStyle: chipLabelStyle,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          elevation: 0,
+          pressElevation: 0,
+        );
+      }(),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: NataColors.surface,
         surfaceTintColor: Colors.transparent,

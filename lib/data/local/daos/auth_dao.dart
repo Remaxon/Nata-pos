@@ -12,6 +12,10 @@ abstract final class LocalSettingKeys {
   static const String recoveryQuestion = 'recovery_question';
   static const String recoveryAnswerHash = 'recovery_answer_hash';
   static const String recoveryAnswerSalt = 'recovery_answer_salt';
+  static const String receiptShowLogo = 'receipt_show_logo';
+  static const String printerName = 'printer_name';
+  static const String printerMac = 'printer_mac';
+  static const String lastSyncAt = 'last_sync_at';
 }
 
 /// DAO autentikasi, pengecekan sesi toko/perangkat, pengguna, dan lockout PIN.

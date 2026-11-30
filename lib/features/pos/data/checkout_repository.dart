@@ -32,6 +32,7 @@ class CheckoutRequest {
     this.paidAmount = 0,
     this.customerName,
     this.customerPhone,
+    this.customerAddress,
   });
 
   final String storeId;
@@ -43,6 +44,7 @@ class CheckoutRequest {
   final int paidAmount;
   final String? customerName;
   final String? customerPhone;
+  final String? customerAddress;
 }
 
 /// Bukti hasil checkout ACID yang siap dicetak ke printer Bluetooth / Share WA.
@@ -364,6 +366,9 @@ class CheckoutRepository {
         final cleanPhone = request.customerPhone?.trim();
         final phoneVal =
             (cleanPhone == null || cleanPhone.isEmpty) ? null : cleanPhone;
+        final cleanAddress = request.customerAddress?.trim();
+        final addressVal =
+            (cleanAddress == null || cleanAddress.isEmpty) ? null : cleanAddress;
 
         await _db.into(_db.kasbonRecords).insert(
               KasbonRecordsCompanion.insert(
@@ -372,6 +377,7 @@ class CheckoutRepository {
                 trxId: trxId,
                 customerName: cleanCustomer,
                 customerPhone: Value(phoneVal),
+                customerAddress: Value(addressVal),
                 totalDebt: totalAmount,
                 paidDebt: const Value(0),
                 status: const Value(KasbonStatus.belumLunas),
@@ -386,6 +392,7 @@ class CheckoutRepository {
           trxId: trxId,
           customerName: cleanCustomer,
           customerPhone: phoneVal,
+          customerAddress: addressVal,
           totalDebt: totalAmount,
           paidDebt: 0,
           status: KasbonStatus.belumLunas,
@@ -405,6 +412,7 @@ class CheckoutRepository {
                     'trx_id': trxId,
                     'customer_name': cleanCustomer,
                     'customer_phone': phoneVal,
+                    'customer_address': addressVal,
                     'total_debt': totalAmount,
                     'paid_debt': 0,
                     'status': KasbonStatus.belumLunas,

@@ -1,122 +1,38 @@
-import 'package:flutter/services.dart';
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/nata_bottom_sheet.dart';
-import '../../../data/local/database_provider.dart';
-import '../../auth/data/auth_repository.dart';
 import '../../auth/domain/rbac_guard.dart';
 import '../../auth/providers/session_provider.dart';
+import '../../cloud/presentation/widgets/sync_status_badge.dart';
+import 'screens/backup_and_plan_screen.dart';
+import 'screens/bluetooth_pairing_screen.dart';
+import 'screens/cashiers_and_logs_screen.dart';
+import 'screens/profit_loss_report_screen.dart';
+import 'screens/receipt_template_screen.dart';
+import 'screens/store_account_screen.dart';
 
-/// Tab 4 — Profil Master (KHUSUS ROLE `MASTER`).
+/// Tab 4 — Profil Master (Layar 20, EKSKLUSIF ROLE `MASTER`).
 ///
-/// Dilindungi oleh [RbacGuard] di provider & widget. Menyediakan ringkasan toko,
-/// status paket Free/Pro & `device_id`, manajemen akun Kasir (tambah & nonaktif),
-/// serta pratinjau menu manajemen Tahap 4.
+/// Dilindungi oleh [RbacGuard] di shell navigasi, provider, dan widget.
+/// Menyediakan akses ke seluruh modul manajemen pemilik toko:
+/// 1. Akun Toko & PIN Master (Logo & QRIS Statis lokal)
+/// 2. Akun Kasir & Log Aktivitas (`stock_price_logs`)
+/// 3. Template Struk Thermal (58mm/80mm + Live Preview)
+/// 4. Laporan Laba/Rugi Bulanan (Akrual, Piutang Belum Tertagih, PDF & Excel 3 sheet)
+/// 5. Koneksi Bluetooth Scanner & Printer + Test Print
+/// 6. Backup Lokal JSON (Plan Free) & Paket Langganan
 class ProfilTabScreen extends ConsumerWidget {
   const ProfilTabScreen({super.key});
 
-  Future<void> _openAddCashierSheet(BuildContext context, WidgetRef ref) async {
-    final session = ref.read(sessionProvider);
-    if (!session.canAccessProfile || session.storeId == null) return;
-
-    final nameController = TextEditingController();
-    final pinController = TextEditingController();
-    String? errorMsg;
-
-    await showNataModalBottomSheet<void>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) {
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('Tambah Akun Kasir', style: NataTextStyles.headline),
-              const SizedBox(height: 6),
-              Text(
-                'Kasir hanya mendapat akses 3 Tab (Kasir, Barang, Transaksi Read-Only).',
-                style: NataTextStyles.caption,
-              ),
-              const SizedBox(height: 14),
-              if (errorMsg != null) ...[
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: NataColors.dangerBg,
-                    borderRadius: BorderRadius.circular(NataRadius.input),
-                  ),
-                  child: Text(
-                    errorMsg!,
-                    style: NataTextStyles.caption.copyWith(
-                      color: NataColors.danger,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-              ],
-              TextField(
-                controller: nameController,
-                textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: 'Nama Kasir *',
-                  hintText: 'Contoh: Budi Santoso',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: pinController,
-                obscureText: true,
-                keyboardType: TextInputType.number,
-                maxLength: NataConstants.pinLength,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                  labelText: 'PIN Kasir (4 Digit) *',
-                  counterText: '',
-                ),
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: () async {
-                  final pin = pinController.text.trim();
-                  if (nameController.text.trim().length < 2) {
-                    setSheetState(
-                      () => errorMsg = 'Nama kasir minimal 2 karakter.',
-                    );
-                    return;
-                  }
-                  if (!AuthRepository.isValidPinFormat(pin)) {
-                    setSheetState(
-                      () => errorMsg = 'PIN Kasir wajib tepat 4 digit angka.',
-                    );
-                    return;
-                  }
-                  try {
-                    await ref.read(authRepositoryProvider).createCashierAccount(
-                          actorRole: session.activeRole,
-                          storeId: session.storeId!,
-                          fullName: nameController.text,
-                          pin: pin,
-                        );
-                    ref.invalidate(storeUsersProvider);
-                    if (ctx.mounted) Navigator.of(ctx).pop();
-                  } catch (e) {
-                    setSheetState(() => errorMsg = e.toString());
-                  }
-                },
-                child: const Text('Simpan Akun Kasir'),
-              ),
-            ],
-          );
-        },
-      ),
+  void _open(BuildContext context, Widget page) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => page),
     );
-
-    nameController.dispose();
-    pinController.dispose();
   }
 
   @override
@@ -141,12 +57,17 @@ class ProfilTabScreen extends ConsumerWidget {
     }
 
     final store = session.store;
-    final usersAsync = ref.watch(storeUsersProvider);
+    final isPro = store?.planType == PlanType.pro;
+    final hasLogoFile = store?.logoPath != null &&
+        store!.logoPath!.isNotEmpty &&
+        File(store.logoPath!).existsSync();
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Profil Master'),
         actions: [
+          const Center(child: SyncStatusBadge()),
+          const SizedBox(width: 4),
           TextButton.icon(
             style: TextButton.styleFrom(
               foregroundColor: NataColors.surface,
@@ -161,179 +82,187 @@ class ProfilTabScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            // Kartu Profil Toko & Status Paket
+            // Kartu Ringkasan Toko
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                padding: const EdgeInsets.all(14),
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: NataColors.primary,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          alignment: Alignment.center,
-                          child: const Icon(
-                            LucideIcons.store,
-                            color: NataColors.surface,
-                            size: 22,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                store?.storeName ?? 'Toko NATA',
-                                style: NataTextStyles.title,
-                              ),
-                              Text(
-                                'Master: ${session.activeUserName ?? '-'}',
-                                style: NataTextStyles.caption,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: NataColors.primarySoft,
-                            border: Border.all(color: NataColors.primaryBorder),
-                            borderRadius:
-                                BorderRadius.circular(NataRadius.pill),
-                          ),
-                          child: Text(
-                            'PLAN ${store?.planType ?? PlanType.free}',
-                            style: NataTextStyles.caption.copyWith(
-                              color: NataColors.primaryDark,
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: NataColors.primary,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      alignment: Alignment.center,
+                      child: hasLogoFile
+                          ? Image.file(
+                              File(store.logoPath!),
+                              width: 52,
+                              height: 52,
+                              fit: BoxFit.cover,
+                            )
+                          : const Icon(
+                              LucideIcons.store,
+                              color: NataColors.surface,
+                              size: 24,
                             ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            store?.storeName ?? 'Toko NATA',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: NataTextStyles.title,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Master: ${session.activeUserName ?? '-'} · ${store?.deviceCode ?? 'D1'}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: NataTextStyles.caption,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    OutlinedButton(
+                      key: const Key('profile_quick_edit_store_button'),
+                      onPressed: () => _open(context, const StoreAccountScreen()),
+                      child: const Text('Edit'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // Banner Paket Langganan & Backup (Biru Solid #1D63ED, ZERO gradient)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: NataColors.primary,
+                borderRadius: BorderRadius.circular(NataRadius.card),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isPro ? 'Plan Pro' : 'Plan Free',
+                          style: NataTextStyles.title.copyWith(
+                            color: NataColors.surface,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          isPro
+                              ? 'Multi-Perangkat · Cloud Sync Aktif'
+                              : '1 Perangkat · Full Offline · Backup JSON',
+                          softWrap: true,
+                          style: NataTextStyles.caption.copyWith(
+                            color: NataColors.primaryBorder,
                           ),
                         ),
                       ],
                     ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Divider(),
-                    ),
-                    Text(
-                      'Kode Perangkat: ${store?.deviceCode ?? 'D1'} · ID: ${session.deviceId ?? '-'}',
-                      style: NataTextStyles.caption,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Manajemen Akun Kasir (bisa langsung tambah Kasir untuk tes RBAC di HP)
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Akun Kasir Toko',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: NataTextStyles.title,
                   ),
-                ),
-                const SizedBox(width: 8),
-                FilledButton.icon(
-                  onPressed: () => _openAddCashierSheet(context, ref),
-                  icon: const Icon(LucideIcons.userPlus, size: 16),
-                  label: const Text('Tambah Kasir'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            usersAsync.when(
-              loading: () => const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: CircularProgressIndicator(color: NataColors.primary),
-                ),
-              ),
-              error: (err, _) => Text('Error: $err'),
-              data: (allUsers) {
-                final cashiers =
-                    allUsers.where((u) => u.role == UserRole.kasir).toList();
-                if (cashiers.isEmpty) {
-                  return Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Text(
-                        'Belum ada akun Kasir. Tekan "Tambah Kasir" untuk membuat akun Kasir baru.',
-                        style: NataTextStyles.caption,
-                      ),
+                  const SizedBox(width: 10),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: NataColors.surface,
+                      foregroundColor: NataColors.primaryDark,
                     ),
-                  );
-                }
-                return Column(
-                  children: [
-                    for (final cashier in cashiers) ...[
-                      Card(
-                        child: SwitchListTile(
-                          title: Text(
-                            cashier.fullName,
-                            style: NataTextStyles.body.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          subtitle: Text(
-                            cashier.isActive
-                                ? 'Aktif · 3 Tab (Profil disembunyikan)'
-                                : 'Nonaktif · Login diblokir',
-                            style: NataTextStyles.caption,
-                          ),
-                          value: cashier.isActive,
-                          activeThumbColor: NataColors.primary,
-                          onChanged: (value) async {
-                            await ref
-                                .read(authRepositoryProvider)
-                                .setCashierStatus(
-                                  actorRole: session.activeRole,
-                                  cashierUserId: cashier.userId,
-                                  isActive: value,
-                                );
-                            ref.invalidate(storeUsersProvider);
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                  ],
-                );
-              },
+                    onPressed: () =>
+                        _open(context, const BackupAndPlanScreen()),
+                    child: Text(isPro ? 'Kelola' : 'Backup'),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 16),
 
-            // Daftar Modul Manajemen Khusus Master (Tahap 4–5)
-            Text('Menu Manajemen Master', style: NataTextStyles.title),
-            const SizedBox(height: 10),
-            const _MasterMenuTile(
-              icon: LucideIcons.barChart3,
-              title: 'Laporan Laba / Rugi Bulanan',
-              subtitle: 'Basis akrual + Piutang Belum Tertagih (Tahap 4)',
+            // Daftar Menu Profil Master (Layar 20)
+            Card(
+              child: Column(
+                children: [
+                  _MasterMenuRow(
+                    itemKey: const Key('menu_store_account'),
+                    icon: LucideIcons.store,
+                    title: 'Akun Toko & PIN Master',
+                    subtitle: 'Profil toko, logo, QRIS Statis lokal, & ubah PIN',
+                    onTap: () => _open(context, const StoreAccountScreen()),
+                  ),
+                  const Divider(indent: 68),
+                  _MasterMenuRow(
+                    itemKey: const Key('menu_cashiers_logs'),
+                    icon: LucideIcons.users,
+                    title: 'Akun Kasir & Log Aktivitas',
+                    subtitle: 'Tambah/edit/nonaktifkan kasir & audit stok/harga',
+                    onTap: () => _open(context, const CashiersAndLogsScreen()),
+                  ),
+                  const Divider(indent: 68),
+                  _MasterMenuRow(
+                    itemKey: const Key('menu_receipt_template'),
+                    icon: LucideIcons.receiptText,
+                    title: 'Template Struk / Nota',
+                    subtitle:
+                        'Kertas ${store?.paperSize ?? 58}mm, header/footer, & live preview',
+                    onTap: () => _open(context, const ReceiptTemplateScreen()),
+                  ),
+                  const Divider(indent: 68),
+                  _MasterMenuRow(
+                    itemKey: const Key('menu_profit_loss'),
+                    icon: LucideIcons.chartColumn,
+                    title: 'Laporan Laba/Rugi Bulanan',
+                    subtitle: 'Basis akrual, piutang kasbon, PDF & Excel 3 sheet',
+                    onTap: () => _open(context, const ProfitLossReportScreen()),
+                  ),
+                  const Divider(indent: 68),
+                  _MasterMenuRow(
+                    itemKey: const Key('menu_bluetooth_pairing'),
+                    icon: LucideIcons.bluetooth,
+                    title: 'Koneksi Scanner & Printer',
+                    subtitle: 'Pairing Bluetooth thermal & Test Print',
+                    onTap: () => _open(context, const BluetoothPairingScreen()),
+                  ),
+                  const Divider(indent: 68),
+                  _MasterMenuRow(
+                    itemKey: const Key('menu_backup_plan'),
+                    icon: LucideIcons.hardDriveDownload,
+                    title: 'Backup Lokal JSON & Paket',
+                    subtitle: 'Ekspor/Impor backup JSON (PIN Master) & Free/Pro',
+                    trailingBadge: isPro ? 'PRO' : 'FREE',
+                    onTap: () => _open(context, const BackupAndPlanScreen()),
+                  ),
+                  const Divider(indent: 68),
+                  _MasterMenuRow(
+                    itemKey: const Key('menu_switch_shift'),
+                    icon: LucideIcons.logOut,
+                    title: 'Ganti Shift / Keluar',
+                    subtitle: 'Tutup sesi aktif dan kembali ke layar PIN',
+                    isDanger: true,
+                    onTap: () =>
+                        ref.read(sessionProvider.notifier).switchShift(),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 8),
-            const _MasterMenuTile(
-              icon: LucideIcons.printer,
-              title: 'Printer Bluetooth & Template Struk',
-              subtitle: 'ESC/POS 58mm / 80mm & QRIS Statis (Tahap 4)',
-            ),
-            const SizedBox(height: 8),
-            const _MasterMenuTile(
-              icon: LucideIcons.cloud,
-              title: 'Paket Langganan & Backup Data',
-              subtitle: 'Backup JSON Lokal (Free) / Supabase Sync (Pro)',
+            const SizedBox(height: 12),
+            Text(
+              'ID Perangkat: ${session.deviceId ?? '-'} · NATA POS',
+              textAlign: TextAlign.center,
+              style: NataTextStyles.caption.copyWith(
+                color: NataColors.textMuted,
+              ),
             ),
           ],
         ),
@@ -342,37 +271,85 @@ class ProfilTabScreen extends ConsumerWidget {
   }
 }
 
-class _MasterMenuTile extends StatelessWidget {
-  const _MasterMenuTile({
+class _MasterMenuRow extends StatelessWidget {
+  const _MasterMenuRow({
+    required this.itemKey,
     required this.icon,
     required this.title,
     required this.subtitle,
+    required this.onTap,
+    this.trailingBadge,
+    this.isDanger = false,
   });
 
+  final Key itemKey;
   final IconData icon;
   final String title;
   final String subtitle;
+  final VoidCallback onTap;
+  final String? trailingBadge;
+  final bool isDanger;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        leading: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: NataColors.primarySoft,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          alignment: Alignment.center,
-          child: Icon(icon, color: NataColors.primary, size: 20),
+    return ListTile(
+      key: itemKey,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: isDanger ? NataColors.dangerBg : NataColors.primarySoft,
+          borderRadius: BorderRadius.circular(10),
         ),
-        title: Text(
-          title,
-          style: NataTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+        alignment: Alignment.center,
+        child: Icon(
+          icon,
+          color: isDanger ? NataColors.danger : NataColors.primary,
+          size: 20,
         ),
-        subtitle: Text(subtitle, style: NataTextStyles.caption),
       ),
+      title: Text(
+        title,
+        style: NataTextStyles.body.copyWith(
+          fontWeight: FontWeight.w700,
+          color: isDanger ? NataColors.danger : NataColors.textPrimary,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: NataTextStyles.caption,
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (trailingBadge != null) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: NataColors.primarySoft,
+                borderRadius: BorderRadius.circular(NataRadius.pill),
+              ),
+              child: Text(
+                trailingBadge!,
+                style: NataTextStyles.caption.copyWith(
+                  color: NataColors.primaryDark,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+          ],
+          const Icon(
+            LucideIcons.chevronRight,
+            size: 18,
+            color: NataColors.textMuted,
+          ),
+        ],
+      ),
+      onTap: onTap,
     );
   }
 }

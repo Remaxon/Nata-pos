@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../data/local/daos/product_dao.dart';
 import '../../auth/providers/session_provider.dart';
 import '../../catalog/providers/product_search_provider.dart';
+import '../../cloud/presentation/widgets/sync_status_badge.dart';
 import '../domain/cart_models.dart';
 import '../providers/cart_provider.dart';
 import 'continuous_scan_screen.dart';
@@ -237,14 +238,22 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
                               color: NataColors.surface,
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${session.activeUserName ?? '-'} (${isMaster ? 'Master' : 'Kasir'})',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: NataTextStyles.caption.copyWith(
-                              color: NataColors.primarySoft,
-                            ),
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  '${session.activeUserName ?? '-'} (${isMaster ? 'Master' : 'Kasir'})',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: NataTextStyles.caption.copyWith(
+                                    color: NataColors.primarySoft,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              const SyncStatusBadge(),
+                            ],
                           ),
                         ],
                       ),
