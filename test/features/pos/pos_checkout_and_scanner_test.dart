@@ -1,18 +1,23 @@
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nata_pos/core/constants/app_constants.dart';
 import 'package:nata_pos/core/theme/app_theme.dart';
+import 'package:nata_pos/core/utils/scanner_sound.dart';
 import 'package:nata_pos/data/local/app_database.dart';
 import 'package:nata_pos/data/local/database_provider.dart';
 import 'package:nata_pos/data/local/seed/toko_ayuk_seeder.dart';
 import 'package:nata_pos/features/auth/providers/session_provider.dart';
+import 'package:nata_pos/features/navigation/presentation/adaptive_shell_screen.dart';
 import 'package:nata_pos/features/pos/data/checkout_repository.dart';
 import 'package:nata_pos/features/pos/domain/barcode_debouncer.dart';
 import 'package:nata_pos/features/pos/domain/cart_models.dart';
+import 'package:nata_pos/features/pos/presentation/continuous_scan_screen.dart';
+import 'package:nata_pos/features/pos/presentation/widgets/checkout_sheet.dart';
 import 'package:nata_pos/features/pos/presentation/widgets/payment_success_sheet.dart';
 import 'package:nata_pos/features/pos/providers/cart_provider.dart';
 import 'package:nata_pos/features/pos/services/receipt_formatter.dart';
@@ -59,8 +64,8 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  group('TC-02 — Mode Scan Berkelanjutan & Debounce 1,2 Detik', () {
-    test('ignores duplicate barcode within 1.2s and accepts different barcode immediately',
+  group('TC-02 — Mode Scan Berkelanjutan & Debounce 2 Detik', () {
+    test('ignores duplicate barcode within 2s and accepts different barcode immediately',
         () {
       var now = DateTime.utc(2026, 11, 29, 10, 0, 0);
       final debouncer = BarcodeDebouncer(clock: () => now);
@@ -68,22 +73,22 @@ void main() {
       // Scan pertama diterima
       expect(debouncer.shouldAccept('8992761136017'), isTrue);
 
-      // Diarahkan terus-menerus selama 1 detik -> semua ditolak (anti dobel scan)
-      now = now.add(const Duration(milliseconds: 300));
+      // Diarahkan terus-menerus selama < 2 detik -> semua ditolak (anti dobel scan)
+      now = now.add(const Duration(milliseconds: 500));
       expect(debouncer.shouldAccept('8992761136017'), isFalse);
 
-      now = now.add(const Duration(milliseconds: 400)); // 700ms
+      now = now.add(const Duration(milliseconds: 700)); // 1200ms
       expect(debouncer.shouldAccept('8992761136017'), isFalse);
 
-      now = now.add(const Duration(milliseconds: 300)); // 1000ms
+      now = now.add(const Duration(milliseconds: 700)); // 1900ms
       expect(debouncer.shouldAccept('8992761136017'), isFalse);
 
-      // Setelah tepat 1.2 detik (1200ms) -> barcode sama kembali diterima
-      now = now.add(const Duration(milliseconds: 200)); // 1200ms
+      // Setelah tepat 2 detik (2000ms) -> barcode sama kembali diterima
+      now = now.add(const Duration(milliseconds: 100)); // 2000ms
       expect(debouncer.shouldAccept('8992761136017'), isTrue);
 
-      // Barcode berbeda langsung diterima 100ms kemudian (tanpa menunggu 1,2s)
-      now = now.add(const Duration(milliseconds: 100));
+      // Barcode berbeda langsung diterima 50ms kemudian (tanpa jeda)
+      now = now.add(const Duration(milliseconds: 50));
       expect(debouncer.shouldAccept('089686010947'), isTrue);
 
       // Input kosong selalu ditolak
@@ -520,6 +525,239 @@ void main() {
         await tester.tap(find.byKey(const Key('share_wa_receipt_button')));
         await tester.pumpAndSettle();
         expect(fakeShare.shareCount, 1);
+      },
+    );
+  });
+
+  group('UI Improvements — Quick Cash, Tablet Shell Status Bar, Reset & Checkout',
+      () {
+    test('buildQuickCashAmounts suggests nearest Rupiah notes above totalAmount',
+        () {
+      expect(
+        buildQuickCashAmounts(230500).map((e) => (e.label, e.value)).toList(),
+        [
+          ('Uang Pas', 230500),
+          ('Rp250.000', 250000),
+          ('Rp300.000', 300000),
+        ],
+      );
+
+      expect(
+        buildQuickCashAmounts(18000).map((e) => (e.label, e.value)).toList(),
+        [
+          ('Uang Pas', 18000),
+          ('Rp20.000', 20000),
+          ('Rp50.000', 50000),
+        ],
+      );
+
+      expect(
+        buildQuickCashAmounts(50000).map((e) => (e.label, e.value)).toList(),
+        [
+          ('Uang Pas', 50000),
+          ('Rp100.000', 100000),
+          ('Rp150.000', 150000),
+        ],
+      );
+
+      expect(
+        buildQuickCashAmounts(0).map((e) => (e.label, e.value)).toList(),
+        [('Uang Pas', 0)],
+      );
+    });
+
+    testWidgets(
+      'Tablet shows blue status bar strip, single Reset in Cart panel, and 2-column Checkout dialog with dynamic cash suggestions',
+      (WidgetTester tester) async {
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
+        final seed = await TokoAyukSeeder.seedIfEmpty(db);
+        final store = await (db.select(db.stores)
+              ..where((t) => t.storeId.equals(seed.storeId)))
+            .getSingle();
+        final master = (await db.authDao.getUserById(seed.masterUserId))!;
+        final beras = (await db.productDao
+                .searchProductsWithUnitsFts(seed.storeId, 'Beras Pandan'))
+            .single;
+
+        final container = ProviderContainer(
+          overrides: [appDatabaseProvider.overrideWithValue(db)],
+        );
+        addTearDown(container.dispose);
+        container.read(sessionProvider.notifier).setAuthenticatedSession(
+              store: store,
+              user: master,
+            );
+        // 4 x Rp68.000 = Rp272.000 -> quick amounts: Uang Pas, Rp300.000, Rp350.000
+        container.read(cartProvider.notifier).addItem(
+              product: beras.product,
+              unit: beras.baseUnitEntry!,
+              qty: 4,
+            );
+
+        tester.view.physicalSize = const Size(1280, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: AppTheme.light(),
+              home: const MediaQuery(
+                data: MediaQueryData(
+                  size: Size(1280, 800),
+                  padding: EdgeInsets.only(top: 24),
+                ),
+                child: AdaptiveShellScreen(),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Status bar biru #1D63ED membentang di bagian paling atas shell tablet
+        final statusFill = tester.widget<Container>(
+          find.byKey(const Key('adaptive_status_bar_fill')),
+        );
+        expect(statusFill.color, NataColors.primary);
+
+        // Hanya 1 tombol Reset (di panel keranjang tablet, bukan di header atas)
+        expect(find.byKey(const Key('tablet_reset_cart_button')), findsOneWidget);
+        expect(find.byKey(const Key('reset_cart_button')), findsNothing);
+
+        // Buka Checkout -> tampil sebagai Dialog 2 kolom dengan saran nominal Rp300.000 & Rp350.000
+        await tester.tap(find.text('Checkout & Bayar'));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('tablet_checkout_dialog')), findsOneWidget);
+        expect(find.text('Uang Pas'), findsOneWidget);
+        expect(find.text('Rp300.000'), findsOneWidget);
+        expect(find.text('Rp350.000'), findsOneWidget);
+        expect(find.text('Rp150.000'), findsNothing);
+        expect(
+          find.byKey(const Key('checkout_submit_button')),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'Mobile keeps single Reset in top header and opens bottom sheet Checkout',
+      (WidgetTester tester) async {
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
+        final seed = await TokoAyukSeeder.seedIfEmpty(db);
+        final store = await (db.select(db.stores)
+              ..where((t) => t.storeId.equals(seed.storeId)))
+            .getSingle();
+        final master = (await db.authDao.getUserById(seed.masterUserId))!;
+        final beras = (await db.productDao
+                .searchProductsWithUnitsFts(seed.storeId, 'Beras Pandan'))
+            .single;
+
+        final container = ProviderContainer(
+          overrides: [appDatabaseProvider.overrideWithValue(db)],
+        );
+        addTearDown(container.dispose);
+        container.read(sessionProvider.notifier).setAuthenticatedSession(
+              store: store,
+              user: master,
+            );
+        container.read(cartProvider.notifier).addItem(
+              product: beras.product,
+              unit: beras.baseUnitEntry!,
+              qty: 1,
+            );
+
+        tester.view.physicalSize = const Size(400, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: AppTheme.light(),
+              home: const AdaptiveShellScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('reset_cart_button')), findsOneWidget);
+        expect(find.byKey(const Key('tablet_reset_cart_button')), findsNothing);
+
+        await tester.tap(find.byKey(const Key('floating_checkout_bar')));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('tablet_checkout_dialog')), findsNothing);
+        expect(find.byKey(const Key('checkout_submit_button')), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'ScannerSound invokes Android native playBeep channel and ContinuousScanScreen displays 2s guidance',
+      (WidgetTester tester) async {
+        var beepCalls = 0;
+        const channel = MethodChannel('com.nata.nata_pos/scanner_sound');
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          (call) async {
+            if (call.method == 'playBeep') {
+              beepCalls++;
+              return true;
+            }
+            return null;
+          },
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger
+              .setMockMethodCallHandler(channel, null),
+        );
+
+        await ScannerSound.playSuccessBeep();
+        // Di testWidgets, defaultTargetPlatform adalah Android -> channel terpanggil.
+        expect(beepCalls, 1);
+
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
+        final seed = await TokoAyukSeeder.seedIfEmpty(db);
+        final store = await (db.select(db.stores)
+              ..where((t) => t.storeId.equals(seed.storeId)))
+            .getSingle();
+        final master = (await db.authDao.getUserById(seed.masterUserId))!;
+
+        final container = ProviderContainer(
+          overrides: [appDatabaseProvider.overrideWithValue(db)],
+        );
+        addTearDown(container.dispose);
+        container.read(sessionProvider.notifier).setAuthenticatedSession(
+              store: store,
+              user: master,
+            );
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: AppTheme.light(),
+              home: const ContinuousScanScreen(enableCamera: false),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.textContaining('jeda 2 dtk anti-ganda'),
+          findsOneWidget,
+        );
       },
     );
   });

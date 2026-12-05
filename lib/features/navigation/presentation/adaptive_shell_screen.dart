@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,8 +61,9 @@ class AdaptiveShellScreen extends ConsumerWidget {
         allowedTabs.contains(activeTab) ? activeTab : allowedTabs.first;
     final selectedIndex = allowedTabs.indexOf(safeTab);
     final content = _buildTabContent(safeTab, session);
+    final statusBarTop = MediaQuery.paddingOf(context).top;
 
-    return LayoutBuilder(
+    final shellScaffold = LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= NataConstants.tabletBreakpoint;
 
@@ -140,6 +142,28 @@ class AdaptiveShellScreen extends ConsumerWidget {
           ),
         );
       },
+    );
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: NataColors.statusBarLight,
+      child: Column(
+        children: [
+          if (statusBarTop > 0)
+            Container(
+              key: const Key('adaptive_status_bar_fill'),
+              width: double.infinity,
+              height: statusBarTop,
+              color: NataColors.primary,
+            ),
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: shellScaffold,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

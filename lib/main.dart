@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +15,7 @@ import 'features/navigation/presentation/adaptive_shell_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(NataColors.statusBarLight);
   await SupabaseConfig.initializeIfConfigured();
   runApp(const ProviderScope(child: NataApp()));
 }

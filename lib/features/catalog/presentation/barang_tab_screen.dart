@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -82,158 +83,182 @@ class _BarangTabScreenState extends ConsumerState<BarangTabScreen> {
         .where((item) => item.product.stockQty <= item.product.minStock)
         .length;
 
-    return SafeArea(
-      child: Column(
-        children: [
-          // Header Biru Solid #1D63ED (ZERO gradient, WCAG AA)
-          Container(
-            width: double.infinity,
-            color: NataColors.primary,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: NataColors.statusBarLight,
+      child: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            // Header Biru Solid #1D63ED (ZERO gradient, termasuk area status bar)
+            Container(
+              width: double.infinity,
+              color: NataColors.primary,
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
                         children: [
-                          Text(
-                            'Stok & Harga',
-                            style: NataTextStyles.headline.copyWith(
-                              color: NataColors.surface,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  'Stok, satuan, & kulakan',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: NataTextStyles.caption.copyWith(
-                                    color: NataColors.primarySoft,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Stok & Harga',
+                                  style: NataTextStyles.headline.copyWith(
+                                    color: NataColors.surface,
                                   ),
                                 ),
+                                const SizedBox(height: 3),
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        'Stok, satuan, & kulakan',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: NataTextStyles.caption.copyWith(
+                                          color: NataColors.primarySoft,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    const SyncStatusBadge(),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          OutlinedButton.icon(
+                            key: const Key('barang_retur_button'),
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: NataColors.primaryDark,
+                              foregroundColor: NataColors.surface,
+                              side: const BorderSide(
+                                color: NataColors.primaryBorder,
                               ),
-                              const SizedBox(width: 6),
-                              const SyncStatusBadge(),
-                            ],
+                              minimumSize: const Size(48, 48),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                            ),
+                            onPressed: () => _openStockSheet(
+                              allItems,
+                              mode: StockAdjustmentMode.stockReturn,
+                            ),
+                            icon: const Icon(LucideIcons.rotateCcw, size: 16),
+                            label: const Text('Retur'),
+                          ),
+                          const SizedBox(width: 8),
+                          FilledButton.icon(
+                            key: const Key('barang_add_button'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: NataColors.surface,
+                              foregroundColor: NataColors.primaryDark,
+                              minimumSize: const Size(48, 48),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                            ),
+                            onPressed: () => _openProductForm(),
+                            icon: const Icon(LucideIcons.plus, size: 16),
+                            label: const Text('Barang'),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    OutlinedButton.icon(
-                      key: const Key('barang_retur_button'),
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: NataColors.primaryDark,
-                        foregroundColor: NataColors.surface,
-                        side: const BorderSide(color: NataColors.primaryBorder),
-                        minimumSize: const Size(48, 48),
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                      ),
-                      onPressed: () => _openStockSheet(
-                        allItems,
-                        mode: StockAdjustmentMode.stockReturn,
-                      ),
-                      icon: const Icon(LucideIcons.rotateCcw, size: 16),
-                      label: const Text('Retur'),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton.icon(
-                      key: const Key('barang_add_button'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: NataColors.surface,
-                        foregroundColor: NataColors.primaryDark,
-                        minimumSize: const Size(48, 48),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                      ),
-                      onPressed: () => _openProductForm(),
-                      icon: const Icon(LucideIcons.plus, size: 16),
-                      label: const Text('Barang'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  key: const Key('barang_search_field'),
-                  controller: _searchController,
-                  onChanged: (v) =>
-                      ref.read(inventorySearchQueryProvider.notifier).update(v),
-                  decoration: InputDecoration(
-                    hintText: 'Cari barang, barcode, atau kategori...',
-                    prefixIcon: const Icon(
-                      LucideIcons.search,
-                      size: 20,
-                      color: NataColors.textMuted,
-                    ),
-                    suffixIcon: searchQuery.isNotEmpty
-                        ? IconButton(
-                            tooltip: 'Hapus pencarian',
-                            onPressed: () {
-                              _searchController.clear();
-                              ref
-                                  .read(inventorySearchQueryProvider.notifier)
-                                  .clear();
-                            },
-                            icon: const Icon(
-                              LucideIcons.x,
-                              size: 18,
-                              color: NataColors.textMuted,
-                            ),
-                          )
-                        : null,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    for (var i = 0; i < InventoryFilter.values.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 8),
-                      Expanded(
-                        child: InkWell(
-                          key: Key(
-                            'barang_filter_${InventoryFilter.values[i].name}',
+                      const SizedBox(height: 12),
+                      TextField(
+                        key: const Key('barang_search_field'),
+                        controller: _searchController,
+                        onChanged: (v) => ref
+                            .read(inventorySearchQueryProvider.notifier)
+                            .update(v),
+                        decoration: InputDecoration(
+                          hintText: 'Cari barang, barcode, atau kategori...',
+                          prefixIcon: const Icon(
+                            LucideIcons.search,
+                            size: 20,
+                            color: NataColors.textMuted,
                           ),
-                          borderRadius: BorderRadius.circular(NataRadius.pill),
-                          onTap: () => ref
-                              .read(inventoryFilterProvider.notifier)
-                              .select(InventoryFilter.values[i]),
-                          child: Container(
-                            height: 36,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: activeFilter == InventoryFilter.values[i]
-                                  ? NataColors.surface
-                                  : NataColors.primaryDark,
-                              borderRadius:
-                                  BorderRadius.circular(NataRadius.pill),
-                            ),
-                            child: Text(
-                              InventoryFilter.values[i].label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: NataTextStyles.caption.copyWith(
-                                color: activeFilter == InventoryFilter.values[i]
-                                    ? NataColors.primaryDark
-                                    : NataColors.surface,
-                              ),
-                            ),
-                          ),
+                          suffixIcon: searchQuery.isNotEmpty
+                              ? IconButton(
+                                  tooltip: 'Hapus pencarian',
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    ref
+                                        .read(
+                                          inventorySearchQueryProvider.notifier,
+                                        )
+                                        .clear();
+                                  },
+                                  icon: const Icon(
+                                    LucideIcons.x,
+                                    size: 18,
+                                    color: NataColors.textMuted,
+                                  ),
+                                )
+                              : null,
                         ),
                       ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          for (var i = 0;
+                              i < InventoryFilter.values.length;
+                              i++) ...[
+                            if (i > 0) const SizedBox(width: 8),
+                            Expanded(
+                              child: InkWell(
+                                key: Key(
+                                  'barang_filter_${InventoryFilter.values[i].name}',
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  NataRadius.pill,
+                                ),
+                                onTap: () => ref
+                                    .read(inventoryFilterProvider.notifier)
+                                    .select(InventoryFilter.values[i]),
+                                child: Container(
+                                  height: 36,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: activeFilter ==
+                                            InventoryFilter.values[i]
+                                        ? NataColors.surface
+                                        : NataColors.primaryDark,
+                                    borderRadius: BorderRadius.circular(
+                                      NataRadius.pill,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    InventoryFilter.values[i].label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: NataTextStyles.caption.copyWith(
+                                      color: activeFilter ==
+                                              InventoryFilter.values[i]
+                                          ? NataColors.primaryDark
+                                          : NataColors.surface,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ],
-                  ],
+                  ),
                 ),
-              ],
+              ),
             ),
-          ),
 
-          // Daftar Produk & Banner Merah Alert Stok Menipis
-          Expanded(
+            // Daftar Produk & Banner Merah Alert Stok Menipis
+            Expanded(
             child: filteredAsync.when(
               loading: () => const Center(
                 child: CircularProgressIndicator(color: NataColors.primary),
@@ -406,7 +431,8 @@ class _BarangTabScreenState extends ConsumerState<BarangTabScreen> {
               },
             ),
           ),
-        ],
+          ],
+        ),
       ),
     );
   }

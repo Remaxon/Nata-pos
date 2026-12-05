@@ -252,7 +252,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       builder: (ctx) => AlertDialog(
         title: const Text('Arsipkan Produk?'),
         content: Text(
-          '"${product.name}" akan disembunyikan dari katalog Kasir & pencarian FTS5, tetapi riwayat transaksi & laporan laba lama tetap utuh.',
+          '"${product.name}" akan disembunyikan dari katalog Kasir & pencarian produk, tetapi riwayat transaksi & laporan laba lama tetap utuh.',
         ),
         actions: [
           TextButton(
@@ -289,7 +289,6 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   @override
   Widget build(BuildContext context) {
     final categories = <String>{..._defaultCategories, _category}.toList();
-    final sellPreview = int.tryParse(_sellController.text.trim()) ?? 0;
 
     return Scaffold(
       backgroundColor: NataColors.background,
@@ -408,7 +407,6 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                                   child: TextFormField(
                                     key: const Key('product_form_base_unit'),
                                     controller: _baseUnitController,
-                                    onChanged: (_) => setState(() {}),
                                     decoration: const InputDecoration(
                                       labelText: 'Satuan Dasar *',
                                       hintText: 'Pcs / Botol / Karung',
@@ -448,7 +446,6 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                                     inputFormatters: [
                                       FilteringTextInputFormatter.digitsOnly,
                                     ],
-                                    onChanged: (_) => setState(() {}),
                                     decoration: const InputDecoration(
                                       labelText: 'Harga Jual (Rp) *',
                                     ),
@@ -472,67 +469,17 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    'Satuan & Harga Bertingkat',
-                                    style: NataTextStyles.title,
-                                  ),
-                                ),
-                                TextButton.icon(
-                                  key: const Key('add_extra_unit_button'),
-                                  onPressed: _addExtraUnitRow,
-                                  icon: const Icon(LucideIcons.plus, size: 16),
-                                  label: const Text('Tambah Satuan'),
-                                ),
-                              ],
+                            Text(
+                              'Satuan & Harga Bertingkat',
+                              style: NataTextStyles.title,
                             ),
-                            const SizedBox(height: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color: NataColors.primarySoft,
-                                borderRadius:
-                                    BorderRadius.circular(NataRadius.input),
-                                border:
-                                    Border.all(color: NataColors.primaryBorder),
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    flex: 3,
-                                    child: Text(
-                                      '${_baseUnitController.text.trim().isEmpty ? 'Pcs' : _baseUnitController.text.trim()} (Dasar)',
-                                      style: NataTextStyles.body.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                        color: NataColors.primaryDark,
-                                      ),
-                                    ),
-                                  ),
-                                  Expanded(
-                                    flex: 2,
-                                    child: Text(
-                                      'Isi: 1',
-                                      style: NataTextStyles.caption.copyWith(
-                                        color: NataColors.primaryDark,
-                                      ),
-                                    ),
-                                  ),
-                                  Text(
-                                    formatRupiah(sellPreview),
-                                    style: NataTextStyles.price.copyWith(
-                                      color: NataColors.primaryDark,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Satuan dasar mengikuti input di atas. Tambahkan satuan jual lain (mis. Renceng, Pack, atau Dus) bila ada.',
+                              style: NataTextStyles.caption,
                             ),
                             if (_extraUnits.isNotEmpty) ...[
-                              const SizedBox(height: 10),
+                              const SizedBox(height: 12),
                               for (var i = 0; i < _extraUnits.length; i++) ...[
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 10),
@@ -605,7 +552,30 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                                   ),
                                 ),
                               ],
-                            ],
+                            ] else
+                              const SizedBox(height: 12),
+                            OutlinedButton.icon(
+                              key: const Key('add_extra_unit_button'),
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: NataColors.primarySoft,
+                                foregroundColor: NataColors.primaryDark,
+                                side: const BorderSide(
+                                  color: NataColors.primaryBorder,
+                                  width: 1.2,
+                                ),
+                                minimumSize: const Size(
+                                  double.infinity,
+                                  NataConstants.minTouchTarget,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                              ),
+                              onPressed: _addExtraUnitRow,
+                              icon: const Icon(LucideIcons.plus, size: 18),
+                              label: const Text('Tambah Satuan Bertingkat'),
+                            ),
                           ],
                         ),
                       ),
@@ -714,7 +684,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'Semua perubahan harga & stok oleh Master maupun Kasir otomatis direkam ke stock_price_logs (BR-02).',
+                              'Setiap perubahan harga dan stok tercatat otomatis di log aktivitas toko.',
                               style: NataTextStyles.caption.copyWith(
                                 color: NataColors.primaryDark,
                               ),
@@ -741,7 +711,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                         ),
                         onPressed: _saving ? null : _confirmArchive,
                         icon: const Icon(LucideIcons.archive, size: 18),
-                        label: const Text('Arsipkan Produk (Soft-Delete)'),
+                        label: const Text('Arsipkan Produk'),
                       ),
                     ],
                   ],

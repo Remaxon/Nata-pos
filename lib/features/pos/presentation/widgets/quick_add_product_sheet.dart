@@ -122,7 +122,7 @@ class _QuickAddProductBodyState extends ConsumerState<_QuickAddProductBody> {
           Text('Tambah Produk Cepat', style: NataTextStyles.headline),
           const SizedBox(height: 4),
           Text(
-            'Produk otomatis terindeks FTS5 dan langsung siap dijual.',
+            'Produk langsung tersimpan di katalog dan siap dijual.',
             style: NataTextStyles.caption,
           ),
           const SizedBox(height: 14),

@@ -8,7 +8,7 @@ abstract final class NataConstants {
   static const Duration pinLockoutDuration = Duration(seconds: 30);
 
   // Aturan Transaksi & Scanner
-  static const Duration barcodeScanDebounce = Duration(milliseconds: 1200);
+  static const Duration barcodeScanDebounce = Duration(seconds: 2);
   static const int minVoidReasonLength = 5;
   static const int defaultMinStock = 5;
   static const int paperSize58mm = 58;

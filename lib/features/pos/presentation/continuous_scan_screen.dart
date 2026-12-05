@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -5,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/scanner_sound.dart';
 import '../../../data/local/database_provider.dart';
 import '../../auth/providers/session_provider.dart';
 import '../domain/barcode_debouncer.dart';
@@ -15,7 +19,7 @@ import 'widgets/quick_add_product_sheet.dart';
 
 /// Layar 09 — Mode Scan Barcode Berkelanjutan (**FR-05 / TC-02**):
 /// - Kamera memindai terus-menerus tanpa menutup layar setelah scan berhasil.
-/// - Debounce 1,2 detik untuk barcode sama + bunyi beep & haptic feedback.
+/// - Debounce 2 detik untuk barcode sama (0 detik untuk barcode berbeda) + bunyi "tit" & haptic.
 /// - Panel bawah menampilkan detail item + qty `+/-` dengan `SafeArea(top: false)`.
 /// - Jika barcode belum terdaftar -> tampil kartu **"Tambah Produk Ini"**.
 class ContinuousScanScreen extends ConsumerStatefulWidget {
@@ -46,8 +50,8 @@ class _ContinuousScanScreenState extends ConsumerState<ContinuousScanScreen> {
     _debouncer = BarcodeDebouncer(clock: ref.read(clockProvider));
     if (widget.enableCamera) {
       _scannerController = MobileScannerController(
-        detectionSpeed: DetectionSpeed.normal,
-        detectionTimeoutMs: 250,
+        detectionSpeed: DetectionSpeed.unrestricted,
+        autoZoom: true,
       );
     }
   }
@@ -92,7 +96,7 @@ class _ContinuousScanScreenState extends ConsumerState<ContinuousScanScreen> {
         );
 
     if (result.isSuccess) {
-      SystemSound.play(SystemSoundType.click);
+      unawaited(ScannerSound.playSuccessBeep());
       HapticFeedback.mediumImpact();
       setState(() {
         _unknownBarcode = null;
@@ -180,216 +184,237 @@ class _ContinuousScanScreenState extends ConsumerState<ContinuousScanScreen> {
           // Area Kamera Live (atas)
           Expanded(
             flex: 5,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (widget.enableCamera && _scannerController != null)
-                  MobileScanner(
-                    controller: _scannerController,
-                    onDetect: (capture) {
-                      for (final barcode in capture.barcodes) {
-                        final raw = barcode.rawValue;
-                        if (raw != null && raw.trim().isNotEmpty) {
-                          _handleBarcode(raw);
-                          break;
-                        }
-                      }
-                    },
-                    errorBuilder: (context, error) {
-                      return Container(
-                        color: NataColors.textPrimary,
-                        padding: const EdgeInsets.all(24),
-                        alignment: Alignment.center,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              LucideIcons.cameraOff,
-                              size: 40,
-                              color: NataColors.surface,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'Kamera tidak dapat diakses',
-                              style: NataTextStyles.title.copyWith(
-                                color: NataColors.surface,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Izinkan akses Kamera di Pengaturan Aplikasi atau gunakan Search Bar di layar Kasir.',
-                              textAlign: TextAlign.center,
-                              style: NataTextStyles.caption.copyWith(
-                                color: NataColors.primarySoft,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  )
-                else
-                  Container(
-                    color: NataColors.textPrimary,
-                    alignment: Alignment.center,
-                    child: Text(
-                      'Pratinjau Kamera Scanner',
-                      style: NataTextStyles.body.copyWith(
-                        color: NataColors.primarySoft,
-                      ),
-                    ),
-                  ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final layoutSize = constraints.biggest;
+                final boxWidth = math.min(260.0, layoutSize.width * 0.85);
+                final boxHeight = math.min(170.0, layoutSize.height * 0.72);
+                final scanWindow = Rect.fromCenter(
+                  center: layoutSize.center(Offset.zero),
+                  width: boxWidth,
+                  height: boxHeight,
+                );
 
-                // Frame Bidik Barcode
-                Center(
-                  child: Container(
-                    width: 240,
-                    height: 160,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: NataColors.primary,
-                        width: 2.5,
-                      ),
-                    ),
-                  ),
-                ),
-
-                // Top Bar Kamera: Kembali, Pill Scan Aktif, Flash/Torch
-                SafeArea(
-                  bottom: false,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
-                    ),
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          IconButton(
-                            tooltip: 'Kembali ke Kasir',
-                            style: IconButton.styleFrom(
-                              backgroundColor: NataColors.textPrimary,
-                              foregroundColor: NataColors.surface,
-                            ),
-                            icon: const Icon(LucideIcons.arrowLeft, size: 20),
-                            onPressed: () => Navigator.of(context).pop(),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: NataColors.primary,
-                              borderRadius:
-                                  BorderRadius.circular(NataRadius.pill),
-                            ),
-                            child: Text(
-                              'Scan Aktif',
-                              style: NataTextStyles.caption.copyWith(
-                                color: NataColors.surface,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: _torchOn ? 'Matikan Senter' : 'Nyalakan Senter',
-                            style: IconButton.styleFrom(
-                              backgroundColor: _torchOn
-                                  ? NataColors.primary
-                                  : NataColors.textPrimary,
-                              foregroundColor: NataColors.surface,
-                            ),
-                            icon: Icon(
-                              _torchOn ? LucideIcons.zapOff : LucideIcons.zap,
-                              size: 20,
-                            ),
-                            onPressed: () async {
-                              await _scannerController?.toggleTorch();
-                              if (mounted) {
-                                setState(() => _torchOn = !_torchOn);
-                              }
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-
-                // Petunjuk & Feedback Scan di bagian bawah area kamera
-                Positioned(
-                  left: 16,
-                  right: 16,
-                  bottom: 12,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (_unknownBarcode != null)
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: NataColors.surface,
-                            borderRadius:
-                                BorderRadius.circular(NataRadius.button),
-                            border: Border.all(color: NataColors.warning),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  'Barcode $_unknownBarcode belum terdaftar',
+                return Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (widget.enableCamera && _scannerController != null)
+                      MobileScanner(
+                        controller: _scannerController,
+                        scanWindow: scanWindow,
+                        scanWindowUpdateThreshold: 4.0,
+                        tapToFocus: true,
+                        onDetect: (capture) {
+                          for (final barcode in capture.barcodes) {
+                            final raw = barcode.rawValue;
+                            if (raw != null && raw.trim().isNotEmpty) {
+                              _handleBarcode(raw);
+                              break;
+                            }
+                          }
+                        },
+                        errorBuilder: (context, error) {
+                          return Container(
+                            color: NataColors.textPrimary,
+                            padding: const EdgeInsets.all(24),
+                            alignment: Alignment.center,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  LucideIcons.cameraOff,
+                                  size: 40,
+                                  color: NataColors.surface,
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  'Kamera tidak dapat diakses',
+                                  style: NataTextStyles.title.copyWith(
+                                    color: NataColors.surface,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Izinkan akses Kamera di Pengaturan Aplikasi atau gunakan Search Bar di layar Kasir.',
+                                  textAlign: TextAlign.center,
                                   style: NataTextStyles.caption.copyWith(
-                                    color: NataColors.warning,
+                                    color: NataColors.primarySoft,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      )
+                    else
+                      Container(
+                        color: NataColors.textPrimary,
+                        alignment: Alignment.center,
+                        child: Text(
+                          'Pratinjau Kamera Scanner',
+                          style: NataTextStyles.body.copyWith(
+                            color: NataColors.primarySoft,
+                          ),
+                        ),
+                      ),
+
+                    // Frame Bidik Barcode (selaras tepat dengan scanWindow)
+                    Center(
+                      child: Container(
+                        width: boxWidth,
+                        height: boxHeight,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: NataColors.primary,
+                            width: 2.5,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // Top Bar Kamera: Kembali, Pill Scan Aktif, Flash/Torch
+                    SafeArea(
+                      bottom: false,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              IconButton(
+                                tooltip: 'Kembali ke Kasir',
+                                style: IconButton.styleFrom(
+                                  backgroundColor: NataColors.textPrimary,
+                                  foregroundColor: NataColors.surface,
+                                ),
+                                icon:
+                                    const Icon(LucideIcons.arrowLeft, size: 20),
+                                onPressed: () => Navigator.of(context).pop(),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: NataColors.primary,
+                                  borderRadius:
+                                      BorderRadius.circular(NataRadius.pill),
+                                ),
+                                child: Text(
+                                  'Scan Aktif',
+                                  style: NataTextStyles.caption.copyWith(
+                                    color: NataColors.surface,
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              FilledButton(
-                                key: const Key('add_unknown_barcode_button'),
-                                onPressed: _handleAddUnknownProduct,
-                                child: const Text('Tambah Produk Ini'),
+                              IconButton(
+                                tooltip: _torchOn
+                                    ? 'Matikan Senter'
+                                    : 'Nyalakan Senter',
+                                style: IconButton.styleFrom(
+                                  backgroundColor: _torchOn
+                                      ? NataColors.primary
+                                      : NataColors.textPrimary,
+                                  foregroundColor: NataColors.surface,
+                                ),
+                                icon: Icon(
+                                  _torchOn
+                                      ? LucideIcons.zapOff
+                                      : LucideIcons.zap,
+                                  size: 20,
+                                ),
+                                onPressed: () async {
+                                  await _scannerController?.toggleTorch();
+                                  if (mounted) {
+                                    setState(() => _torchOn = !_torchOn);
+                                  }
+                                },
                               ),
                             ],
                           ),
-                        )
-                      else if (_lastScannedFeedback != null)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _lastFeedbackIsError
-                                ? NataColors.dangerBg
-                                : NataColors.successBg,
-                            borderRadius:
-                                BorderRadius.circular(NataRadius.pill),
-                          ),
-                          child: Text(
-                            _lastScannedFeedback!,
-                            textAlign: TextAlign.center,
-                            style: NataTextStyles.caption.copyWith(
-                              color: _lastFeedbackIsError
-                                  ? NataColors.danger
-                                  : NataColors.success,
-                            ),
-                          ),
-                        )
-                      else
-                        Text(
-                          'Arahkan kamera ke barcode produk (jeda 1,2 dtk anti-ganda)',
-                          textAlign: TextAlign.center,
-                          style: NataTextStyles.caption.copyWith(
-                            color: NataColors.surface,
-                          ),
                         ),
-                    ],
-                  ),
-                ),
-              ],
+                      ),
+                    ),
+
+                    // Petunjuk & Feedback Scan di bagian bawah area kamera
+                    Positioned(
+                      left: 16,
+                      right: 16,
+                      bottom: 12,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_unknownBarcode != null)
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: NataColors.surface,
+                                borderRadius:
+                                    BorderRadius.circular(NataRadius.button),
+                                border: Border.all(color: NataColors.warning),
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'Barcode $_unknownBarcode belum terdaftar',
+                                      style: NataTextStyles.caption.copyWith(
+                                        color: NataColors.warning,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  FilledButton(
+                                    key: const Key('add_unknown_barcode_button'),
+                                    onPressed: _handleAddUnknownProduct,
+                                    child: const Text('Tambah Produk Ini'),
+                                  ),
+                                ],
+                              ),
+                            )
+                          else if (_lastScannedFeedback != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _lastFeedbackIsError
+                                    ? NataColors.dangerBg
+                                    : NataColors.successBg,
+                                borderRadius:
+                                    BorderRadius.circular(NataRadius.pill),
+                              ),
+                              child: Text(
+                                _lastScannedFeedback!,
+                                textAlign: TextAlign.center,
+                                style: NataTextStyles.caption.copyWith(
+                                  color: _lastFeedbackIsError
+                                      ? NataColors.danger
+                                      : NataColors.success,
+                                ),
+                              ),
+                            )
+                          else
+                            Text(
+                              'Arahkan kamera ke barcode produk (jeda 2 dtk anti-ganda)',
+                              textAlign: TextAlign.center,
+                              style: NataTextStyles.caption.copyWith(
+                                color: NataColors.surface,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
 

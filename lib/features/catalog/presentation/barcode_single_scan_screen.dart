@@ -1,9 +1,13 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/scanner_sound.dart';
 
 /// Scanner 1-kali tangkap untuk mengisi field Barcode pada Form Tambah/Edit Barang.
 class BarcodeSingleScanScreen extends StatefulWidget {
@@ -16,7 +20,8 @@ class BarcodeSingleScanScreen extends StatefulWidget {
 
 class _BarcodeSingleScanScreenState extends State<BarcodeSingleScanScreen> {
   final MobileScannerController _controller = MobileScannerController(
-    detectionSpeed: DetectionSpeed.noDuplicates,
+    detectionSpeed: DetectionSpeed.unrestricted,
+    autoZoom: true,
   );
   bool _torchOn = false;
   bool _captured = false;
@@ -33,7 +38,7 @@ class _BarcodeSingleScanScreenState extends State<BarcodeSingleScanScreen> {
       final raw = barcode.rawValue?.trim();
       if (raw != null && raw.isNotEmpty) {
         _captured = true;
-        SystemSound.play(SystemSoundType.click);
+        unawaited(ScannerSound.playSuccessBeep());
         HapticFeedback.mediumImpact();
         Navigator.of(context).pop(raw);
         return;
@@ -45,55 +50,69 @@ class _BarcodeSingleScanScreenState extends State<BarcodeSingleScanScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: NataColors.textPrimary,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          MobileScanner(
-            controller: _controller,
-            onDetect: _onDetect,
-            errorBuilder: (context, error) {
-              return Container(
-                color: NataColors.textPrimary,
-                padding: const EdgeInsets.all(24),
-                alignment: Alignment.center,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      LucideIcons.cameraOff,
-                      size: 40,
-                      color: NataColors.surface,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final layoutSize = constraints.biggest;
+          final boxWidth = math.min(260.0, layoutSize.width * 0.85);
+          final boxHeight = math.min(160.0, layoutSize.height * 0.55);
+          final scanWindow = Rect.fromCenter(
+            center: layoutSize.center(Offset.zero),
+            width: boxWidth,
+            height: boxHeight,
+          );
+
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              MobileScanner(
+                controller: _controller,
+                scanWindow: scanWindow,
+                scanWindowUpdateThreshold: 4.0,
+                tapToFocus: true,
+                onDetect: _onDetect,
+                errorBuilder: (context, error) {
+                  return Container(
+                    color: NataColors.textPrimary,
+                    padding: const EdgeInsets.all(24),
+                    alignment: Alignment.center,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          LucideIcons.cameraOff,
+                          size: 40,
+                          color: NataColors.surface,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Kamera tidak dapat diakses',
+                          style: NataTextStyles.title.copyWith(
+                            color: NataColors.surface,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Izinkan akses Kamera di Pengaturan Aplikasi atau ketik kode barcode secara manual.',
+                          textAlign: TextAlign.center,
+                          style: NataTextStyles.caption.copyWith(
+                            color: NataColors.primarySoft,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Kamera tidak dapat diakses',
-                      style: NataTextStyles.title.copyWith(
-                        color: NataColors.surface,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Izinkan akses Kamera di Pengaturan Aplikasi atau ketik kode barcode secara manual.',
-                      textAlign: TextAlign.center,
-                      style: NataTextStyles.caption.copyWith(
-                        color: NataColors.primarySoft,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-          Center(
-            child: Container(
-              width: 260,
-              height: 160,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: NataColors.primary, width: 2.5),
+                  );
+                },
               ),
-            ),
-          ),
+              Center(
+                child: Container(
+                  width: boxWidth,
+                  height: boxHeight,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: NataColors.primary, width: 2.5),
+                  ),
+                ),
+              ),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -167,7 +186,9 @@ class _BarcodeSingleScanScreenState extends State<BarcodeSingleScanScreen> {
               ),
             ),
           ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

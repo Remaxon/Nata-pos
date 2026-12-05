@@ -126,14 +126,16 @@ class SyncStatusBadge extends ConsumerWidget {
               else if (style.icon != null)
                 Icon(style.icon, size: 13, color: style.fg),
               const SizedBox(width: 5),
-              Text(
-                style.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: NataTextStyles.caption.copyWith(
-                  color: style.fg,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+              Flexible(
+                child: Text(
+                  style.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: NataTextStyles.caption.copyWith(
+                    color: style.fg,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],

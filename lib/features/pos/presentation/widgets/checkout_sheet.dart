@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/nata_bottom_sheet.dart';
+import '../../../../data/local/app_database.dart';
 import '../../../../data/local/database_provider.dart';
 import '../../../auth/providers/session_provider.dart';
 import '../../../catalog/providers/product_search_provider.dart';
@@ -17,21 +19,97 @@ import '../../data/checkout_repository.dart';
 import '../../domain/cart_models.dart';
 import '../../providers/cart_provider.dart';
 
-/// Layar 10, 11, & 12 — Checkout Bottom Sheet dengan 4 metode pembayaran:
-/// `TUNAI` (pecahan cepat), `TRANSFER` (konfirmasi manual), `QRIS` Statis
-/// offline lokal, dan `KASBON` (Nama + No. WA opsional), lengkap dengan
-/// input diskon per-item & diskon total nota (Edge-to-Edge SafeArea).
+/// Menghasilkan tombol saran nominal cepat Tunai (`Uang Pas` + 2 pecahan Rupiah
+/// terdekat di atas [totalAmount]) agar tetap relevan untuk nominal berapapun.
+List<({String label, int value})> buildQuickCashAmounts(int totalAmount) {
+  if (totalAmount <= 0) {
+    return const [(label: 'Uang Pas', value: 0)];
+  }
+
+  const baseDenominations = <int>[
+    2000,
+    5000,
+    10000,
+    20000,
+    50000,
+    100000,
+  ];
+
+  final suggestions = <int>[];
+  if (totalAmount < 50000) {
+    for (final denom in baseDenominations) {
+      if (denom > totalAmount) {
+        suggestions.add(denom);
+        if (suggestions.length == 2) break;
+      }
+    }
+  } else {
+    final next50k = ((totalAmount ~/ 50000) + 1) * 50000;
+    suggestions.add(next50k);
+    suggestions.add(next50k + 50000);
+  }
+
+  return <({String label, int value})>[
+    (label: 'Uang Pas', value: totalAmount),
+    for (final amount in suggestions)
+      (label: formatRupiah(amount), value: amount),
+  ];
+}
+
+/// Layar 10, 11, & 12 — Checkout Responsif:
+/// - HP (`< 600dp`): Bottom sheet vertikal via [showNataModalBottomSheet].
+/// - Tablet (`>= 600dp`): Dialog 2 kolom lebar agar seluruh rincian item,
+///   metode bayar, & tombol proses langsung terlihat utuh tanpa scroll utama.
 Future<CheckoutReceipt?> showCheckoutSheet({
   required BuildContext context,
 }) {
-  return showNataModalBottomSheet<CheckoutReceipt>(
+  final isTablet =
+      MediaQuery.sizeOf(context).width >= NataConstants.tabletBreakpoint;
+  if (!isTablet) {
+    return showNataModalBottomSheet<CheckoutReceipt>(
+      context: context,
+      builder: (_) => const _CheckoutSheetBody(isTabletDialog: false),
+    );
+  }
+
+  return showDialog<CheckoutReceipt>(
     context: context,
-    builder: (_) => const _CheckoutSheetBody(),
+    builder: (ctx) {
+      final media = MediaQuery.of(ctx);
+      final maxAvailableHeight = math.max(
+        320.0,
+        media.size.height - media.viewInsets.bottom - 32,
+      );
+      final dialogHeight = math.min(620.0, maxAvailableHeight);
+
+      return Dialog(
+        key: const Key('tablet_checkout_dialog'),
+        backgroundColor: NataColors.surface,
+        surfaceTintColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(NataRadius.card),
+          side: const BorderSide(color: NataColors.border, width: 1),
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: 880,
+            maxHeight: dialogHeight,
+          ),
+          child: const Padding(
+            padding: EdgeInsets.fromLTRB(20, 14, 20, 16),
+            child: _CheckoutSheetBody(isTabletDialog: true),
+          ),
+        ),
+      );
+    },
   );
 }
 
 class _CheckoutSheetBody extends ConsumerStatefulWidget {
-  const _CheckoutSheetBody();
+  const _CheckoutSheetBody({required this.isTabletDialog});
+
+  final bool isTabletDialog;
 
   @override
   ConsumerState<_CheckoutSheetBody> createState() => _CheckoutSheetBodyState();
@@ -204,234 +282,214 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final cart = ref.watch(cartProvider);
-    final store = ref.watch(sessionProvider).store;
-
-    if (cart.isEmpty) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('Keranjang kosong.', style: NataTextStyles.title),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Tutup'),
-          ),
-        ],
-      );
-    }
-
-    final paidParsed = int.tryParse(_paidAmountController.text.trim()) ?? 0;
-    final changePreview = paidParsed - cart.totalAmount;
-
-    // Pecahan cepat Tunai (Uang Pas + pecahan di atas total)
-    final quickAmounts = <({String label, int value})>[
-      (label: 'Uang Pas', value: cart.totalAmount),
-      if (cart.totalAmount < 50000) (label: 'Rp50.000', value: 50000),
-      if (cart.totalAmount < 100000) (label: 'Rp100.000', value: 100000),
-      (label: 'Rp150.000', value: 150000),
-    ].take(3).toList();
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget _buildHeader(BuildContext context) {
+    return Row(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Keranjang & Checkout',
-                style: NataTextStyles.headline,
-              ),
-            ),
-            IconButton(
-              tooltip: 'Tutup',
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(LucideIcons.x, size: 20),
-            ),
-          ],
+        Expanded(
+          child: Text(
+            'Keranjang & Checkout',
+            style: NataTextStyles.headline,
+          ),
         ),
-        const Divider(),
-        const SizedBox(height: 10),
+        IconButton(
+          tooltip: 'Tutup',
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(LucideIcons.x, size: 20),
+        ),
+      ],
+    );
+  }
 
-        // Daftar Item + Diskon Item + Kontrol Qty
-        for (final item in cart.items) ...[
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Row(
+  Widget _buildCartItemRow(CartItem item) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.product.name,
-                        style: NataTextStyles.title.copyWith(fontSize: 14),
-                      ),
-                      Text(
-                        '${item.qty} ${item.unit.unitName} × ${formatRupiah(item.unit.unitPrice)}',
-                        style: NataTextStyles.caption,
-                      ),
-                      if (item.itemDiscount > 0)
-                        Text(
-                          'Diskon item: -${formatRupiah(item.itemDiscount)}',
-                          style: NataTextStyles.caption.copyWith(
-                            color: NataColors.danger,
-                          ),
-                        ),
-                    ],
+                Text(
+                  item.product.name,
+                  style: NataTextStyles.title.copyWith(fontSize: 14),
+                ),
+                Text(
+                  '${item.qty} ${item.unit.unitName} × ${formatRupiah(item.unit.unitPrice)}',
+                  style: NataTextStyles.caption,
+                ),
+                if (item.itemDiscount > 0)
+                  Text(
+                    'Diskon item: -${formatRupiah(item.itemDiscount)}',
+                    style: NataTextStyles.caption.copyWith(
+                      color: NataColors.danger,
+                    ),
                   ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      formatRupiah(item.lineSubtotal),
-                      style: NataTextStyles.price,
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        InkWell(
-                          borderRadius: BorderRadius.circular(8),
-                          onTap: () => _editItemDiscount(item),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: NataColors.primarySoft,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              'Diskon',
-                              style: NataTextStyles.caption.copyWith(
-                                color: NataColors.primaryDark,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        InkWell(
-                          borderRadius: BorderRadius.circular(8),
-                          onTap: () => ref
-                              .read(cartProvider.notifier)
-                              .updateItemQty(item.key, item.qty - 1),
-                          child: Container(
-                            width: 30,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              color: NataColors.background,
-                              border: Border.all(color: NataColors.border),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            alignment: Alignment.center,
-                            child: const Icon(LucideIcons.minus, size: 14),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: Text(
-                            '${item.qty}',
-                            style: NataTextStyles.bodyTabular.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        InkWell(
-                          borderRadius: BorderRadius.circular(8),
-                          onTap: () {
-                            final res = ref
-                                .read(cartProvider.notifier)
-                                .updateItemQty(item.key, item.qty + 1);
-                            if (!res.isSuccess) {
-                              setState(() => _errorMsg = res.errorMessage);
-                            }
-                          },
-                          child: Container(
-                            width: 30,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              color: NataColors.primary,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            alignment: Alignment.center,
-                            child: const Icon(
-                              LucideIcons.plus,
-                              size: 14,
-                              color: NataColors.surface,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
               ],
             ),
           ),
-        ],
-
-        // Ringkasan Subtotal, Diskon Nota, & Total Bayar
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: NataColors.background,
-            borderRadius: BorderRadius.circular(NataRadius.button),
-            border: Border.all(color: NataColors.border),
-          ),
-          child: Column(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
+              Text(
+                formatRupiah(item.lineSubtotal),
+                style: NataTextStyles.price,
+              ),
+              const SizedBox(height: 4),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Subtotal', style: NataTextStyles.caption),
-                  Text(
-                    formatRupiah(cart.subtotal),
-                    style: NataTextStyles.bodyTabular.copyWith(
-                      fontWeight: FontWeight.w700,
+                  InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () => _editItemDiscount(item),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: NataColors.primarySoft,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        'Diskon',
+                        style: NataTextStyles.caption.copyWith(
+                          color: NataColors.primaryDark,
+                        ),
+                      ),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                key: const Key('checkout_order_discount_field'),
-                controller: _orderDiscountController,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                onChanged: _applyOrderDiscount,
-                decoration: const InputDecoration(
-                  labelText: 'Diskon Total Nota (Rp)',
-                  hintText: '0',
-                  isDense: true,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Total Bayar', style: NataTextStyles.title),
-                  Text(
-                    formatRupiah(cart.totalAmount),
-                    key: const Key('checkout_total_amount'),
-                    style: NataTextStyles.displayTotal.copyWith(
-                      color: NataColors.primary,
+                  const SizedBox(width: 6),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () => ref
+                        .read(cartProvider.notifier)
+                        .updateItemQty(item.key, item.qty - 1),
+                    child: Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: NataColors.background,
+                        border: Border.all(color: NataColors.border),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(LucideIcons.minus, size: 14),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Text(
+                      '${item.qty}',
+                      style: NataTextStyles.bodyTabular.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () {
+                      final res = ref
+                          .read(cartProvider.notifier)
+                          .updateItemQty(item.key, item.qty + 1);
+                      if (!res.isSuccess) {
+                        setState(() => _errorMsg = res.errorMessage);
+                      }
+                    },
+                    child: Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: NataColors.primary,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        LucideIcons.plus,
+                        size: 14,
+                        color: NataColors.surface,
+                      ),
                     ),
                   ),
                 ],
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 14),
+        ],
+      ),
+    );
+  }
 
-        // 4 Metode Pembayaran: Tunai, Transfer, QRIS, Kasbon
+  Widget _buildOrderSummary(CartState cart) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: NataColors.background,
+        borderRadius: BorderRadius.circular(NataRadius.button),
+        border: Border.all(color: NataColors.border),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Subtotal', style: NataTextStyles.caption),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  formatRupiah(cart.subtotal),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: NataTextStyles.bodyTabular.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            key: const Key('checkout_order_discount_field'),
+            controller: _orderDiscountController,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: _applyOrderDiscount,
+            decoration: const InputDecoration(
+              labelText: 'Diskon Total Nota (Rp)',
+              hintText: '0',
+              isDense: true,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Total Bayar', style: NataTextStyles.title),
+              const SizedBox(width: 8),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    formatRupiah(cart.totalAmount),
+                    key: const Key('checkout_total_amount'),
+                    style: NataTextStyles.displayTotal.copyWith(
+                      color: NataColors.primary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPaymentMethodSelector() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         Text('Metode Pembayaran', style: NataTextStyles.title),
         const SizedBox(height: 8),
         Row(
@@ -484,16 +542,28 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
             ],
           ],
         ),
-        const SizedBox(height: 12),
+      ],
+    );
+  }
 
-        // Panel Dinamis per Metode Pembayaran
-        if (_paymentMethod == PaymentMethod.tunai) ...[
+  Widget _buildPaymentPanel({
+    required CartState cart,
+    required Store? store,
+    required List<({String label, int value})> quickAmounts,
+    required int paidParsed,
+    required int changePreview,
+  }) {
+    if (_paymentMethod == PaymentMethod.tunai) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           Row(
             children: [
               for (var i = 0; i < quickAmounts.length; i++) ...[
                 if (i > 0) const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton(
+                    key: Key('quick_cash_button_$i'),
                     style: OutlinedButton.styleFrom(
                       backgroundColor: paidParsed == quickAmounts[i].value
                           ? NataColors.primary
@@ -567,111 +637,246 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
               ],
             ),
           ),
-        ] else if (_paymentMethod == PaymentMethod.transfer) ...[
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: NataColors.primarySoft,
-              border: Border.all(color: NataColors.primaryBorder),
-              borderRadius: BorderRadius.circular(NataRadius.button),
+        ],
+      );
+    }
+
+    if (_paymentMethod == PaymentMethod.transfer) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: NataColors.primarySoft,
+          border: Border.all(color: NataColors.primaryBorder),
+          borderRadius: BorderRadius.circular(NataRadius.button),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              LucideIcons.landmark,
+              color: NataColors.primaryDark,
+              size: 22,
             ),
-            child: Row(
-              children: [
-                const Icon(
-                  LucideIcons.landmark,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Pastikan bukti transfer sebesar ${formatRupiah(cart.totalAmount)} sudah masuk ke rekening toko sebelum konfirmasi.',
+                style: NataTextStyles.caption.copyWith(
                   color: NataColors.primaryDark,
-                  size: 22,
                 ),
-                const SizedBox(width: 12),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_paymentMethod == PaymentMethod.qris) {
+      return _QrisStaticPanel(
+        storeName: store?.storeName ?? 'TOKO NATA',
+        qrisImagePath: store?.qrisImagePath,
+        totalAmount: cart.totalAmount,
+        qrSize: widget.isTabletDialog ? 136 : 180,
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          key: const Key('kasbon_customer_name_field'),
+          controller: _customerNameController,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(
+            labelText: 'Nama Pelanggan *',
+            hintText: 'Contoh: Bu Sari',
+          ),
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          key: const Key('kasbon_customer_phone_field'),
+          controller: _customerPhoneController,
+          keyboardType: TextInputType.phone,
+          decoration: const InputDecoration(
+            labelText: 'Nomor WhatsApp (Opsional)',
+            hintText: 'Contoh: 0812-3456-7890',
+          ),
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          key: const Key('kasbon_customer_address_field'),
+          controller: _customerAddressController,
+          textCapitalization: TextCapitalization.sentences,
+          maxLines: 2,
+          minLines: 1,
+          decoration: const InputDecoration(
+            labelText: 'Alamat (Opsional)',
+            hintText: 'Contoh: RT 03 / Jl. Melati No. 5',
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Nomor WhatsApp & alamat membantu membedakan pembeli lama/baru serta memudahkan pengiriman nota WA.',
+          softWrap: true,
+          style: NataTextStyles.caption.copyWith(
+            color: NataColors.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildErrorBanner() {
+    if (_errorMsg == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Container(
+        key: const Key('checkout_error_banner'),
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: NataColors.dangerBg,
+          borderRadius: BorderRadius.circular(NataRadius.input),
+        ),
+        child: Text(
+          _errorMsg!,
+          style: NataTextStyles.caption.copyWith(color: NataColors.danger),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSubmitButton() {
+    return FilledButton(
+      key: const Key('checkout_submit_button'),
+      onPressed: _processing ? null : _processCheckout,
+      child: Text(
+        _processing
+            ? 'Menyimpan Transaksi...'
+            : switch (_paymentMethod) {
+                PaymentMethod.qris => 'Konfirmasi Sudah Dibayar',
+                PaymentMethod.kasbon => 'Catat ke Buku Kasbon',
+                PaymentMethod.transfer => 'Konfirmasi Transfer Diterima',
+                _ => 'Proses Pembayaran',
+              },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cart = ref.watch(cartProvider);
+    final store = ref.watch(sessionProvider).store;
+
+    if (cart.isEmpty) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('Keranjang kosong.', style: NataTextStyles.title),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Tutup'),
+          ),
+        ],
+      );
+    }
+
+    final paidParsed = int.tryParse(_paidAmountController.text.trim()) ?? 0;
+    final changePreview = paidParsed - cart.totalAmount;
+    final quickAmounts = buildQuickCashAmounts(cart.totalAmount);
+
+    if (widget.isTabletDialog) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildHeader(context),
+          const Divider(),
+          const SizedBox(height: 10),
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Kolom Kiri Tablet: Daftar Item (scroll internal) + Ringkasan Total
                 Expanded(
-                  child: Text(
-                    'Pastikan bukti transfer sebesar ${formatRupiah(cart.totalAmount)} sudah masuk ke rekening toko sebelum konfirmasi.',
-                    style: NataTextStyles.caption.copyWith(
-                      color: NataColors.primaryDark,
-                    ),
+                  flex: 11,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Rincian Barang (${cart.totalQty} item)',
+                        style: NataTextStyles.title,
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: ListView.builder(
+                          padding: const EdgeInsets.only(right: 8),
+                          itemCount: cart.items.length,
+                          itemBuilder: (_, index) =>
+                              _buildCartItemRow(cart.items[index]),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      _buildOrderSummary(cart),
+                    ],
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: VerticalDivider(width: 1, thickness: 1),
+                ),
+                // Kolom Kanan Tablet: Metode Bayar + Nominal + Kembalian + Tombol Proses
+                Expanded(
+                  flex: 10,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildPaymentMethodSelector(),
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: _buildPaymentPanel(
+                            cart: cart,
+                            store: store,
+                            quickAmounts: quickAmounts,
+                            paidParsed: paidParsed,
+                            changePreview: changePreview,
+                          ),
+                        ),
+                      ),
+                      _buildErrorBanner(),
+                      const SizedBox(height: 12),
+                      _buildSubmitButton(),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-        ] else if (_paymentMethod == PaymentMethod.qris) ...[
-          _QrisStaticPanel(
-            storeName: store?.storeName ?? 'TOKO NATA',
-            qrisImagePath: store?.qrisImagePath,
-            totalAmount: cart.totalAmount,
-          ),
-        ] else if (_paymentMethod == PaymentMethod.kasbon) ...[
-          TextField(
-            key: const Key('kasbon_customer_name_field'),
-            controller: _customerNameController,
-            textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'Nama Pelanggan *',
-              hintText: 'Contoh: Bu Sari',
-            ),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            key: const Key('kasbon_customer_phone_field'),
-            controller: _customerPhoneController,
-            keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(
-              labelText: 'Nomor WhatsApp (Opsional)',
-              hintText: 'Contoh: 0812-3456-7890',
-            ),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            key: const Key('kasbon_customer_address_field'),
-            controller: _customerAddressController,
-            textCapitalization: TextCapitalization.sentences,
-            maxLines: 2,
-            minLines: 1,
-            decoration: const InputDecoration(
-              labelText: 'Alamat (Opsional)',
-              hintText: 'Contoh: RT 03 / Jl. Melati No. 5',
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Nomor WhatsApp & alamat membantu membedakan pembeli lama/baru serta memudahkan pengiriman nota WA.',
-            softWrap: true,
-            style: NataTextStyles.caption.copyWith(
-              color: NataColors.textSecondary,
-            ),
-          ),
         ],
+      );
+    }
 
-        if (_errorMsg != null) ...[
-          const SizedBox(height: 10),
-          Container(
-            key: const Key('checkout_error_banner'),
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: NataColors.dangerBg,
-              borderRadius: BorderRadius.circular(NataRadius.input),
-            ),
-            child: Text(
-              _errorMsg!,
-              style: NataTextStyles.caption.copyWith(color: NataColors.danger),
-            ),
-          ),
-        ],
-        const SizedBox(height: 16),
-        FilledButton(
-          key: const Key('checkout_submit_button'),
-          onPressed: _processing ? null : _processCheckout,
-          child: Text(
-            _processing
-                ? 'Menyimpan Transaksi...'
-                : switch (_paymentMethod) {
-                    PaymentMethod.qris => 'Konfirmasi Sudah Dibayar',
-                    PaymentMethod.kasbon => 'Catat ke Buku Kasbon',
-                    PaymentMethod.transfer => 'Konfirmasi Transfer Diterima',
-                    _ => 'Proses Pembayaran',
-                  },
-          ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildHeader(context),
+        const Divider(),
+        const SizedBox(height: 10),
+        for (final item in cart.items) _buildCartItemRow(item),
+        _buildOrderSummary(cart),
+        const SizedBox(height: 14),
+        _buildPaymentMethodSelector(),
+        const SizedBox(height: 12),
+        _buildPaymentPanel(
+          cart: cart,
+          store: store,
+          quickAmounts: quickAmounts,
+          paidParsed: paidParsed,
+          changePreview: changePreview,
         ),
+        _buildErrorBanner(),
+        const SizedBox(height: 16),
+        _buildSubmitButton(),
       ],
     );
   }
@@ -683,11 +888,13 @@ class _QrisStaticPanel extends StatelessWidget {
     required this.storeName,
     required this.qrisImagePath,
     required this.totalAmount,
+    this.qrSize = 180,
   });
 
   final String storeName;
   final String? qrisImagePath;
   final int totalAmount;
+  final double qrSize;
 
   @override
   Widget build(BuildContext context) {
@@ -696,7 +903,7 @@ class _QrisStaticPanel extends StatelessWidget {
         File(qrisImagePath!).existsSync();
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: NataColors.surface,
         borderRadius: BorderRadius.circular(NataRadius.card),
@@ -721,21 +928,21 @@ class _QrisStaticPanel extends StatelessWidget {
             style: NataTextStyles.title,
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           if (hasLocalFile)
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: Image.file(
                 File(qrisImagePath!),
-                width: 180,
-                height: 180,
+                width: qrSize,
+                height: qrSize,
                 fit: BoxFit.contain,
               ),
             )
           else
             Container(
-              width: 168,
-              height: 168,
+              width: qrSize,
+              height: qrSize,
               decoration: BoxDecoration(
                 color: NataColors.background,
                 borderRadius: BorderRadius.circular(12),
@@ -745,14 +952,15 @@ class _QrisStaticPanel extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     LucideIcons.qrCode,
-                    size: 72,
+                    size: qrSize * 0.42,
                     color: NataColors.textPrimary,
                   ),
                   const SizedBox(height: 6),
                   Text(
                     'Atur gambar QRIS di Profil',
+                    textAlign: TextAlign.center,
                     style: NataTextStyles.caption,
                   ),
                 ],

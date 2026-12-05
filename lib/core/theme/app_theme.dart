@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,11 @@ export '../utils/currency_formatter.dart' show formatRupiah, parseRupiah;
 /// Whitelist warna resmi NATA POS (Biru Solid, ZERO Gradient, WCAG AA/AAA).
 /// Mengacu penuh pada `docs/DESIGN_SYSTEM.md`.
 abstract final class NataColors {
+  static const SystemUiOverlayStyle statusBarLight = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
+  );
   static const Color primary = Color(0xFF1D63ED);
   static const Color primaryDark = Color(0xFF1E40AF);
   static const Color primarySoft = Color(0xFFEFF6FF);
@@ -223,6 +229,7 @@ abstract final class AppTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: NataColors.primary,
         foregroundColor: NataColors.surface,
+        systemOverlayStyle: NataColors.statusBarLight,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,

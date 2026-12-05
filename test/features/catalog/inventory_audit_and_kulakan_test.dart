@@ -11,6 +11,8 @@ import 'package:nata_pos/data/local/seed/toko_ayuk_seeder.dart';
 import 'package:nata_pos/features/auth/providers/session_provider.dart';
 import 'package:nata_pos/features/catalog/data/inventory_repository.dart';
 import 'package:nata_pos/features/catalog/presentation/barang_tab_screen.dart';
+import 'package:nata_pos/features/catalog/presentation/product_form_screen.dart';
+import 'package:nata_pos/features/catalog/presentation/widgets/stock_adjustment_sheet.dart';
 import 'package:nata_pos/features/catalog/services/kulakan_formatter.dart';
 import 'package:nata_pos/features/pos/data/checkout_repository.dart';
 import 'package:nata_pos/features/pos/domain/cart_models.dart';
@@ -395,6 +397,82 @@ void main() {
         expect(find.byKey(const Key('kulakan_total_capital')), findsOneWidget);
         expect(find.text('Catat Stok Masuk'), findsOneWidget);
         expect(find.text('Kirim ke WhatsApp Supplier'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'StockAdjustmentSheet & ProductFormScreen hide internal system labels and show large Tambah Satuan button',
+      (WidgetTester tester) async {
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
+        final seed = await TokoAyukSeeder.seedIfEmpty(db);
+        final store = await (db.select(db.stores)
+              ..where((t) => t.storeId.equals(seed.storeId)))
+            .getSingle();
+        final master = (await db.authDao.getUserById(seed.masterUserId))!;
+        final allItems = await db.productDao.searchProductsWithUnitsFts(
+          seed.storeId,
+          '',
+        );
+
+        final container = ProviderContainer(
+          overrides: [appDatabaseProvider.overrideWithValue(db)],
+        );
+        addTearDown(container.dispose);
+        container.read(sessionProvider.notifier).setAuthenticatedSession(
+              store: store,
+              user: master,
+            );
+
+        // 1. Cek StockAdjustmentSheet bersih dari istilah internal
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: AppTheme.light(),
+              home: Scaffold(
+                body: Builder(
+                  builder: (ctx) => Center(
+                    child: FilledButton(
+                      onPressed: () => showStockAdjustmentSheet(
+                        context: ctx,
+                        products: allItems,
+                      ),
+                      child: const Text('Buka Stok Masuk'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Buka Stok Masuk'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Perkiraan Perubahan Stok'), findsOneWidget);
+        expect(find.textContaining('stock_price_logs'), findsNothing);
+        expect(find.textContaining('BR-02'), findsNothing);
+        expect(find.textContaining('Audit'), findsNothing);
+
+        // 2. Cek ProductFormScreen tanpa preview satuan bawaan & tanpa info internal
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: AppTheme.light(),
+              home: ProductFormScreen(existing: allItems.first),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('add_extra_unit_button')), findsOneWidget);
+        expect(find.text('Tambah Satuan Bertingkat'), findsOneWidget);
+        expect(find.text('Isi: 1'), findsNothing);
+        expect(find.textContaining('stock_price_logs'), findsNothing);
+        expect(find.textContaining('BR-02'), findsNothing);
+        expect(find.textContaining('Soft-Delete'), findsNothing);
       },
     );
   });

@@ -332,7 +332,7 @@ class _StockAdjustmentBodyState extends ConsumerState<_StockAdjustmentBody> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Dampak Perubahan Stok & Audit',
+                'Perkiraan Perubahan Stok',
                 style: NataTextStyles.caption.copyWith(
                   color: NataColors.primaryDark,
                 ),
@@ -346,11 +346,6 @@ class _StockAdjustmentBodyState extends ConsumerState<_StockAdjustmentBody> {
                       ? NataColors.danger
                       : NataColors.textPrimary,
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'Otomatis direkam ke stock_price_logs (BR-02)',
-                style: NataTextStyles.caption,
               ),
             ],
           ),

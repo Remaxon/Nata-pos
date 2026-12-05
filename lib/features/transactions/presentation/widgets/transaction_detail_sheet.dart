@@ -157,32 +157,10 @@ class _TransactionDetailSheetBodyState
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Konfirmasi Void Transaksi'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Anda yakin membatalkan nota ${detail.transaction.invoiceNo} senilai ${formatRupiah(detail.transaction.totalAmount)}?',
-              style: NataTextStyles.body,
-            ),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: NataColors.dangerBg,
-                borderRadius: BorderRadius.circular(NataRadius.input),
-              ),
-              child: Text(
-                '• Status nota diubah permanen menjadi VOID (tidak dihapus).\n'
-                '• Stok barang otomatis dikembalikan ke gudang (+log VOID_RESTORE).\n'
-                '${detail.kasbon != null ? '• Piutang kasbon pelanggan terkait ikut menjadi VOID.\n' : ''}'
-                '• Alasan: "$reason"',
-                style: NataTextStyles.caption.copyWith(
-                  color: NataColors.danger,
-                ),
-              ),
-            ),
-          ],
+        content: Text(
+          'Anda yakin membatalkan nota ${detail.transaction.invoiceNo} senilai ${formatRupiah(detail.transaction.totalAmount)}?\n\n'
+          'Alasan: "$reason"',
+          style: NataTextStyles.body,
         ),
         actions: [
           TextButton(
@@ -442,8 +420,7 @@ class _TransactionDetailSheetBodyState
                       if (canVoid) ...[
                         const SizedBox(height: 2),
                         Text(
-                          'HPP Snapshot: ${formatRupiah(item.costPriceSnapshot)} / ${item.unitNameSnapshot} '
-                          '(Konversi: ${item.conversionQtySnapshot} base)',
+                          'Modal: ${formatRupiah(item.costPriceSnapshot)} / ${item.unitNameSnapshot}',
                           style: NataTextStyles.caption.copyWith(
                             color: NataColors.textMuted,
                           ),
@@ -662,7 +639,7 @@ class _TransactionDetailSheetBodyState
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Pembatalan tidak menghapus riwayat nota. Stok barang otomatis dikembalikan ke gudang & kasbon terkait berubah menjadi VOID.',
+                  'Nota tetap tersimpan dengan status batal, stok barang dikembalikan, dan kasbon terkait ikut dibatalkan.',
                   softWrap: true,
                   style: NataTextStyles.caption.copyWith(
                     color: NataColors.danger,

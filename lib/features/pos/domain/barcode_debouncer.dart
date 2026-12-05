@@ -1,9 +1,9 @@
 import '../../../core/constants/app_constants.dart';
 
 /// Pengatur jeda anti-dobel-scan (**FR-05 / TC-02**):
-/// - Barcode yang sama dalam jeda `< 1,2 detik` diabaikan agar item tidak
+/// - Barcode yang sama dalam jeda `< 2 detik` diabaikan agar item tidak
 ///   terhitung ganda saat kamera tetap menyala.
-/// - Barcode berbeda langsung diterima tanpa menunggu 1,2 detik agar kasir
+/// - Barcode berbeda langsung diterima tanpa jeda (0 detik) agar kasir
 ///   bisa memindai barang berikutnya secepat mungkin.
 class BarcodeDebouncer {
   BarcodeDebouncer({

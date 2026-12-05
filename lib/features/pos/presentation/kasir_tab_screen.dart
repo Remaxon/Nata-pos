@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -213,390 +214,431 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
             .where((item) => item.product.category == selectedCategory)
             .toList();
 
-    return SafeArea(
-      child: Column(
-        children: [
-          // Header Biru Solid #1D63ED (ZERO gradient, WCAG AA)
-          Container(
-            width: double.infinity,
-            color: NataColors.primary,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: NataColors.statusBarLight,
+      child: LayoutBuilder(
+        builder: (context, outerConstraints) {
+          final isSplitView =
+              outerConstraints.maxWidth >= NataConstants.tabletBreakpoint;
+
+          return SafeArea(
+            top: false,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Expanded(
+                // Header Biru Solid #1D63ED (ZERO gradient, termasuk area status bar)
+                Container(
+                  width: double.infinity,
+                  color: NataColors.primary,
+                  child: SafeArea(
+                    bottom: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            'Kasir · ${session.store?.storeName ?? 'NATA POS'}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: NataTextStyles.headline.copyWith(
-                              color: NataColors.surface,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
                           Row(
                             children: [
-                              Flexible(
-                                child: Text(
-                                  '${session.activeUserName ?? '-'} (${isMaster ? 'Master' : 'Kasir'})',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: NataTextStyles.caption.copyWith(
-                                    color: NataColors.primarySoft,
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Kasir · ${session.store?.storeName ?? 'NATA POS'}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: NataTextStyles.headline.copyWith(
+                                        color: NataColors.surface,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Wrap(
+                                      spacing: 6,
+                                      runSpacing: 4,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
+                                      children: [
+                                        Text(
+                                          '${session.activeUserName ?? '-'} (${isMaster ? 'Master' : 'Kasir'})',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style:
+                                              NataTextStyles.caption.copyWith(
+                                            color: NataColors.primarySoft,
+                                          ),
+                                        ),
+                                        const SyncStatusBadge(),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              // Pada Tablet Split View, tombol Reset tampil di panel Keranjang kanan
+                              if (!isSplitView && cart.isNotEmpty) ...[
+                                Tooltip(
+                                  message: 'Reset Keranjang',
+                                  child: OutlinedButton(
+                                    key: const Key('reset_cart_button'),
+                                    style: OutlinedButton.styleFrom(
+                                      backgroundColor: NataColors.primaryDark,
+                                      foregroundColor: NataColors.surface,
+                                      side: const BorderSide(
+                                        color: NataColors.primaryBorder,
+                                      ),
+                                      minimumSize: const Size(48, 48),
+                                      padding: EdgeInsets.zero,
+                                    ),
+                                    onPressed: _confirmResetCart,
+                                    child: const Icon(
+                                      LucideIcons.rotateCcw,
+                                      size: 18,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                              ],
+                              // Tombol Ganti Shift di pojok kanan atas layar Kasir
+                              FilledButton.icon(
+                                key: const Key('ganti_shift_button'),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: NataColors.surface,
+                                  foregroundColor: NataColors.primaryDark,
+                                  minimumSize: const Size(48, 48),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                  ),
+                                ),
+                                onPressed: _confirmSwitchShift,
+                                icon: const Icon(
+                                  LucideIcons.arrowLeftRight,
+                                  size: 16,
+                                ),
+                                label: const Text('Ganti Shift'),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+
+                          // Search Bar FTS5 + Tombol Scan Barcode Berkelanjutan
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  key: const Key('kasir_search_field'),
+                                  controller: _searchController,
+                                  onChanged: (value) => ref
+                                      .read(productSearchQueryProvider.notifier)
+                                      .updateQuery(value),
+                                  decoration: InputDecoration(
+                                    hintText:
+                                        'Cari produk, barcode, atau kategori...',
+                                    prefixIcon: const Icon(
+                                      LucideIcons.search,
+                                      size: 20,
+                                      color: NataColors.textMuted,
+                                    ),
+                                    suffixIcon: searchQuery.isNotEmpty
+                                        ? IconButton(
+                                            tooltip: 'Hapus pencarian',
+                                            onPressed: _clearSearch,
+                                            icon: const Icon(
+                                              LucideIcons.x,
+                                              size: 18,
+                                              color: NataColors.textMuted,
+                                            ),
+                                          )
+                                        : null,
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 6),
-                              const SyncStatusBadge(),
+                              const SizedBox(width: 10),
+                              FilledButton(
+                                key: const Key('open_scanner_button'),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: NataColors.primaryDark,
+                                  foregroundColor: NataColors.surface,
+                                  minimumSize: const Size(52, 52),
+                                  padding: EdgeInsets.zero,
+                                ),
+                                onPressed: _openScanner,
+                                child: const Icon(
+                                  LucideIcons.scanBarcode,
+                                  size: 22,
+                                ),
+                              ),
                             ],
+                          ),
+                          const SizedBox(height: 10),
+
+                          // Filter Kategori
+                          SizedBox(
+                            height: 36,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: categories.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(width: 8),
+                              itemBuilder: (context, index) {
+                                final category = categories[index];
+                                final active = category == selectedCategory;
+                                return InkWell(
+                                  key: Key('category_chip_$category'),
+                                  borderRadius:
+                                      BorderRadius.circular(NataRadius.pill),
+                                  onTap: () => ref
+                                      .read(
+                                        productCategoryFilterProvider.notifier,
+                                      )
+                                      .selectCategory(category),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 7,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: active
+                                          ? NataColors.surface
+                                          : NataColors.primaryDark,
+                                      borderRadius: BorderRadius.circular(
+                                        NataRadius.pill,
+                                      ),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      category,
+                                      style: NataTextStyles.caption.copyWith(
+                                        color: active
+                                            ? NataColors.primaryDark
+                                            : NataColors.surface,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    if (cart.isNotEmpty) ...[
-                      OutlinedButton(
-                        key: const Key('reset_cart_button'),
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: NataColors.primaryDark,
-                          foregroundColor: NataColors.surface,
-                          side: const BorderSide(
-                            color: NataColors.primaryBorder,
-                          ),
-                          minimumSize: const Size(48, 48),
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                        ),
-                        onPressed: _confirmResetCart,
-                        child: const Text('Reset'),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                    // Tombol Ganti Shift di pojok kanan atas layar Kasir
-                    FilledButton.icon(
-                      key: const Key('ganti_shift_button'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: NataColors.surface,
-                        foregroundColor: NataColors.primaryDark,
-                        minimumSize: const Size(48, 48),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                      ),
-                      onPressed: _confirmSwitchShift,
-                      icon: const Icon(LucideIcons.arrowLeftRight, size: 16),
-                      label: const Text('Ganti Shift'),
-                    ),
-                  ],
+                  ),
                 ),
-                const SizedBox(height: 12),
 
-                // Search Bar FTS5 + Tombol Scan Barcode Berkelanjutan
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        key: const Key('kasir_search_field'),
-                        controller: _searchController,
-                        onChanged: (value) => ref
-                            .read(productSearchQueryProvider.notifier)
-                            .updateQuery(value),
-                        decoration: InputDecoration(
-                          hintText: 'Cari produk, barcode, atau kategori...',
-                          prefixIcon: const Icon(
-                            LucideIcons.search,
-                            size: 20,
-                            color: NataColors.textMuted,
-                          ),
-                          suffixIcon: searchQuery.isNotEmpty
-                              ? IconButton(
-                                  tooltip: 'Hapus pencarian',
-                                  onPressed: _clearSearch,
-                                  icon: const Icon(
-                                    LucideIcons.x,
-                                    size: 18,
-                                    color: NataColors.textMuted,
+                // Konten Utama: Autocomplete Dropdown FTS5 + Grid / Split View Tablet
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final catalogPane = Stack(
+                        children: [
+                          Column(
+                            children: [
+                              // Dropdown Rekomendasi Autocomplete FTS5 saat mengetik (Layar 07)
+                              if (searchQuery.trim().isNotEmpty)
+                                _FtsAutocompletePanel(
+                                  query: searchQuery,
+                                  resultsAsync: searchAsync,
+                                  onSelect: (item) async {
+                                    await _handleProductTap(item);
+                                  },
+                                  onQuickAdd: () =>
+                                      _openQuickAddFromSearch(searchQuery),
+                                ),
+
+                              // Grid Produk Kasir
+                              Expanded(
+                                child: catalogAsync.when(
+                                  loading: () => const Center(
+                                    child: CircularProgressIndicator(
+                                      color: NataColors.primary,
+                                    ),
                                   ),
-                                )
-                              : null,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    FilledButton(
-                      key: const Key('open_scanner_button'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: NataColors.primaryDark,
-                        foregroundColor: NataColors.surface,
-                        minimumSize: const Size(52, 52),
-                        padding: EdgeInsets.zero,
-                      ),
-                      onPressed: _openScanner,
-                      child: const Icon(LucideIcons.scanBarcode, size: 22),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
+                                  error: (error, _) => Center(
+                                    child: Text(
+                                      'Gagal memuat katalog: $error',
+                                      style: NataTextStyles.body.copyWith(
+                                        color: NataColors.danger,
+                                      ),
+                                    ),
+                                  ),
+                                  data: (_) {
+                                    if (visibleGridItems.isEmpty) {
+                                      return Center(
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(24),
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(
+                                                LucideIcons.packageOpen,
+                                                size: 40,
+                                                color: NataColors.textMuted,
+                                              ),
+                                              const SizedBox(height: 10),
+                                              Text(
+                                                allItems.isEmpty
+                                                    ? 'Belum ada barang di toko Anda'
+                                                    : 'Belum ada produk di kategori $selectedCategory',
+                                                style: NataTextStyles.title,
+                                                textAlign: TextAlign.center,
+                                              ),
+                                              const SizedBox(height: 12),
+                                              FilledButton.icon(
+                                                onPressed: () =>
+                                                    _openQuickAddFromSearch(''),
+                                                icon: const Icon(
+                                                  LucideIcons.plus,
+                                                  size: 18,
+                                                ),
+                                                label: const Text(
+                                                  'Tambah Barang Pertama',
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    }
 
-                // Filter Kategori
-                SizedBox(
-                  height: 36,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: categories.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 8),
-                    itemBuilder: (context, index) {
-                      final category = categories[index];
-                      final active = category == selectedCategory;
-                      return InkWell(
-                        key: Key('category_chip_$category'),
-                        borderRadius: BorderRadius.circular(NataRadius.pill),
-                        onTap: () => ref
-                            .read(productCategoryFilterProvider.notifier)
-                            .selectCategory(category),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 7,
+                                    final crossAxisCount =
+                                        constraints.maxWidth >= 960 ? 3 : 2;
+                                    return GridView.builder(
+                                      padding: EdgeInsets.fromLTRB(
+                                        16,
+                                        14,
+                                        16,
+                                        (!isSplitView && cart.isNotEmpty)
+                                            ? 92
+                                            : 16,
+                                      ),
+                                      gridDelegate:
+                                          SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: crossAxisCount,
+                                        crossAxisSpacing: 12,
+                                        mainAxisSpacing: 12,
+                                        childAspectRatio: 0.92,
+                                      ),
+                                      itemCount: visibleGridItems.length,
+                                      itemBuilder: (context, index) {
+                                        final item = visibleGridItems[index];
+                                        return _KasirProductTile(
+                                          item: item,
+                                          qtyInCart: cart.totalQtyForProduct(
+                                            item.product.productId,
+                                          ),
+                                          onTap: () => _handleProductTap(item),
+                                        );
+                                      },
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
                           ),
-                          decoration: BoxDecoration(
-                            color: active
-                                ? NataColors.surface
-                                : NataColors.primaryDark,
-                            borderRadius:
-                                BorderRadius.circular(NataRadius.pill),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            category,
-                            style: NataTextStyles.caption.copyWith(
-                              color: active
-                                  ? NataColors.primaryDark
-                                  : NataColors.surface,
+
+                          // Floating Checkout Bar (Khusus HP < 600dp, elevation 2 halus)
+                          if (!isSplitView && cart.isNotEmpty)
+                            Positioned(
+                              left: 16,
+                              right: 16,
+                              bottom: 12,
+                              child: Material(
+                                elevation: 2,
+                                color: NataColors.primary,
+                                borderRadius:
+                                    BorderRadius.circular(NataRadius.card),
+                                child: InkWell(
+                                  key: const Key('floating_checkout_bar'),
+                                  borderRadius:
+                                      BorderRadius.circular(NataRadius.card),
+                                  onTap: _openCheckout,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 12,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                '${cart.totalQty} Item · Total',
+                                                style: NataTextStyles.caption
+                                                    .copyWith(
+                                                  color: NataColors.primarySoft,
+                                                ),
+                                              ),
+                                              Text(
+                                                formatRupiah(cart.totalAmount),
+                                                style: NataTextStyles.headline
+                                                    .copyWith(
+                                                  color: NataColors.surface,
+                                                  fontFeatures: NataTextStyles
+                                                      .tabularFigures,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 10,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: NataColors.surface,
+                                            borderRadius: BorderRadius.circular(
+                                              NataRadius.button,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'Checkout >',
+                                            style:
+                                                NataTextStyles.title.copyWith(
+                                              fontSize: 14,
+                                              color: NataColors.primaryDark,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+
+                      if (!isSplitView) {
+                        return catalogPane;
+                      }
+
+                      // Tablet Split View (>= 600dp): Katalog kiri, Keranjang langsung kanan
+                      return Row(
+                        children: [
+                          Expanded(flex: 3, child: catalogPane),
+                          const VerticalDivider(width: 1, thickness: 1),
+                          Expanded(
+                            flex: 2,
+                            child: _TabletCartPanel(
+                              cart: cart,
+                              onReset: _confirmResetCart,
+                              onCheckout: _openCheckout,
+                              onQtyError: (msg) =>
+                                  _showSnack(msg, isError: true),
                             ),
                           ),
-                        ),
+                        ],
                       );
                     },
                   ),
                 ),
               ],
             ),
-          ),
-
-          // Konten Utama: Autocomplete Dropdown FTS5 + Grid / Split View Tablet
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isSplitView =
-                    constraints.maxWidth >= NataConstants.tabletBreakpoint;
-
-                final catalogPane = Stack(
-                  children: [
-                    Column(
-                      children: [
-                        // Dropdown Rekomendasi Autocomplete FTS5 saat mengetik (Layar 07)
-                        if (searchQuery.trim().isNotEmpty)
-                          _FtsAutocompletePanel(
-                            query: searchQuery,
-                            resultsAsync: searchAsync,
-                            onSelect: (item) async {
-                              await _handleProductTap(item);
-                            },
-                            onQuickAdd: () =>
-                                _openQuickAddFromSearch(searchQuery),
-                          ),
-
-                        // Grid Produk Kasir
-                        Expanded(
-                          child: catalogAsync.when(
-                            loading: () => const Center(
-                              child: CircularProgressIndicator(
-                                color: NataColors.primary,
-                              ),
-                            ),
-                            error: (error, _) => Center(
-                              child: Text(
-                                'Gagal memuat katalog: $error',
-                                style: NataTextStyles.body.copyWith(
-                                  color: NataColors.danger,
-                                ),
-                              ),
-                            ),
-                            data: (_) {
-                              if (visibleGridItems.isEmpty) {
-                                return Center(
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(24),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const Icon(
-                                          LucideIcons.packageOpen,
-                                          size: 40,
-                                          color: NataColors.textMuted,
-                                        ),
-                                        const SizedBox(height: 10),
-                                        Text(
-                                          allItems.isEmpty
-                                              ? 'Belum ada barang di toko Anda'
-                                              : 'Belum ada produk di kategori $selectedCategory',
-                                          style: NataTextStyles.title,
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        const SizedBox(height: 12),
-                                        FilledButton.icon(
-                                          onPressed: () =>
-                                              _openQuickAddFromSearch(''),
-                                          icon: const Icon(
-                                            LucideIcons.plus,
-                                            size: 18,
-                                          ),
-                                          label: const Text(
-                                            'Tambah Barang Pertama',
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              }
-
-                              final crossAxisCount =
-                                  constraints.maxWidth >= 960 ? 3 : 2;
-                              return GridView.builder(
-                                padding: EdgeInsets.fromLTRB(
-                                  16,
-                                  14,
-                                  16,
-                                  (!isSplitView && cart.isNotEmpty) ? 92 : 16,
-                                ),
-                                gridDelegate:
-                                    SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: crossAxisCount,
-                                  crossAxisSpacing: 12,
-                                  mainAxisSpacing: 12,
-                                  childAspectRatio: 0.92,
-                                ),
-                                itemCount: visibleGridItems.length,
-                                itemBuilder: (context, index) {
-                                  final item = visibleGridItems[index];
-                                  return _KasirProductTile(
-                                    item: item,
-                                    qtyInCart: cart.totalQtyForProduct(
-                                      item.product.productId,
-                                    ),
-                                    onTap: () => _handleProductTap(item),
-                                  );
-                                },
-                              );
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    // Floating Checkout Bar (Khusus HP < 600dp, elevation 2 halus)
-                    if (!isSplitView && cart.isNotEmpty)
-                      Positioned(
-                        left: 16,
-                        right: 16,
-                        bottom: 12,
-                        child: Material(
-                          elevation: 2,
-                          color: NataColors.primary,
-                          borderRadius: BorderRadius.circular(NataRadius.card),
-                          child: InkWell(
-                            key: const Key('floating_checkout_bar'),
-                            borderRadius:
-                                BorderRadius.circular(NataRadius.card),
-                            onTap: _openCheckout,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          '${cart.totalQty} Item · Total',
-                                          style: NataTextStyles.caption
-                                              .copyWith(
-                                            color: NataColors.primarySoft,
-                                          ),
-                                        ),
-                                        Text(
-                                          formatRupiah(cart.totalAmount),
-                                          style: NataTextStyles.headline
-                                              .copyWith(
-                                            color: NataColors.surface,
-                                            fontFeatures:
-                                                NataTextStyles.tabularFigures,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 10,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: NataColors.surface,
-                                      borderRadius: BorderRadius.circular(
-                                        NataRadius.button,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      'Checkout >',
-                                      style: NataTextStyles.title.copyWith(
-                                        fontSize: 14,
-                                        color: NataColors.primaryDark,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                );
-
-                if (!isSplitView) {
-                  return catalogPane;
-                }
-
-                // Tablet Split View (>= 600dp): Katalog kiri, Keranjang langsung kanan
-                return Row(
-                  children: [
-                    Expanded(flex: 3, child: catalogPane),
-                    const VerticalDivider(width: 1, thickness: 1),
-                    Expanded(
-                      flex: 2,
-                      child: _TabletCartPanel(
-                        cart: cart,
-                        onReset: _confirmResetCart,
-                        onCheckout: _openCheckout,
-                        onQtyError: (msg) => _showSnack(msg, isError: true),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -928,6 +970,7 @@ class _TabletCartPanel extends ConsumerWidget {
               ),
               if (cart.isNotEmpty)
                 TextButton(
+                  key: const Key('tablet_reset_cart_button'),
                   onPressed: onReset,
                   child: const Text('Reset'),
                 ),

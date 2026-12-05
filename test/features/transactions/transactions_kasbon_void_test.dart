@@ -681,6 +681,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('master_void_section')), findsOneWidget);
+        expect(find.textContaining('HPP Snapshot'), findsNothing);
+        expect(find.textContaining('Modal:'), findsOneWidget);
 
         final reasonField = find.byKey(const Key('void_reason_field'));
         await tester.ensureVisible(reasonField);
@@ -691,6 +693,11 @@ void main() {
         await tester.ensureVisible(voidBtn);
         await tester.tap(voidBtn);
         await tester.pumpAndSettle();
+
+        // Dialog konfirmasi Void bebas info teknis internal
+        expect(find.textContaining('VOID_RESTORE'), findsNothing);
+        expect(find.textContaining('Status nota diubah permanen'), findsNothing);
+        expect(find.textContaining('Alasan: "Salah input jumlah karung"'), findsOneWidget);
 
         await tester.tap(find.byKey(const Key('confirm_void_dialog_button')));
         await tester.pumpAndSettle();
