@@ -761,4 +761,238 @@ void main() {
       },
     );
   });
+
+  group('Regression Fixes — Tablet Portrait Overflow, Stale Discount, Kasbon Rp0, & Quick Add Pro Sync',
+      () {
+    testWidgets(
+      'Tablet Portrait (750x1200): _TabletCartPanel Total row renders without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(750, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
+        final seed = await TokoAyukSeeder.seedIfEmpty(db);
+        final store = await (db.select(db.stores)
+              ..where((t) => t.storeId.equals(seed.storeId)))
+            .getSingle();
+        final master = (await db.authDao.getUserById(seed.masterUserId))!;
+
+        final container = ProviderContainer(
+          overrides: [appDatabaseProvider.overrideWithValue(db)],
+        );
+        addTearDown(container.dispose);
+        container
+            .read(sessionProvider.notifier)
+            .setAuthenticatedSession(store: store, user: master);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: AppTheme.light(),
+              home: const AdaptiveShellScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Tambahkan 2 item mahal agar nominal total besar di panel kanan sempit
+        await tester.tap(find.byKey(const Key('product_card_Beras Pandan 5kg')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('product_card_Beras Pandan 5kg')));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('tablet_cart_panel')), findsOneWidget);
+        expect(find.text('Rp136.000'), findsWidgets);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'CheckoutSheet syncs order discount field when item qty is reduced and completes checkout',
+      (tester) async {
+        tester.view.physicalSize = const Size(420, 860);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
+        final seed = await TokoAyukSeeder.seedIfEmpty(db);
+        final store = await (db.select(db.stores)
+              ..where((t) => t.storeId.equals(seed.storeId)))
+            .getSingle();
+        final master = (await db.authDao.getUserById(seed.masterUserId))!;
+        final beras = (await db.productDao
+                .searchProductsWithUnitsFts(seed.storeId, 'Beras Pandan'))
+            .single;
+
+        final container = ProviderContainer(
+          overrides: [appDatabaseProvider.overrideWithValue(db)],
+        );
+        addTearDown(container.dispose);
+        container
+            .read(sessionProvider.notifier)
+            .setAuthenticatedSession(store: store, user: master);
+        container
+            .read(cartProvider.notifier)
+            .addItem(product: beras.product, unit: beras.units.first, qty: 2);
+
+        final itemKey = container.read(cartProvider).items.single.key;
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: AppTheme.light(),
+              home: Scaffold(
+                body: Builder(
+                  builder: (ctx) => FilledButton(
+                    onPressed: () => showCheckoutSheet(context: ctx),
+                    child: const Text('Buka Checkout'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Buka Checkout'));
+        await tester.pumpAndSettle();
+
+        // Subtotal = 136.000 -> masukkan diskon nota 100.000
+        await tester.enterText(
+          find.byKey(const Key('checkout_order_discount_field')),
+          '100000',
+        );
+        await tester.pumpAndSettle();
+
+        // Kurangi qty dari 2 -> 1 (subtotal 68.000; diskon otomatis di-clamp ke 68.000)
+        await tester.tap(find.byKey(Key('checkout_item_minus_$itemKey')));
+        await tester.pumpAndSettle();
+
+        final discountField = tester.widget<TextField>(
+          find.byKey(const Key('checkout_order_discount_field')),
+        );
+        expect(discountField.controller?.text, '68000');
+
+        final submitBtn = find.byKey(const Key('checkout_submit_button'));
+        await tester.ensureVisible(submitBtn);
+        await tester.tap(submitBtn);
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('checkout_error_banner')), findsNothing);
+        final saved = await db.select(db.transactions).get();
+        expect(saved, hasLength(1));
+        expect(saved.single.discountAmount, 68000);
+        expect(saved.single.totalAmount, 0);
+      },
+    );
+
+    test(
+      'rejects KASBON checkout when totalAmount is Rp0 (100% discount) while allowing TUNAI',
+      () async {
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
+        final seed = await TokoAyukSeeder.seedIfEmpty(db);
+        final repo = CheckoutRepository(db);
+        final beras = (await db.productDao
+                .searchProductsWithUnitsFts(seed.storeId, 'Beras Pandan'))
+            .single;
+
+        await expectLater(
+          () => repo.processCheckout(
+            CheckoutRequest(
+              storeId: seed.storeId,
+              cashierId: seed.masterUserId,
+              cashierRole: UserRole.master,
+              items: [
+                CartItem(product: beras.product, unit: beras.units.first, qty: 1),
+              ],
+              orderDiscount: 68000,
+              paymentMethod: PaymentMethod.kasbon,
+              customerName: 'Bu Test',
+            ),
+          ),
+          throwsA(isA<CheckoutValidationException>()),
+        );
+
+        expect(await db.select(db.kasbonRecords).get(), isEmpty);
+        expect(await db.select(db.transactions).get(), isEmpty);
+
+        // Tunai Rp0 tetap diperbolehkan
+        final tunaiFree = await repo.processCheckout(
+          CheckoutRequest(
+            storeId: seed.storeId,
+            cashierId: seed.masterUserId,
+            cashierRole: UserRole.master,
+            items: [
+              CartItem(product: beras.product, unit: beras.units.first, qty: 1),
+            ],
+            orderDiscount: 68000,
+            paymentMethod: PaymentMethod.tunai,
+            paidAmount: 0,
+          ),
+        );
+        expect(tunaiFree.transaction.totalAmount, 0);
+        expect(tunaiFree.kasbon, isNull);
+      },
+    );
+
+    test(
+      'createQuickProduct enqueues sync_queue on Plan Pro and rejects duplicate active barcode cleanly',
+      () async {
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
+        final seed = await TokoAyukSeeder.seedIfEmpty(db);
+        await (db.update(db.stores)
+              ..where((t) => t.storeId.equals(seed.storeId)))
+            .write(const StoresCompanion(planType: Value(PlanType.pro)));
+
+        final repo = CheckoutRepository(db);
+        final created = await repo.createQuickProduct(
+          storeId: seed.storeId,
+          actorUserId: seed.masterUserId,
+          actorRole: UserRole.master,
+          name: 'Produk Quick Pro',
+          barcode: '8991112223334',
+          costPrice: 5000,
+          sellPrice: 7000,
+          stockQty: 10,
+        );
+
+        expect(created.product.syncStatus, SyncStatus.pending);
+        final queue = await db.select(db.syncQueue).get();
+        expect(
+          queue.map((q) => (q.entityType, q.operation)),
+          containsAll([
+            ('products', SyncOperation.upsert),
+            ('stock_price_logs', SyncOperation.delta),
+          ]),
+        );
+
+        // Barcode duplikat ditolak dengan CheckoutValidationException ramah
+        await expectLater(
+          () => repo.createQuickProduct(
+            storeId: seed.storeId,
+            actorUserId: seed.masterUserId,
+            actorRole: UserRole.master,
+            name: 'Produk Duplikat',
+            barcode: '8991112223334',
+            costPrice: 4000,
+            sellPrice: 6000,
+            stockQty: 5,
+          ),
+          throwsA(isA<CheckoutValidationException>()),
+        );
+      },
+    );
+  });
 }

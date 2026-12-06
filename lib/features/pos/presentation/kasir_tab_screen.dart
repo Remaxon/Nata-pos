@@ -1015,6 +1015,8 @@ class _TabletCartPanel extends ConsumerWidget {
                                   ),
                                   Text(
                                     '${item.unit.unitName} · ${formatRupiah(item.lineSubtotal)}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: NataTextStyles.caption,
                                   ),
                                 ],
@@ -1059,9 +1061,16 @@ class _TabletCartPanel extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('Total', style: NataTextStyles.title),
-              Text(
-                formatRupiah(cart.totalAmount),
-                style: NataTextStyles.displayTotal,
+              const SizedBox(width: 8),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    formatRupiah(cart.totalAmount),
+                    style: NataTextStyles.displayTotal,
+                  ),
+                ),
               ),
             ],
           ),

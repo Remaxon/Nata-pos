@@ -156,6 +156,11 @@ class CheckoutRepository {
       finalPaidAmount = request.paidAmount;
       changeAmount = finalPaidAmount - totalAmount;
     } else if (request.paymentMethod == PaymentMethod.kasbon) {
+      if (totalAmount <= 0) {
+        throw const CheckoutValidationException(
+          'Metode Kasbon memerlukan total tagihan lebih dari Rp0. Gunakan Tunai untuk transaksi Rp0.',
+        );
+      }
       final cleanName = request.customerName?.trim() ?? '';
       if (cleanName.length < 2) {
         throw const CheckoutValidationException(
@@ -555,8 +560,25 @@ class CheckoutRepository {
     final nowIso = _nowUtc().toIso8601String();
 
     return _db.transaction(() async {
+      final store = await (_db.select(_db.stores)
+            ..where((t) => t.storeId.equals(storeId)))
+          .getSingle();
+      final isPro = store.planType == PlanType.pro;
+      final syncStatus = isPro ? SyncStatus.pending : SyncStatus.synced;
+
+      if (barcodeVal != null) {
+        final existingByBarcode =
+            await _db.productDao.findByBarcode(storeId, barcodeVal);
+        if (existingByBarcode != null) {
+          throw CheckoutValidationException(
+            'Barcode "$barcodeVal" sudah dipakai oleh "${existingByBarcode.name}".',
+          );
+        }
+      }
+
       final productId = generateUuidV4();
       final unitId = generateUuidV4();
+      final logId = generateUuidV4();
 
       await _db.into(_db.products).insert(
             ProductsCompanion.insert(
@@ -569,6 +591,7 @@ class CheckoutRepository {
               costPrice: costPrice,
               sellPrice: sellPrice,
               stockQty: Value(stockQty),
+              syncStatus: Value(syncStatus),
               updatedAt: Value(nowIso),
             ),
           );
@@ -587,6 +610,7 @@ class CheckoutRepository {
 
       await _db.into(_db.stockPriceLogs).insert(
             StockPriceLogsCompanion.insert(
+              logId: Value(logId),
               storeId: storeId,
               productId: productId,
               actorUserId: actorUserId,
@@ -597,8 +621,60 @@ class CheckoutRepository {
               newValue: Value(stockQty),
               note: const Value('Tambah produk cepat dari Kasir/Scan'),
               createdAt: Value(nowIso),
+              syncStatus: Value(syncStatus),
             ),
           );
+
+      if (isPro) {
+        await _db.into(_db.syncQueue).insert(
+              SyncQueueCompanion.insert(
+                entityType: 'products',
+                entityId: productId,
+                operation: SyncOperation.upsert,
+                payloadJson: jsonEncode({
+                  'product_id': productId,
+                  'store_id': storeId,
+                  'barcode': barcodeVal,
+                  'name': cleanName,
+                  'category': cleanCategory,
+                  'base_unit': cleanBaseUnit,
+                  'cost_price': costPrice,
+                  'sell_price': sellPrice,
+                  'stock_qty': stockQty,
+                  'min_stock': NataConstants.defaultMinStock,
+                  'expired_date': null,
+                  'is_archived': false,
+                  'archived_at': null,
+                  'updated_at': nowIso,
+                }),
+                createdAt: Value(nowIso),
+              ),
+            );
+
+        if (stockQty > 0) {
+          await _db.into(_db.syncQueue).insert(
+                SyncQueueCompanion.insert(
+                  entityType: 'stock_price_logs',
+                  entityId: logId,
+                  operation: SyncOperation.delta,
+                  payloadJson: jsonEncode({
+                    'log_id': logId,
+                    'store_id': storeId,
+                    'product_id': productId,
+                    'actor_user_id': actorUserId,
+                    'actor_role': actorRole,
+                    'action_type': StockActionType.restock,
+                    'stock_delta': stockQty,
+                    'old_value': 0,
+                    'new_value': stockQty,
+                    'note': 'Tambah produk cepat dari Kasir/Scan',
+                    'created_at': nowIso,
+                  }),
+                  createdAt: Value(nowIso),
+                ),
+              );
+        }
+      }
 
       return (await _db.productDao.getProductWithUnits(productId))!;
     });

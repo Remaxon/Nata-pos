@@ -8,6 +8,7 @@ import '../../../../data/local/daos/product_dao.dart';
 import '../../../../data/local/database_provider.dart';
 import '../../../auth/providers/session_provider.dart';
 import '../../../catalog/providers/product_search_provider.dart';
+import '../../../cloud/providers/cloud_sync_provider.dart';
 
 /// Modal bottom sheet "Tambah Produk Cepat" (Edge-to-Edge SafeArea Android 15/16).
 ///
@@ -101,6 +102,7 @@ class _QuickAddProductBodyState extends ConsumerState<_QuickAddProductBody> {
           );
       ref.invalidate(storeCatalogProvider);
       ref.invalidate(productSearchResultsProvider);
+      await ref.read(cloudSyncProvider.notifier).refreshStatus();
       if (mounted) Navigator.of(context).pop(created);
     } catch (e) {
       if (mounted) {

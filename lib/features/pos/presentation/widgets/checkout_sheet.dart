@@ -145,6 +145,20 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
     super.dispose();
   }
 
+  void _syncInputsAfterCartChange({bool updatePaidToTotal = false}) {
+    final nextCart = ref.read(cartProvider);
+    final nextDiscountText =
+        nextCart.orderDiscount > 0 ? '${nextCart.orderDiscount}' : '';
+    if (_orderDiscountController.text.trim() != nextDiscountText) {
+      _orderDiscountController.text = nextDiscountText;
+    }
+
+    final currentPaid = int.tryParse(_paidAmountController.text.trim()) ?? 0;
+    if (updatePaidToTotal || currentPaid < nextCart.totalAmount) {
+      _paidAmountController.text = '${nextCart.totalAmount}';
+    }
+  }
+
   void _applyOrderDiscount(String raw) {
     final value = raw.trim().isEmpty ? 0 : (int.tryParse(raw.trim()) ?? -1);
     final res = ref.read(cartProvider.notifier).setOrderDiscount(value);
@@ -209,8 +223,7 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
                     setDialogState(() => dialogError = res.errorMessage);
                     return;
                   }
-                  final nextTotal = ref.read(cartProvider).totalAmount;
-                  _paidAmountController.text = '$nextTotal';
+                  _syncInputsAfterCartChange(updatePaidToTotal: true);
                   Navigator.of(ctx).pop();
                 },
                 child: const Text('Terapkan'),
@@ -361,10 +374,17 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
                   ),
                   const SizedBox(width: 6),
                   InkWell(
+                    key: Key('checkout_item_minus_${item.key}'),
                     borderRadius: BorderRadius.circular(8),
-                    onTap: () => ref
-                        .read(cartProvider.notifier)
-                        .updateItemQty(item.key, item.qty - 1),
+                    onTap: () {
+                      ref
+                          .read(cartProvider.notifier)
+                          .updateItemQty(item.key, item.qty - 1);
+                      setState(() {
+                        _errorMsg = null;
+                        _syncInputsAfterCartChange();
+                      });
+                    },
                     child: Container(
                       width: 30,
                       height: 30,
@@ -387,14 +407,20 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
                     ),
                   ),
                   InkWell(
+                    key: Key('checkout_item_plus_${item.key}'),
                     borderRadius: BorderRadius.circular(8),
                     onTap: () {
                       final res = ref
                           .read(cartProvider.notifier)
                           .updateItemQty(item.key, item.qty + 1);
-                      if (!res.isSuccess) {
-                        setState(() => _errorMsg = res.errorMessage);
-                      }
+                      setState(() {
+                        if (!res.isSuccess) {
+                          _errorMsg = res.errorMessage;
+                        } else {
+                          _errorMsg = null;
+                          _syncInputsAfterCartChange();
+                        }
+                      });
                     },
                     child: Container(
                       width: 30,
