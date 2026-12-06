@@ -170,8 +170,13 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   }
 
   void _removeExtraUnitRow(int index) {
+    final removed = _extraUnits[index];
     setState(() {
-      final removed = _extraUnits.removeAt(index);
+      _extraUnits.removeAt(index);
+    });
+    // Tunda dispose sampai frame rebuild selesai agar TextFormField tidak
+    // memakai controller yang sudah didispose saat unmount.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       removed.dispose();
     });
   }

@@ -811,4 +811,181 @@ void main() {
       },
     );
   });
+
+  group('Hapus Akun Kasir Aman FK & Lifecycle Modal Kasir (Anti-Dispose Crash)',
+      () {
+    test(
+      'hard-deletes cashier with zero history, blocks Kasir/Master deletion, and protects cashier with transaction history',
+      () async {
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
+        final seed = await TokoAyukSeeder.seedIfEmpty(db);
+        final profileRepo = ProfileRepository(db);
+        final authRepo = AuthRepository(db);
+        final checkoutRepo = CheckoutRepository(db);
+
+        // 1. Buat kasir baru tanpa riwayat
+        final freshCashier = await authRepo.createCashierAccount(
+          actorRole: UserRole.master,
+          storeId: seed.storeId,
+          fullName: 'Kasir Baru',
+          pin: '2222',
+        );
+
+        // Role Kasir dilarang menghapus kasir
+        await expectLater(
+          () => profileRepo.deleteCashierAccount(
+            actorRole: UserRole.kasir,
+            cashierUserId: freshCashier.userId,
+          ),
+          throwsA(isA<UnauthorizedRoleException>()),
+        );
+
+        // Akun Master tidak boleh dihapus lewat deleteCashierAccount
+        await expectLater(
+          () => profileRepo.deleteCashierAccount(
+            actorRole: UserRole.master,
+            cashierUserId: seed.masterUserId,
+          ),
+          throwsA(isA<ProfileActionException>()),
+        );
+
+        // Kasir tanpa riwayat berhasil dihapus permanen
+        await profileRepo.deleteCashierAccount(
+          actorRole: UserRole.master,
+          cashierUserId: freshCashier.userId,
+        );
+        expect(await db.authDao.getUserById(freshCashier.userId), isNull);
+
+        // 2. Kasir bawaan melakukan 1 transaksi -> tidak boleh hard-delete
+        final beras = (await db.productDao
+                .searchProductsWithUnitsFts(seed.storeId, 'Beras Pandan'))
+            .single;
+        await checkoutRepo.processCheckout(
+          CheckoutRequest(
+            storeId: seed.storeId,
+            cashierId: seed.cashierUserId,
+            cashierRole: UserRole.kasir,
+            items: [
+              CartItem(product: beras.product, unit: beras.units.first, qty: 1),
+            ],
+            paymentMethod: PaymentMethod.tunai,
+            paidAmount: 70000,
+          ),
+        );
+
+        final history = await profileRepo.getCashierHistorySummary(
+          actorRole: UserRole.master,
+          cashierUserId: seed.cashierUserId,
+        );
+        expect(history.hasHistory, isTrue);
+        expect(history.transactionCount, 1);
+
+        await expectLater(
+          () => profileRepo.deleteCashierAccount(
+            actorRole: UserRole.master,
+            cashierUserId: seed.cashierUserId,
+          ),
+          throwsA(isA<ProfileActionException>()),
+        );
+        expect(await db.authDao.getUserById(seed.cashierUserId), isNotNull);
+      },
+    );
+
+    testWidgets(
+      'CashiersAndLogsScreen adds cashier modal cleanly (zero dispose crash) and deletes cashier permanently or deactivates if has history',
+      (tester) async {
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
+        final seed = await TokoAyukSeeder.seedIfEmpty(db);
+        final store = await (db.select(db.stores)
+              ..where((t) => t.storeId.equals(seed.storeId)))
+            .getSingle();
+        final master = (await db.authDao.getUserById(seed.masterUserId))!;
+
+        // Berikan 1 transaksi pada kasir bawaan (Siti) untuk uji dialog fallback Nonaktifkan
+        final beras = (await db.productDao
+                .searchProductsWithUnitsFts(seed.storeId, 'Beras Pandan'))
+            .single;
+        await CheckoutRepository(db).processCheckout(
+          CheckoutRequest(
+            storeId: seed.storeId,
+            cashierId: seed.cashierUserId,
+            cashierRole: UserRole.kasir,
+            items: [
+              CartItem(product: beras.product, unit: beras.units.first, qty: 1),
+            ],
+            paymentMethod: PaymentMethod.tunai,
+            paidAmount: 70000,
+          ),
+        );
+
+        final container = ProviderContainer(
+          overrides: [appDatabaseProvider.overrideWithValue(db)],
+        );
+        addTearDown(container.dispose);
+        container
+            .read(sessionProvider.notifier)
+            .setAuthenticatedSession(store: store, user: master);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: AppTheme.light(),
+              home: const CashiersAndLogsScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // 1. Tambah kasir baru via modal bottom sheet -> tutup animasi tanpa dispose error!
+        await tester.tap(find.byKey(const Key('add_cashier_button')));
+        await tester.pumpAndSettle();
+
+        await tester.enterText(
+          find.byKey(const Key('cashier_form_name_field')),
+          'Andi Shift Sore',
+        );
+        await tester.enterText(
+          find.byKey(const Key('cashier_form_pin_field')),
+          '3456',
+        );
+        await tester.tap(find.byKey(const Key('cashier_form_save_button')));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('Andi Shift Sore'), findsOneWidget);
+
+        final allUsers = await db.authDao.getUsersForStore(seed.storeId);
+        final andi =
+            allUsers.firstWhere((u) => u.fullName == 'Andi Shift Sore');
+
+        // 2. Hapus kasir baru (tanpa riwayat) secara permanen
+        await tester.tap(find.byKey(Key('delete_cashier_${andi.userId}')));
+        await tester.pumpAndSettle();
+        expect(find.text('Hapus Akun Kasir?'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('confirm_delete_cashier_button')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Andi Shift Sore'), findsNothing);
+        expect(await db.authDao.getUserById(andi.userId), isNull);
+
+        // 3. Klik hapus pada Siti (punya riwayat) -> muncul opsi Nonaktifkan Akun
+        await tester.tap(
+          find.byKey(Key('delete_cashier_${seed.cashierUserId}')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Kasir Memiliki Riwayat'), findsOneWidget);
+        await tester.tap(
+          find.byKey(const Key('deactivate_cashier_fallback_button')),
+        );
+        await tester.pumpAndSettle();
+
+        final updatedSiti = (await db.authDao.getUserById(seed.cashierUserId))!;
+        expect(updatedSiti.isActive, isFalse);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
 }

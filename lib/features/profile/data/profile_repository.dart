@@ -17,6 +17,23 @@ class ProfileActionException implements Exception {
   String toString() => message;
 }
 
+/// Ringkasan keterkaitan riwayat akun Kasir di database lokal sebelum penghapusan.
+class CashierHistorySummary {
+  const CashierHistorySummary({
+    required this.transactionCount,
+    required this.kasbonPaymentCount,
+    required this.auditLogCount,
+  });
+
+  final int transactionCount;
+  final int kasbonPaymentCount;
+  final int auditLogCount;
+
+  int get totalCount => transactionCount + kasbonPaymentCount + auditLogCount;
+
+  bool get hasHistory => totalCount > 0;
+}
+
 /// Satu entri log audit stok & harga (`stock_price_logs`) lengkap dengan nama produk & aktor.
 class ActivityLogEntry {
   const ActivityLogEntry({
@@ -242,6 +259,72 @@ class ProfileRepository {
     );
 
     return (await _db.authDao.getUserById(cashierUserId))!;
+  }
+
+  /// Menghitung jumlah riwayat transaksi, cicilan kasbon, dan log audit milik kasir.
+  Future<CashierHistorySummary> getCashierHistorySummary({
+    required String actorRole,
+    required String cashierUserId,
+  }) async {
+    RbacGuard.assertMasterAccess(actorRole, action: 'memeriksa riwayat Kasir');
+
+    final trxs = await (_db.select(_db.transactions)
+          ..where(
+            (t) =>
+                t.cashierId.equals(cashierUserId) |
+                t.voidByUserId.equals(cashierUserId),
+          ))
+        .get();
+    final payments = await (_db.select(_db.kasbonPayments)
+          ..where((t) => t.receivedByUserId.equals(cashierUserId)))
+        .get();
+    final logs = await (_db.select(_db.stockPriceLogs)
+          ..where((t) => t.actorUserId.equals(cashierUserId)))
+        .get();
+
+    return CashierHistorySummary(
+      transactionCount: trxs.length,
+      kasbonPaymentCount: payments.length,
+      auditLogCount: logs.length,
+    );
+  }
+
+  /// Menghapus akun Kasir secara permanen (eksklusif Role Master) **hanya jika**
+  /// belum memiliki riwayat transaksi, cicilan kasbon, atau log audit agar
+  /// integritas Foreign Key & laporan laba historis tetap utuh 100%.
+  Future<void> deleteCashierAccount({
+    required String actorRole,
+    required String cashierUserId,
+  }) async {
+    RbacGuard.assertMasterAccess(actorRole, action: 'menghapus akun Kasir');
+
+    final existing = await _db.authDao.getUserById(cashierUserId);
+    if (existing == null || existing.role != UserRole.kasir) {
+      throw const ProfileActionException(
+        'Akun Kasir tidak ditemukan atau bukan akun Kasir.',
+      );
+    }
+
+    final summary = await getCashierHistorySummary(
+      actorRole: actorRole,
+      cashierUserId: cashierUserId,
+    );
+    if (summary.hasHistory) {
+      throw ProfileActionException(
+        'Akun kasir "${existing.fullName}" sudah memiliki riwayat '
+        '(${summary.transactionCount} transaksi, '
+        '${summary.kasbonPaymentCount} cicilan kasbon, '
+        '${summary.auditLogCount} log audit) sehingga tidak dapat dihapus permanen. '
+        'Gunakan opsi Nonaktifkan agar laporan & riwayat tetap utuh.',
+      );
+    }
+
+    await (_db.delete(_db.users)
+          ..where(
+            (t) =>
+                t.userId.equals(cashierUserId) & t.role.equals(UserRole.kasir),
+          ))
+        .go();
   }
 
   /// Mengambil daftar Log Aktivitas stok & harga (`stock_price_logs`) milik toko.

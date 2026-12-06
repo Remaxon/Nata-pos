@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/services/app_error_logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../auth/domain/rbac_guard.dart';
 import '../../auth/providers/session_provider.dart';
@@ -12,6 +13,7 @@ import '../../cloud/presentation/widgets/sync_status_badge.dart';
 import 'screens/backup_and_plan_screen.dart';
 import 'screens/bluetooth_pairing_screen.dart';
 import 'screens/cashiers_and_logs_screen.dart';
+import 'screens/error_log_screen.dart';
 import 'screens/profit_loss_report_screen.dart';
 import 'screens/receipt_template_screen.dart';
 import 'screens/store_account_screen.dart';
@@ -244,6 +246,24 @@ class ProfilTabScreen extends ConsumerWidget {
                     onTap: () => _open(context, const BackupAndPlanScreen()),
                   ),
                   const Divider(indent: 68),
+                  ValueListenableBuilder<List<AppErrorLogEntry>>(
+                    valueListenable: AppErrorLogger.instance.entriesListenable,
+                    builder: (context, errorEntries, _) {
+                      final count = errorEntries.length;
+                      return _MasterMenuRow(
+                        itemKey: const Key('menu_error_logs'),
+                        icon: LucideIcons.bug,
+                        title: 'Log Error & Diagnostik',
+                        subtitle: count > 0
+                            ? '$count error tercatat · Salin atau kirim .txt untuk pelacakan bug'
+                            : 'Rekam otomatis error UI, layout, & sistem secara offline',
+                        trailingBadge: count > 0 ? '$count' : null,
+                        badgeIsDanger: count > 0,
+                        onTap: () => _open(context, const ErrorLogScreen()),
+                      );
+                    },
+                  ),
+                  const Divider(indent: 68),
                   _MasterMenuRow(
                     itemKey: const Key('menu_switch_shift'),
                     icon: LucideIcons.logOut,
@@ -279,6 +299,7 @@ class _MasterMenuRow extends StatelessWidget {
     required this.subtitle,
     required this.onTap,
     this.trailingBadge,
+    this.badgeIsDanger = false,
     this.isDanger = false,
   });
 
@@ -288,6 +309,7 @@ class _MasterMenuRow extends StatelessWidget {
   final String subtitle;
   final VoidCallback onTap;
   final String? trailingBadge;
+  final bool badgeIsDanger;
   final bool isDanger;
 
   @override
@@ -329,13 +351,17 @@ class _MasterMenuRow extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: NataColors.primarySoft,
+                color: badgeIsDanger
+                    ? NataColors.dangerBg
+                    : NataColors.primarySoft,
                 borderRadius: BorderRadius.circular(NataRadius.pill),
               ),
               child: Text(
                 trailingBadge!,
                 style: NataTextStyles.caption.copyWith(
-                  color: NataColors.primaryDark,
+                  color: badgeIsDanger
+                      ? NataColors.danger
+                      : NataColors.primaryDark,
                   fontWeight: FontWeight.w700,
                 ),
               ),

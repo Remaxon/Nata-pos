@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/services/app_error_logger.dart';
 import '../../auth/domain/rbac_guard.dart';
 import '../../auth/providers/session_provider.dart';
 
@@ -34,6 +35,9 @@ class NavigationTabNotifier extends Notifier<AppTab> {
       return false;
     }
     state = target;
+    AppErrorLogger.instance.recordBreadcrumb(
+      'Tab: ${target.label} (${session.activeRole})',
+    );
     return true;
   }
 

@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/services/app_error_logger.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/nata_bottom_sheet.dart';
 import '../../../../data/local/app_database.dart';
@@ -175,65 +176,20 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
   }
 
   Future<void> _editItemDiscount(CartItem item) async {
-    final controller = TextEditingController(
-      text: item.itemDiscount > 0 ? '${item.itemDiscount}' : '',
-    );
-    String? dialogError;
-
-    await showDialog<void>(
+    final applied = await showDialog<bool>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) {
-          return AlertDialog(
-            title: Text('Diskon · ${item.product.name}'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Subtotal item: ${formatRupiah(item.grossSubtotal)}',
-                  style: NataTextStyles.caption,
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: controller,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: InputDecoration(
-                    labelText: 'Nominal Diskon Item (Rp)',
-                    hintText: '0',
-                    errorText: dialogError,
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Batal'),
-              ),
-              FilledButton(
-                onPressed: () {
-                  final raw = controller.text.trim();
-                  final parsed = raw.isEmpty ? 0 : (int.tryParse(raw) ?? -1);
-                  final res = ref
-                      .read(cartProvider.notifier)
-                      .setItemDiscount(item.key, parsed);
-                  if (!res.isSuccess) {
-                    setDialogState(() => dialogError = res.errorMessage);
-                    return;
-                  }
-                  _syncInputsAfterCartChange(updatePaidToTotal: true);
-                  Navigator.of(ctx).pop();
-                },
-                child: const Text('Terapkan'),
-              ),
-            ],
-          );
-        },
+      builder: (_) => _ItemDiscountDialog(
+        item: item,
+        onApply: (parsed) => ref
+            .read(cartProvider.notifier)
+            .setItemDiscount(item.key, parsed),
       ),
     );
-    controller.dispose();
+    if (applied == true && mounted) {
+      setState(() {
+        _syncInputsAfterCartChange(updatePaidToTotal: true);
+      });
+    }
   }
 
   Future<void> _processCheckout() async {
@@ -288,7 +244,13 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
       if (mounted) Navigator.of(context).pop(receipt);
     } on CheckoutValidationException catch (e) {
       if (mounted) setState(() => _errorMsg = e.message);
-    } catch (e) {
+    } catch (e, st) {
+      AppErrorLogger.instance.recordError(
+        error: e,
+        stackTrace: st,
+        source: AppErrorSource.appAction,
+        context: 'CheckoutSheet._processCheckout',
+      );
       if (mounted) setState(() => _errorMsg = 'Gagal menyimpan transaksi: $e');
     } finally {
       if (mounted) setState(() => _processing = false);
@@ -1008,6 +970,86 @@ class _QrisStaticPanel extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Dialog Diskon Item dengan lifecycle `TextEditingController` aman di `State.dispose()`.
+class _ItemDiscountDialog extends StatefulWidget {
+  const _ItemDiscountDialog({
+    required this.item,
+    required this.onApply,
+  });
+
+  final CartItem item;
+  final CartMutationResult Function(int discount) onApply;
+
+  @override
+  State<_ItemDiscountDialog> createState() => _ItemDiscountDialogState();
+}
+
+class _ItemDiscountDialogState extends State<_ItemDiscountDialog> {
+  late final TextEditingController _controller;
+  String? _dialogError;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: widget.item.itemDiscount > 0 ? '${widget.item.itemDiscount}' : '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Diskon · ${widget.item.product.name}'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Subtotal item: ${formatRupiah(widget.item.grossSubtotal)}',
+            style: NataTextStyles.caption,
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _controller,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: InputDecoration(
+              labelText: 'Nominal Diskon Item (Rp)',
+              hintText: '0',
+              errorText: _dialogError,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          onPressed: () {
+            final raw = _controller.text.trim();
+            final parsed = raw.isEmpty ? 0 : (int.tryParse(raw) ?? -1);
+            final res = widget.onApply(parsed);
+            if (!res.isSuccess) {
+              setState(() => _dialogError = res.errorMessage);
+              return;
+            }
+            Navigator.of(context).pop(true);
+          },
+          child: const Text('Terapkan'),
+        ),
+      ],
     );
   }
 }

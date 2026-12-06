@@ -184,117 +184,31 @@ class _PinLoginScreenState extends ConsumerState<PinLoginScreen> {
         kDefaultRecoveryQuestions.first;
     if (!mounted) return;
 
-    final answerController = TextEditingController();
-    final newPinController = TextEditingController();
-    String? sheetError;
-
-    await showNataModalBottomSheet<void>(
+    final updated = await showNataModalBottomSheet<bool>(
       context: context,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setSheetState) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Pemulihan PIN Master Lokal',
-                  style: NataTextStyles.headline,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  question,
-                  style: NataTextStyles.body.copyWith(
-                    color: NataColors.primaryDark,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (sheetError != null) ...[
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: NataColors.dangerBg,
-                      borderRadius: BorderRadius.circular(NataRadius.input),
-                    ),
-                    child: Text(
-                      sheetError!,
-                      style: NataTextStyles.caption.copyWith(
-                        color: NataColors.danger,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                TextField(
-                  controller: answerController,
-                  decoration: const InputDecoration(
-                    labelText: 'Jawaban Pemulihan *',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: newPinController,
-                  obscureText: true,
-                  keyboardType: TextInputType.number,
-                  maxLength: NataConstants.pinLength,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: const InputDecoration(
-                    labelText: 'PIN Master Baru (4 Digit) *',
-                    counterText: '',
-                  ),
-                ),
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: () async {
-                    final newPin = newPinController.text.trim();
-                    if (!AuthRepository.isValidPinFormat(newPin)) {
-                      setSheetState(
-                        () => sheetError = 'PIN baru wajib 4 digit angka.',
-                      );
-                      return;
-                    }
-                    final ok = await repo.resetMasterPinWithRecovery(
-                      storeId: store.storeId,
-                      recoveryAnswer: answerController.text,
-                      newPin: newPin,
-                    );
-                    if (!ctx.mounted) return;
-                    if (!ok) {
-                      setSheetState(
-                        () => sheetError = 'Jawaban pemulihan tidak cocok.',
-                      );
-                      return;
-                    }
-                    Navigator.of(ctx).pop();
-                    ref.invalidate(storeUsersProvider);
-                    setState(() {
-                      _lockoutTimer?.cancel();
-                      _lockoutRemainingSeconds = 0;
-                      _enteredPin = '';
-                      _errorMessage = null;
-                    });
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'PIN Master berhasil diperbarui. Silakan login dengan PIN baru.',
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                  child: const Text('Reset PIN Master'),
-                ),
-              ],
-            );
-          },
-        );
-      },
+      builder: (_) => _ForgotMasterPinSheetBody(
+        storeId: store.storeId,
+        question: question,
+        authRepository: repo,
+      ),
     );
 
-    answerController.dispose();
-    newPinController.dispose();
+    if (updated == true && mounted) {
+      ref.invalidate(storeUsersProvider);
+      setState(() {
+        _lockoutTimer?.cancel();
+        _lockoutRemainingSeconds = 0;
+        _enteredPin = '';
+        _errorMessage = null;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'PIN Master berhasil diperbarui. Silakan login dengan PIN baru.',
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -917,6 +831,124 @@ class _KeypadButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Modal Pemulihan PIN Master dengan lifecycle `TextEditingController` aman
+/// (controller baru di-dispose di `State.dispose()` setelah animasi tutup selesai).
+class _ForgotMasterPinSheetBody extends StatefulWidget {
+  const _ForgotMasterPinSheetBody({
+    required this.storeId,
+    required this.question,
+    required this.authRepository,
+  });
+
+  final String storeId;
+  final String question;
+  final AuthRepository authRepository;
+
+  @override
+  State<_ForgotMasterPinSheetBody> createState() =>
+      _ForgotMasterPinSheetBodyState();
+}
+
+class _ForgotMasterPinSheetBodyState extends State<_ForgotMasterPinSheetBody> {
+  final _answerController = TextEditingController();
+  final _newPinController = TextEditingController();
+  String? _sheetError;
+  bool _submitting = false;
+
+  @override
+  void dispose() {
+    _answerController.dispose();
+    _newPinController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_submitting) return;
+    final newPin = _newPinController.text.trim();
+    if (!AuthRepository.isValidPinFormat(newPin)) {
+      setState(() => _sheetError = 'PIN baru wajib 4 digit angka.');
+      return;
+    }
+
+    setState(() {
+      _submitting = true;
+      _sheetError = null;
+    });
+
+    final ok = await widget.authRepository.resetMasterPinWithRecovery(
+      storeId: widget.storeId,
+      recoveryAnswer: _answerController.text,
+      newPin: newPin,
+    );
+    if (!mounted) return;
+    if (!ok) {
+      setState(() {
+        _submitting = false;
+        _sheetError = 'Jawaban pemulihan tidak cocok.';
+      });
+      return;
+    }
+    Navigator.of(context).pop(true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Pemulihan PIN Master Lokal', style: NataTextStyles.headline),
+        const SizedBox(height: 6),
+        Text(
+          widget.question,
+          style: NataTextStyles.body.copyWith(
+            color: NataColors.primaryDark,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (_sheetError != null) ...[
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: NataColors.dangerBg,
+              borderRadius: BorderRadius.circular(NataRadius.input),
+            ),
+            child: Text(
+              _sheetError!,
+              style: NataTextStyles.caption.copyWith(color: NataColors.danger),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        TextField(
+          controller: _answerController,
+          decoration: const InputDecoration(
+            labelText: 'Jawaban Pemulihan *',
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _newPinController,
+          obscureText: true,
+          keyboardType: TextInputType.number,
+          maxLength: NataConstants.pinLength,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: const InputDecoration(
+            labelText: 'PIN Master Baru (4 Digit) *',
+            counterText: '',
+          ),
+        ),
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: _submitting ? null : _submit,
+          child: Text(_submitting ? 'Menyimpan...' : 'Reset PIN Master'),
+        ),
+      ],
     );
   }
 }

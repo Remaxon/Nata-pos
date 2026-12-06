@@ -29,178 +29,140 @@ class CashiersAndLogsScreen extends ConsumerWidget {
     final session = ref.read(sessionProvider);
     if (!session.canAccessProfile || session.storeId == null) return;
 
-    final isEdit = existingCashier != null;
-    final nameController =
-        TextEditingController(text: existingCashier?.fullName ?? '');
-    final pinController = TextEditingController();
-    var isActive = existingCashier?.isActive ?? true;
-    String? errorMsg;
-    var saving = false;
-
-    await showNataModalBottomSheet<void>(
+    final result = await showNataModalBottomSheet<String>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) {
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                isEdit ? 'Edit Akun Kasir' : 'Tambah Akun Kasir',
-                style: NataTextStyles.headline,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                isEdit
-                    ? 'Menonaktifkan kasir memblokir login baru tanpa menghapus riwayat transaksi & log aktivitasnya.'
-                    : 'Kasir hanya mendapat akses 3 Tab (Kasir, Barang, Transaksi Read-Only).',
-                softWrap: true,
-                style: NataTextStyles.caption,
-              ),
-              const SizedBox(height: 14),
-              if (errorMsg != null) ...[
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: NataColors.dangerBg,
-                    borderRadius: BorderRadius.circular(NataRadius.input),
-                  ),
-                  child: Text(
-                    errorMsg!,
-                    softWrap: true,
-                    style: NataTextStyles.caption.copyWith(
-                      color: NataColors.danger,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-              ],
-              TextField(
-                key: const Key('cashier_form_name_field'),
-                controller: nameController,
-                textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: 'Nama Kasir *',
-                  hintText: 'Contoh: Siti Rahayu',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                key: const Key('cashier_form_pin_field'),
-                controller: pinController,
-                obscureText: true,
-                keyboardType: TextInputType.number,
-                maxLength: NataConstants.pinLength,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(
-                  labelText: isEdit
-                      ? 'Reset PIN Baru (Opsional, 4 Digit)'
-                      : 'PIN Kasir (4 Digit) *',
-                  hintText: isEdit ? 'Kosongkan jika PIN tetap' : 'Contoh: 0000',
-                  counterText: '',
-                ),
-              ),
-              if (isEdit) ...[
-                const SizedBox(height: 8),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    'Status Akun Aktif',
-                    style: NataTextStyles.body.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  subtitle: Text(
-                    isActive
-                        ? 'Kasir dapat login menggunakan PIN.'
-                        : 'Kasir nonaktif (riwayat transaksi tetap tersimpan).',
-                    style: NataTextStyles.caption,
-                  ),
-                  value: isActive,
-                  activeThumbColor: NataColors.primary,
-                  onChanged: (v) => setSheetState(() => isActive = v),
-                ),
-              ],
-              const SizedBox(height: 16),
-              FilledButton(
-                key: const Key('cashier_form_save_button'),
-                onPressed: saving
-                    ? null
-                    : () async {
-                        final name = nameController.text.trim();
-                        final pin = pinController.text.trim();
-                        if (name.length < 2) {
-                          setSheetState(
-                            () => errorMsg = 'Nama kasir minimal 2 karakter.',
-                          );
-                          return;
-                        }
-                        if (!isEdit && !AuthRepository.isValidPinFormat(pin)) {
-                          setSheetState(
-                            () => errorMsg =
-                                'PIN Kasir wajib tepat 4 digit angka.',
-                          );
-                          return;
-                        }
-                        if (isEdit &&
-                            pin.isNotEmpty &&
-                            !AuthRepository.isValidPinFormat(pin)) {
-                          setSheetState(
-                            () => errorMsg =
-                                'PIN baru wajib tepat 4 digit angka.',
-                          );
-                          return;
-                        }
-
-                        setSheetState(() {
-                          saving = true;
-                          errorMsg = null;
-                        });
-
-                        try {
-                          if (isEdit) {
-                            await ref
-                                .read(profileRepositoryProvider)
-                                .updateCashierAccount(
-                                  actorRole: session.activeRole,
-                                  cashierUserId: existingCashier.userId,
-                                  fullName: name,
-                                  newPin: pin.isEmpty ? null : pin,
-                                  isActive: isActive,
-                                );
-                          } else {
-                            await ref
-                                .read(authRepositoryProvider)
-                                .createCashierAccount(
-                                  actorRole: session.activeRole,
-                                  storeId: session.storeId!,
-                                  fullName: name,
-                                  pin: pin,
-                                );
-                          }
-                          ref.invalidate(storeUsersProvider);
-                          if (ctx.mounted) Navigator.of(ctx).pop();
-                        } catch (e) {
-                          setSheetState(() {
-                            saving = false;
-                            errorMsg = e.toString();
-                          });
-                        }
-                      },
-                child: Text(
-                  saving
-                      ? 'Menyimpan...'
-                      : (isEdit ? 'Simpan Perubahan' : 'Simpan Akun Kasir'),
-                ),
-              ),
-            ],
-          );
-        },
+      builder: (_) => _CashierFormSheetBody(
+        storeId: session.storeId!,
+        actorRole: session.activeRole,
+        existingCashier: existingCashier,
       ),
     );
 
-    nameController.dispose();
-    pinController.dispose();
+    if (!context.mounted || result == null) return;
+    if (result == 'request_delete' && existingCashier != null) {
+      await _confirmDeleteCashier(
+        context: context,
+        ref: ref,
+        cashier: existingCashier,
+      );
+    }
+  }
+
+  Future<void> _confirmDeleteCashier({
+    required BuildContext context,
+    required WidgetRef ref,
+    required User cashier,
+  }) async {
+    final session = ref.read(sessionProvider);
+    if (!session.canAccessProfile) return;
+
+    final profileRepo = ref.read(profileRepositoryProvider);
+    final summary = await profileRepo.getCashierHistorySummary(
+      actorRole: session.activeRole,
+      cashierUserId: cashier.userId,
+    );
+    if (!context.mounted) return;
+
+    if (summary.hasHistory) {
+      final shouldDeactivate = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Kasir Memiliki Riwayat'),
+          content: Text(
+            '"${cashier.fullName}" sudah tercatat pada '
+            '${summary.transactionCount} transaksi, '
+            '${summary.kasbonPaymentCount} cicilan kasbon, dan '
+            '${summary.auditLogCount} log audit.\n\n'
+            'Demi menjaga keutuhan riwayat & laporan laba, akun ini tidak dapat dihapus permanen. '
+            '${cashier.isActive ? 'Anda dapat langsung menonaktifkan akun ini agar tidak bisa login lagi.' : 'Akun ini sudah dalam status Nonaktif.'}',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Tutup'),
+            ),
+            if (cashier.isActive)
+              FilledButton(
+                key: const Key('deactivate_cashier_fallback_button'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: NataColors.danger,
+                  foregroundColor: NataColors.surface,
+                ),
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: const Text('Nonaktifkan Akun'),
+              ),
+          ],
+        ),
+      );
+
+      if (shouldDeactivate == true && context.mounted) {
+        await profileRepo.updateCashierAccount(
+          actorRole: session.activeRole,
+          cashierUserId: cashier.userId,
+          fullName: cashier.fullName,
+          isActive: false,
+        );
+        ref.invalidate(storeUsersProvider);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Akun kasir "${cashier.fullName}" dinonaktifkan.'),
+            ),
+          );
+        }
+      }
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hapus Akun Kasir?'),
+        content: Text(
+          'Akun "${cashier.fullName}" belum memiliki riwayat transaksi atau log audit, sehingga akan dihapus permanen dari perangkat ini.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            key: const Key('confirm_delete_cashier_button'),
+            style: FilledButton.styleFrom(
+              backgroundColor: NataColors.danger,
+              foregroundColor: NataColors.surface,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Hapus Permanen'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+    try {
+      await profileRepo.deleteCashierAccount(
+        actorRole: session.activeRole,
+        cashierUserId: cashier.userId,
+      );
+      ref.invalidate(storeUsersProvider);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Akun kasir "${cashier.fullName}" berhasil dihapus.'),
+          ),
+        );
+      }
+    } on ProfileActionException catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: NataColors.danger,
+            content: Text(e.message),
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -367,6 +329,20 @@ class CashiersAndLogsScreen extends ConsumerWidget {
                                   LucideIcons.pencil,
                                   size: 18,
                                   color: NataColors.primary,
+                                ),
+                              ),
+                              IconButton(
+                                key: Key('delete_cashier_${cashier.userId}'),
+                                tooltip: 'Hapus kasir',
+                                onPressed: () => _confirmDeleteCashier(
+                                  context: context,
+                                  ref: ref,
+                                  cashier: cashier,
+                                ),
+                                icon: const Icon(
+                                  LucideIcons.trash2,
+                                  size: 18,
+                                  color: NataColors.danger,
                                 ),
                               ),
                             ],
@@ -579,6 +555,210 @@ class _ActivityLogCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Modal Tambah / Edit Akun Kasir dengan lifecycle `TextEditingController` aman
+/// (controller di-dispose di `State.dispose()` setelah animasi tutup selesai).
+class _CashierFormSheetBody extends ConsumerStatefulWidget {
+  const _CashierFormSheetBody({
+    required this.storeId,
+    required this.actorRole,
+    this.existingCashier,
+  });
+
+  final String storeId;
+  final String actorRole;
+  final User? existingCashier;
+
+  @override
+  ConsumerState<_CashierFormSheetBody> createState() =>
+      _CashierFormSheetBodyState();
+}
+
+class _CashierFormSheetBodyState extends ConsumerState<_CashierFormSheetBody> {
+  late final TextEditingController _nameController;
+  final _pinController = TextEditingController();
+  late bool _isActive;
+  String? _errorMsg;
+  bool _saving = false;
+
+  bool get _isEdit => widget.existingCashier != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(
+      text: widget.existingCashier?.fullName ?? '',
+    );
+    _isActive = widget.existingCashier?.isActive ?? true;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _pinController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_saving) return;
+    final name = _nameController.text.trim();
+    final pin = _pinController.text.trim();
+
+    if (name.length < 2) {
+      setState(() => _errorMsg = 'Nama kasir minimal 2 karakter.');
+      return;
+    }
+    if (!_isEdit && !AuthRepository.isValidPinFormat(pin)) {
+      setState(() => _errorMsg = 'PIN Kasir wajib tepat 4 digit angka.');
+      return;
+    }
+    if (_isEdit && pin.isNotEmpty && !AuthRepository.isValidPinFormat(pin)) {
+      setState(() => _errorMsg = 'PIN baru wajib tepat 4 digit angka.');
+      return;
+    }
+
+    setState(() {
+      _saving = true;
+      _errorMsg = null;
+    });
+
+    try {
+      if (_isEdit) {
+        await ref.read(profileRepositoryProvider).updateCashierAccount(
+              actorRole: widget.actorRole,
+              cashierUserId: widget.existingCashier!.userId,
+              fullName: name,
+              newPin: pin.isEmpty ? null : pin,
+              isActive: _isActive,
+            );
+      } else {
+        await ref.read(authRepositoryProvider).createCashierAccount(
+              actorRole: widget.actorRole,
+              storeId: widget.storeId,
+              fullName: name,
+              pin: pin,
+            );
+      }
+      ref.invalidate(storeUsersProvider);
+      if (mounted) Navigator.of(context).pop('saved');
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _errorMsg = e.toString();
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          _isEdit ? 'Edit Akun Kasir' : 'Tambah Akun Kasir',
+          style: NataTextStyles.headline,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          _isEdit
+              ? 'Menonaktifkan kasir memblokir login baru tanpa menghapus riwayat transaksi & log aktivitasnya.'
+              : 'Kasir hanya mendapat akses 3 Tab (Kasir, Barang, Transaksi Read-Only).',
+          softWrap: true,
+          style: NataTextStyles.caption,
+        ),
+        const SizedBox(height: 14),
+        if (_errorMsg != null) ...[
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: NataColors.dangerBg,
+              borderRadius: BorderRadius.circular(NataRadius.input),
+            ),
+            child: Text(
+              _errorMsg!,
+              softWrap: true,
+              style: NataTextStyles.caption.copyWith(color: NataColors.danger),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        TextField(
+          key: const Key('cashier_form_name_field'),
+          controller: _nameController,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(
+            labelText: 'Nama Kasir *',
+            hintText: 'Contoh: Siti Rahayu',
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          key: const Key('cashier_form_pin_field'),
+          controller: _pinController,
+          obscureText: true,
+          keyboardType: TextInputType.number,
+          maxLength: NataConstants.pinLength,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: InputDecoration(
+            labelText: _isEdit
+                ? 'Reset PIN Baru (Opsional, 4 Digit)'
+                : 'PIN Kasir (4 Digit) *',
+            hintText: _isEdit ? 'Kosongkan jika PIN tetap' : 'Contoh: 0000',
+            counterText: '',
+          ),
+        ),
+        if (_isEdit) ...[
+          const SizedBox(height: 8),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              'Status Akun Aktif',
+              style: NataTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+            ),
+            subtitle: Text(
+              _isActive
+                  ? 'Kasir dapat login menggunakan PIN.'
+                  : 'Kasir nonaktif (riwayat transaksi tetap tersimpan).',
+              style: NataTextStyles.caption,
+            ),
+            value: _isActive,
+            activeThumbColor: NataColors.primary,
+            onChanged: (v) => setState(() => _isActive = v),
+          ),
+        ],
+        const SizedBox(height: 16),
+        FilledButton(
+          key: const Key('cashier_form_save_button'),
+          onPressed: _saving ? null : _submit,
+          child: Text(
+            _saving
+                ? 'Menyimpan...'
+                : (_isEdit ? 'Simpan Perubahan' : 'Simpan Akun Kasir'),
+          ),
+        ),
+        if (_isEdit) ...[
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            key: const Key('cashier_form_delete_button'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: NataColors.danger,
+              backgroundColor: NataColors.dangerBg,
+              side: const BorderSide(color: NataColors.danger),
+            ),
+            onPressed: _saving
+                ? null
+                : () => Navigator.of(context).pop('request_delete'),
+            icon: const Icon(LucideIcons.trash2, size: 18),
+            label: const Text('Hapus Akun Kasir'),
+          ),
+        ],
+      ],
     );
   }
 }
