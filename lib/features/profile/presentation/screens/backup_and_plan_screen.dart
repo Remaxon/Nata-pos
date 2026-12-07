@@ -179,6 +179,7 @@ class _BackupAndPlanScreenState extends ConsumerState<BackupAndPlanScreen> {
 
   /// Modal Upgrade Plan Free -> Plan Pro (Supabase Auth + Initial Push Batch 100).
   Future<void> _openUpgradeToProSheet() async {
+    if (ref.read(offlineOnlyProvider)) return;
     final session = ref.read(sessionProvider);
     final store = session.store;
     if (store == null || !RbacGuard.canAccessProfile(session.activeRole)) {
@@ -201,6 +202,39 @@ class _BackupAndPlanScreenState extends ConsumerState<BackupAndPlanScreen> {
             'Selamat! Toko berhasil di-upgrade ke Plan Pro dan seluruh data lokal telah diunggah ke Supabase Cloud.';
         _statusIsError = false;
       });
+    }
+  }
+
+  /// Modal Reset Data Toko Lokal (konfirmasi PIN Master) untuk mulai dari awal.
+  Future<void> _openResetStoreSheet() async {
+    final session = ref.read(sessionProvider);
+    if (!RbacGuard.canAccessProfile(session.activeRole) ||
+        session.activeUserId == null) {
+      return;
+    }
+
+    final didReset = await showNataModalBottomSheet<bool>(
+      context: context,
+      builder: (_) => _ResetStoreConfirmationSheetBody(
+        storeName: session.store?.storeName ?? 'Toko Anda',
+      ),
+    );
+
+    if (didReset == true && mounted) {
+      ref.invalidate(storeUsersProvider);
+      ref.invalidate(storeCatalogProvider);
+      ref.invalidate(productSearchResultsProvider);
+      ref.invalidate(transactionHistoryProvider);
+      ref.invalidate(kasbonListProvider);
+      ref.invalidate(activityLogsProvider);
+      ref.invalidate(monthlyProfitLossProvider);
+      ref.read(sessionProvider.notifier).resetToOnboarding(
+            statusMessage:
+                'Data toko lokal telah direset. Silakan siapkan toko baru Anda.',
+          );
+      if (mounted) {
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
     }
   }
 
@@ -235,13 +269,14 @@ class _BackupAndPlanScreenState extends ConsumerState<BackupAndPlanScreen> {
     }
 
     final store = session.store;
-    final isPro = store?.planType == PlanType.pro;
+    final offlineOnly = ref.watch(offlineOnlyProvider);
+    final isPro = !offlineOnly && store?.planType == PlanType.pro;
     final dbVersion = ref.read(appDatabaseProvider).schemaVersion;
     final syncState = ref.watch(cloudSyncProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Backup Lokal & Paket'),
+        title: Text(offlineOnly ? 'Backup Lokal JSON' : 'Backup Lokal & Paket'),
       ),
       body: SafeArea(
         child: ListView(
@@ -512,8 +547,10 @@ class _BackupAndPlanScreenState extends ConsumerState<BackupAndPlanScreen> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(NataRadius.card),
                 side: BorderSide(
-                  color: isPro ? NataColors.primary : NataColors.primaryBorder,
-                  width: 1.5,
+                  color: offlineOnly
+                      ? NataColors.border
+                      : (isPro ? NataColors.primary : NataColors.primaryBorder),
+                  width: offlineOnly ? 1 : 1.5,
                 ),
               ),
               child: Padding(
@@ -524,8 +561,14 @@ class _BackupAndPlanScreenState extends ConsumerState<BackupAndPlanScreen> {
                     Row(
                       children: [
                         Expanded(
-                          child:
-                              Text('Plan Pro', style: NataTextStyles.headline),
+                          child: Text(
+                            'Plan Pro',
+                            style: NataTextStyles.headline.copyWith(
+                              color: offlineOnly
+                                  ? NataColors.textSecondary
+                                  : NataColors.textPrimary,
+                            ),
+                          ),
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -533,36 +576,53 @@ class _BackupAndPlanScreenState extends ConsumerState<BackupAndPlanScreen> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: NataColors.primary,
+                            color: offlineOnly
+                                ? NataColors.background
+                                : NataColors.primary,
+                            border: offlineOnly
+                                ? Border.all(color: NataColors.border)
+                                : null,
                             borderRadius: BorderRadius.circular(NataRadius.pill),
                           ),
                           child: Text(
-                            isPro ? 'Aktif' : 'Rekomendasi',
+                            offlineOnly
+                                ? 'Segera Hadir'
+                                : (isPro ? 'Aktif' : 'Rekomendasi'),
                             style: NataTextStyles.caption.copyWith(
-                              color: NataColors.surface,
+                              color: offlineOnly
+                                  ? NataColors.textSecondary
+                                  : NataColors.surface,
                             ),
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 10),
-                    const _PlanFeatureLine(
+                    _PlanFeatureLine(
                       text: 'Multi-Perangkat Bersamaan (Outbox Sync FIFO)',
-                      highlight: true,
+                      highlight: !offlineOnly,
                     ),
-                    const _PlanFeatureLine(
+                    _PlanFeatureLine(
                       text: 'Stok Anti-Konflik (RPC apply_stock_delta)',
-                      highlight: true,
+                      highlight: !offlineOnly,
                     ),
-                    const _PlanFeatureLine(
+                    _PlanFeatureLine(
                       text: 'Auto Backup & Sinkronisasi Cloud Supabase',
-                      highlight: true,
+                      highlight: !offlineOnly,
                     ),
-                    const _PlanFeatureLine(
+                    _PlanFeatureLine(
                       text: 'Initial Push Migrasi Data Lokal (Batch 100 Baris)',
-                      highlight: true,
+                      highlight: !offlineOnly,
                     ),
-                    if (!isPro) ...[
+                    if (offlineOnly) ...[
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        key: const Key('plan_pro_coming_soon_button'),
+                        onPressed: null,
+                        icon: const Icon(LucideIcons.lock, size: 18),
+                        label: const Text('Segera Hadir di Versi Berikutnya'),
+                      ),
+                    ] else if (!isPro) ...[
                       const SizedBox(height: 12),
                       FilledButton.icon(
                         key: const Key('upgrade_to_pro_button'),
@@ -571,6 +631,71 @@ class _BackupAndPlanScreenState extends ConsumerState<BackupAndPlanScreen> {
                         label: const Text('Upgrade ke Plan Pro'),
                       ),
                     ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Zona Reset Toko Lokal (berguna untuk keluar dari Data Demo / mulai toko baru)
+            Card(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(NataRadius.card),
+                side: const BorderSide(color: NataColors.dangerBg, width: 1.2),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: NataColors.dangerBg,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            LucideIcons.trash2,
+                            color: NataColors.danger,
+                            size: 18,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Reset Data Toko Lokal',
+                                style: NataTextStyles.title.copyWith(
+                                  color: NataColors.danger,
+                                ),
+                              ),
+                              Text(
+                                'Hapus seluruh data lokal (termasuk data demo) & mulai setup toko baru.',
+                                softWrap: true,
+                                style: NataTextStyles.caption,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      key: const Key('reset_local_store_button'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: NataColors.danger,
+                        side: const BorderSide(color: NataColors.danger),
+                      ),
+                      onPressed: _openResetStoreSheet,
+                      icon: const Icon(LucideIcons.rotateCcw, size: 18),
+                      label: const Text('Reset Toko & Mulai Baru'),
+                    ),
                   ],
                 ),
               ),
@@ -1040,6 +1165,129 @@ class _UpgradeToProSheetBodyState
           onPressed: _busy ? null : _handleGoogleSignIn,
           icon: const Icon(LucideIcons.globe, size: 18),
           label: const Text('Masuk dengan Google'),
+        ),
+      ],
+    );
+  }
+}
+
+class _ResetStoreConfirmationSheetBody extends ConsumerStatefulWidget {
+  const _ResetStoreConfirmationSheetBody({required this.storeName});
+
+  final String storeName;
+
+  @override
+  ConsumerState<_ResetStoreConfirmationSheetBody> createState() =>
+      _ResetStoreConfirmationSheetBodyState();
+}
+
+class _ResetStoreConfirmationSheetBodyState
+    extends ConsumerState<_ResetStoreConfirmationSheetBody> {
+  final _pinController = TextEditingController();
+  bool _resetting = false;
+  String? _sheetError;
+
+  @override
+  void dispose() {
+    _pinController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submitReset() async {
+    if (_resetting) return;
+    final session = ref.read(sessionProvider);
+    if (session.activeUserId == null) return;
+
+    setState(() {
+      _resetting = true;
+      _sheetError = null;
+    });
+
+    try {
+      await ref.read(localBackupServiceProvider).resetLocalStore(
+            actorUserId: session.activeUserId!,
+            actorRole: session.activeRole,
+            masterPin: _pinController.text.trim(),
+          );
+      if (mounted) Navigator.of(context).pop(true);
+    } on BackupException catch (e) {
+      if (mounted) {
+        setState(() {
+          _resetting = false;
+          _sheetError = e.message;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _resetting = false;
+          _sheetError = 'Gagal mereset toko lokal: $e';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Reset Data Toko Lokal?',
+          style: NataTextStyles.headline.copyWith(color: NataColors.danger),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Seluruh barang, transaksi, kasbon, akun kasir, dan pengaturan "${widget.storeName}" di HP ini akan dihapus permanen. Pastikan Anda sudah mengekspor Backup JSON terlebih dahulu jika data masih diperlukan.',
+          softWrap: true,
+          style: NataTextStyles.caption,
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          key: const Key('reset_store_confirm_pin_field'),
+          controller: _pinController,
+          obscureText: true,
+          keyboardType: TextInputType.number,
+          maxLength: NataConstants.pinLength,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: const InputDecoration(
+            labelText: 'Konfirmasi PIN Master (4 Digit) *',
+            counterText: '',
+          ),
+        ),
+        if (_sheetError != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            _sheetError!,
+            softWrap: true,
+            style: NataTextStyles.caption.copyWith(
+              color: NataColors.danger,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+        const SizedBox(height: 14),
+        FilledButton.icon(
+          key: const Key('reset_store_confirm_button'),
+          style: FilledButton.styleFrom(
+            backgroundColor: NataColors.danger,
+            foregroundColor: NataColors.surface,
+          ),
+          onPressed: _resetting ? null : _submitReset,
+          icon: _resetting
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: NataColors.surface,
+                  ),
+                )
+              : const Icon(LucideIcons.trash2, size: 18),
+          label: Text(
+            _resetting ? 'Menghapus Data...' : 'Ya, Reset & Mulai Baru',
+          ),
         ),
       ],
     );

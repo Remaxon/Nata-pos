@@ -1,0 +1,6 @@
+# Contoh konfigurasi signing rilis Android untuk NATA POS.
+# Salin file ini menjadi android/key.properties (file asli diabaikan oleh .gitignore).
+storePassword=GANTI_DENGAN_STORE_PASSWORD
+keyPassword=GANTI_DENGAN_KEY_PASSWORD
+keyAlias=nata_release
+storeFile=upload-keystore.jks

@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../data/local/database_provider.dart';
 import '../providers/session_provider.dart';
 
 /// Layar 02 — Pilih Paket Awal (Plan Free 1 Perangkat Offline vs Plan Pro Cloud).
@@ -31,6 +32,8 @@ class _PackageSelectionScreenState
   @override
   Widget build(BuildContext context) {
     final deviceId = ref.watch(sessionProvider.select((s) => s.deviceId));
+    final offlineOnly = ref.watch(offlineOnlyProvider);
+    final showDemoMode = ref.watch(enableDemoModeProvider);
 
     return Scaffold(
       backgroundColor: NataColors.background,
@@ -105,7 +108,9 @@ class _PackageSelectionScreenState
                         borderRadius: BorderRadius.circular(NataRadius.pill),
                       ),
                       child: Text(
-                        'Data lokal aman & bisa upgrade ke Pro kapan saja',
+                        offlineOnly
+                            ? '100% Offline di HP Anda · Cadangkan kapan saja lewat Backup JSON'
+                            : 'Data lokal aman & bisa upgrade ke Pro kapan saja',
                         textAlign: TextAlign.center,
                         style: NataTextStyles.caption.copyWith(
                           color: NataColors.primaryDark,
@@ -145,46 +150,65 @@ class _PackageSelectionScreenState
                             ref.read(sessionProvider.notifier).goToLocalSetup(),
                       ),
                       const SizedBox(height: 16),
-                      // Kartu 2: Plan Pro (Cloud)
+                      // Kartu 2: Plan Pro (Cloud) — dikunci pada rilis v1.0 Offline-First
                       _PackageCard(
+                        cardKey: const Key('package_card_pro'),
                         title: 'Plan Pro (Cloud)',
-                        subtitle: 'Wajib daftar akun toko · Auto backup Cloud',
-                        badgeLabel: 'MULTI-HP',
-                        icon: LucideIcons.cloud,
-                        iconBg: NataColors.primaryDark,
-                        iconColor: NataColors.surface,
+                        subtitle: offlineOnly
+                            ? 'Sinkronisasi Multi-HP & Cloud · Segera hadir di versi berikutnya'
+                            : 'Wajib daftar akun toko · Auto backup Cloud',
+                        badgeLabel: offlineOnly ? 'SEGERA HADIR' : 'MULTI-HP',
+                        icon: offlineOnly ? LucideIcons.lock : LucideIcons.cloud,
+                        iconBg: offlineOnly
+                            ? NataColors.background
+                            : NataColors.primaryDark,
+                        iconColor: offlineOnly
+                            ? NataColors.textMuted
+                            : NataColors.surface,
                         isHighlighted: false,
+                        isMuted: offlineOnly,
                         bullets: const [
                           'Master & banyak Kasir login bersamaan',
                           'Sinkronisasi & Auto Backup Cloud otomatis',
                           'Pantau log kasir & laporan dari jarak jauh',
                         ],
-                        ctaLabel: 'Daftar / Masuk Akun Plan Pro',
+                        ctaKey: const Key('package_pro_cta_button'),
+                        ctaLabel: offlineOnly
+                            ? 'Segera Hadir'
+                            : 'Daftar / Masuk Akun Plan Pro',
                         ctaBackground: NataColors.primaryDark,
-                        footerNote: 'Mendukung Google, Email, & Nomor Telepon',
-                        onPressed: () =>
-                            ref.read(sessionProvider.notifier).goToCloudSetup(),
+                        footerNote: offlineOnly
+                            ? 'Rilis v1.0 berfokus penuh pada mode Offline 100% gratis'
+                            : 'Mendukung Google, Email, & Nomor Telepon',
+                        onPressed: offlineOnly
+                            ? null
+                            : () => ref
+                                .read(sessionProvider.notifier)
+                                .goToCloudSetup(),
                       ),
-                      const SizedBox(height: 16),
-                      // Tombol Demo Cepat untuk pengujian langsung di HP
-                      OutlinedButton.icon(
-                        onPressed: _loadingDemo ? null : _handleLoadDemo,
-                        icon: _loadingDemo
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: NataColors.primary,
-                                ),
-                              )
-                            : const Icon(LucideIcons.store, size: 18),
-                        label: Text(
-                          _loadingDemo
-                              ? 'Memuat data Toko Ayuk...'
-                              : 'Coba Cepat dengan Data Demo (Toko Ayuk)',
+                      if (showDemoMode) ...[
+                        const SizedBox(height: 16),
+                        // Tombol Demo Cepat (hanya tampil di mode Debug / ENABLE_DEMO_MODE)
+                        OutlinedButton.icon(
+                          key: const Key('load_demo_toko_ayuk_button'),
+                          onPressed: _loadingDemo ? null : _handleLoadDemo,
+                          icon: _loadingDemo
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: NataColors.primary,
+                                  ),
+                                )
+                              : const Icon(LucideIcons.store, size: 18),
+                          label: Text(
+                            _loadingDemo
+                                ? 'Memuat data Toko Ayuk...'
+                                : 'Coba Cepat dengan Data Demo (Toko Ayuk)',
+                          ),
                         ),
-                      ),
+                      ],
                       if (deviceId != null) ...[
                         const SizedBox(height: 12),
                         Text(
@@ -209,12 +233,15 @@ class _PackageSelectionScreenState
 
 class _PackageCard extends StatelessWidget {
   const _PackageCard({
+    this.cardKey,
+    this.ctaKey,
     required this.title,
     required this.subtitle,
     required this.icon,
     required this.iconBg,
     required this.iconColor,
     required this.isHighlighted,
+    this.isMuted = false,
     required this.bullets,
     required this.ctaLabel,
     required this.ctaBackground,
@@ -223,25 +250,29 @@ class _PackageCard extends StatelessWidget {
     this.footerNote,
   });
 
+  final Key? cardKey;
+  final Key? ctaKey;
   final String title;
   final String subtitle;
   final IconData icon;
   final Color iconBg;
   final Color iconColor;
   final bool isHighlighted;
+  final bool isMuted;
   final List<String> bullets;
   final String ctaLabel;
   final Color ctaBackground;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final String? badgeLabel;
   final String? footerNote;
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      key: cardKey,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: NataColors.surface,
+        color: isMuted ? NataColors.background : NataColors.surface,
         borderRadius: BorderRadius.circular(NataRadius.card),
         border: Border.all(
           color: isHighlighted ? NataColors.primary : NataColors.border,
@@ -272,7 +303,14 @@ class _PackageCard extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(title, style: NataTextStyles.title),
+                          child: Text(
+                            title,
+                            style: NataTextStyles.title.copyWith(
+                              color: isMuted
+                                  ? NataColors.textSecondary
+                                  : NataColors.textPrimary,
+                            ),
+                          ),
                         ),
                         if (badgeLabel != null)
                           Container(
@@ -281,9 +319,13 @@ class _PackageCard extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: NataColors.primarySoft,
+                              color: isMuted
+                                  ? NataColors.surface
+                                  : NataColors.primarySoft,
                               border: Border.all(
-                                color: NataColors.primaryBorder,
+                                color: isMuted
+                                    ? NataColors.border
+                                    : NataColors.primaryBorder,
                               ),
                               borderRadius:
                                   BorderRadius.circular(NataRadius.pill),
@@ -291,7 +333,9 @@ class _PackageCard extends StatelessWidget {
                             child: Text(
                               badgeLabel!,
                               style: NataTextStyles.caption.copyWith(
-                                color: NataColors.primaryDark,
+                                color: isMuted
+                                    ? NataColors.textSecondary
+                                    : NataColors.primaryDark,
                               ),
                             ),
                           ),
@@ -319,17 +363,24 @@ class _PackageCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 2),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
                     child: Icon(
                       LucideIcons.circleCheck,
                       size: 16,
-                      color: NataColors.primary,
+                      color: isMuted ? NataColors.textMuted : NataColors.primary,
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(item, style: NataTextStyles.body),
+                    child: Text(
+                      item,
+                      style: NataTextStyles.body.copyWith(
+                        color: isMuted
+                            ? NataColors.textSecondary
+                            : NataColors.textPrimary,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -337,6 +388,7 @@ class _PackageCard extends StatelessWidget {
           ],
           const SizedBox(height: 8),
           FilledButton(
+            key: ctaKey,
             style: FilledButton.styleFrom(
               backgroundColor: ctaBackground,
               foregroundColor: NataColors.surface,

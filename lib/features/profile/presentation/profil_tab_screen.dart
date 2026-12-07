@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/app_error_logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../data/local/database_provider.dart';
 import '../../auth/domain/rbac_guard.dart';
 import '../../auth/providers/session_provider.dart';
 import '../../cloud/presentation/widgets/sync_status_badge.dart';
@@ -59,7 +60,8 @@ class ProfilTabScreen extends ConsumerWidget {
     }
 
     final store = session.store;
-    final isPro = store?.planType == PlanType.pro;
+    final offlineOnly = ref.watch(offlineOnlyProvider);
+    final isPro = !offlineOnly && store?.planType == PlanType.pro;
     final hasLogoFile = store?.logoPath != null &&
         store!.logoPath!.isNotEmpty &&
         File(store.logoPath!).existsSync();
@@ -159,7 +161,9 @@ class ProfilTabScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          isPro ? 'Plan Pro' : 'Plan Free',
+                          isPro
+                              ? 'Plan Pro'
+                              : (offlineOnly ? 'Mode Offline (Gratis)' : 'Plan Free'),
                           style: NataTextStyles.title.copyWith(
                             color: NataColors.surface,
                           ),
@@ -240,9 +244,14 @@ class ProfilTabScreen extends ConsumerWidget {
                   _MasterMenuRow(
                     itemKey: const Key('menu_backup_plan'),
                     icon: LucideIcons.hardDriveDownload,
-                    title: 'Backup Lokal JSON & Paket',
-                    subtitle: 'Ekspor/Impor backup JSON (PIN Master) & Free/Pro',
-                    trailingBadge: isPro ? 'PRO' : 'FREE',
+                    title: offlineOnly
+                        ? 'Backup Lokal JSON'
+                        : 'Backup Lokal JSON & Paket',
+                    subtitle: offlineOnly
+                        ? 'Ekspor/Impor cadangan lokal (.json) & reset toko'
+                        : 'Ekspor/Impor backup JSON (PIN Master) & Free/Pro',
+                    trailingBadge:
+                        offlineOnly ? 'OFFLINE' : (isPro ? 'PRO' : 'FREE'),
                     onTap: () => _open(context, const BackupAndPlanScreen()),
                   ),
                   const Divider(indent: 68),

@@ -31,7 +31,11 @@ class _FakePrinterAdapter implements BluetoothPrinterAdapter {
 
   bool bluetoothOn;
   bool connected;
+  bool allowReconnect = false;
+  bool writeSucceeds = false;
   int writeAttempts = 0;
+  int connectAttempts = 0;
+  String? lastConnectedMac;
 
   @override
   Future<bool> isBluetoothEnabled() async => bluetoothOn;
@@ -40,9 +44,20 @@ class _FakePrinterAdapter implements BluetoothPrinterAdapter {
   Future<bool> isConnected() async => connected;
 
   @override
+  Future<bool> connect(String macAddress) async {
+    connectAttempts++;
+    lastConnectedMac = macAddress;
+    if (bluetoothOn && allowReconnect) {
+      connected = true;
+      return true;
+    }
+    return false;
+  }
+
+  @override
   Future<bool> writeBytes(List<int> bytes) async {
     writeAttempts++;
-    return false;
+    return writeSucceeds;
   }
 }
 

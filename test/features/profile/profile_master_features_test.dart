@@ -44,6 +44,12 @@ class _FakeBluetoothManagerAdapter implements BluetoothManagerAdapter {
   Future<bool> isPermissionGranted() async => permission;
 
   @override
+  Future<bool> requestBluetoothPermission() async => permission;
+
+  @override
+  Future<bool> openAppSettings() async => true;
+
+  @override
   Future<List<PairedBluetoothDevice>> getPairedDevices() async => paired;
 
   @override

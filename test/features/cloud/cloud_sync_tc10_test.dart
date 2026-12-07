@@ -666,6 +666,7 @@ void main() {
         final container = ProviderContainer(
           overrides: [
             appDatabaseProvider.overrideWithValue(db),
+            enableProCloudProvider.overrideWithValue(true),
             cloudSyncGatewayProvider.overrideWithValue(cloud),
             cloudAuthServiceProvider
                 .overrideWithValue(CloudAuthService(adapter: fakeAuth)),

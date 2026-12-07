@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/pin_hasher.dart';
 import '../../../data/local/app_database.dart';
+import '../../../data/local/daos/auth_dao.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/domain/rbac_guard.dart';
 
@@ -301,6 +302,59 @@ class LocalBackupService {
       masterUser: restoredMaster,
       summary: summary,
     );
+  }
+
+  /// Menghapus seluruh data toko lokal (termasuk data demo) dalam 1 transaksi ACID
+  /// setelah **konfirmasi PIN Master 4 digit**, sehingga perangkat kembali ke
+  /// layar Setup Toko baru tanpa perlu uninstall aplikasi.
+  Future<void> resetLocalStore({
+    required String actorUserId,
+    required String actorRole,
+    required String masterPin,
+  }) async {
+    RbacGuard.assertMasterAccess(actorRole, action: 'mereset data toko lokal');
+
+    if (!AuthRepository.isValidPinFormat(masterPin)) {
+      throw const BackupException('PIN Master wajib tepat 4 digit angka.');
+    }
+
+    final activeMaster = await _db.authDao.getUserById(actorUserId);
+    if (activeMaster == null || activeMaster.role != UserRole.master) {
+      throw const BackupException('Akun Master aktif tidak ditemukan.');
+    }
+    if (!PinHasher.verifyPin(
+      masterPin,
+      activeMaster.pinSalt,
+      activeMaster.pinHash,
+    )) {
+      throw const BackupException(
+        'Konfirmasi gagal: PIN Master yang dimasukkan salah.',
+      );
+    }
+
+    await _db.transaction(() async {
+      await _db.delete(_db.syncQueue).go();
+      await _db.delete(_db.stockPriceLogs).go();
+      await _db.delete(_db.kasbonPayments).go();
+      await _db.delete(_db.kasbonRecords).go();
+      await _db.delete(_db.transactionItems).go();
+      await _db.delete(_db.transactions).go();
+      await _db.delete(_db.productUnits).go();
+      await _db.delete(_db.products).go();
+      await _db.delete(_db.users).go();
+      await _db.delete(_db.stores).go();
+      await (_db.delete(_db.localSettings)
+            ..where(
+              (t) => t.settingKey.isIn(const [
+                LocalSettingKeys.recoveryQuestion,
+                LocalSettingKeys.recoveryAnswerHash,
+                LocalSettingKeys.recoveryAnswerSalt,
+                LocalSettingKeys.receiptShowLogo,
+                LocalSettingKeys.lastSyncAt,
+              ]),
+            ))
+          .go();
+    });
   }
 
   /// Menyimpan file `.json` backup ke direktori sementara dan membagikannya via Share Sheet.

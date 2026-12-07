@@ -36,19 +36,24 @@ class _BluetoothPairingScreenState
   @override
   void initState() {
     super.initState();
-    _refreshDevices();
+    _refreshDevices(requestPermissionIfNeeded: true);
   }
 
-  Future<void> _refreshDevices() async {
+  Future<void> _refreshDevices({bool requestPermissionIfNeeded = false}) async {
     setState(() {
       _loading = true;
     });
     final bt = ref.read(bluetoothDeviceServiceProvider);
+    var permission = await bt.isPermissionGranted();
+    if (!permission && requestPermissionIfNeeded) {
+      permission = await bt.requestBluetoothPermission();
+    }
     final enabled = await bt.isBluetoothEnabled();
-    final permission = await bt.isPermissionGranted();
-    final connected = await bt.isConnected();
+    final connected = permission ? await bt.isConnected() : false;
     final saved = await bt.getSavedPrinter();
-    final devices = enabled ? await bt.getPairedDevices() : <PairedBluetoothDevice>[];
+    final devices = (enabled && permission)
+        ? await bt.getPairedDevices()
+        : <PairedBluetoothDevice>[];
 
     if (!mounted) return;
     setState(() {
@@ -59,6 +64,29 @@ class _BluetoothPairingScreenState
       _pairedDevices = devices;
       _loading = false;
     });
+  }
+
+  Future<void> _requestPermission() async {
+    final bt = ref.read(bluetoothDeviceServiceProvider);
+    final granted = await bt.requestBluetoothPermission();
+    if (!mounted) return;
+    if (!granted) {
+      setState(() {
+        _statusMessage =
+            'Izin Perangkat Terdekat (Bluetooth) belum diberikan. Ketuk "Buka Pengaturan" jika dialog izin tidak muncul.';
+        _statusIsError = true;
+      });
+    } else {
+      setState(() {
+        _statusMessage = 'Izin Bluetooth berhasil diaktifkan.';
+        _statusIsError = false;
+      });
+    }
+    await _refreshDevices();
+  }
+
+  Future<void> _openSettings() async {
+    await ref.read(bluetoothDeviceServiceProvider).openAppSettings();
   }
 
   Future<void> _connectDevice(PairedBluetoothDevice device) async {
@@ -253,6 +281,19 @@ class _BluetoothPairingScreenState
                             onPressed: _connecting ? null : _disconnect,
                             child: const Text('Putuskan'),
                           ),
+                        ] else if (_savedPrinter != null &&
+                            _permissionGranted &&
+                            _bluetoothEnabled) ...[
+                          const SizedBox(width: 8),
+                          OutlinedButton(
+                            key: const Key('bt_reconnect_saved_button'),
+                            onPressed: _connecting
+                                ? null
+                                : () => _connectDevice(_savedPrinter!),
+                            child: Text(
+                              _connecting ? 'Menyambung...' : 'Hubungkan Ulang',
+                            ),
+                          ),
                         ],
                       ],
                     ),
@@ -260,6 +301,56 @@ class _BluetoothPairingScreenState
                 ),
               ),
             ),
+
+            if (!_loading && !_permissionGranted) ...[
+              const SizedBox(height: 12),
+              Container(
+                key: const Key('bt_permission_banner'),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: NataColors.warningBg,
+                  borderRadius: BorderRadius.circular(NataRadius.card),
+                  border: Border.all(color: NataColors.warning),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Izin Bluetooth (Android 12+) Diperlukan',
+                      style: NataTextStyles.title.copyWith(
+                        color: NataColors.warning,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Berikan izin Perangkat Terdekat agar NATA POS dapat membaca daftar printer thermal yang sudah dipasangkan dan menyambungkan otomatis.',
+                      softWrap: true,
+                      style: NataTextStyles.caption.copyWith(
+                        color: NataColors.warning,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: FilledButton(
+                            key: const Key('bt_request_permission_button'),
+                            onPressed: _requestPermission,
+                            child: const Text('Minta Izin Bluetooth'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        OutlinedButton(
+                          key: const Key('bt_open_settings_button'),
+                          onPressed: _openSettings,
+                          child: const Text('Pengaturan'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
 
             if (_statusMessage != null) ...[
               const SizedBox(height: 12),

@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../data/local/database_provider.dart';
 import '../../providers/cloud_sync_provider.dart';
 
 /// Indikator status sinkronisasi Cloud di header aplikasi (Biru Solid WCAG AA+):
@@ -17,6 +18,7 @@ class SyncStatusBadge extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final syncState = ref.watch(cloudSyncProvider);
+    final offlineOnly = ref.watch(offlineOnlyProvider);
 
     final ({
       String label,
@@ -80,9 +82,11 @@ class SyncStatusBadge extends ConsumerWidget {
             : () async {
                 if (syncState.kind == CloudSyncStatusKind.localFree) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    SnackBar(
                       content: Text(
-                        'Mode Plan Free (100% Lokal Offline). Upgrade ke Plan Pro di Tab Profil untuk Cloud Sync.',
+                        offlineOnly
+                            ? 'Mode Offline (100% Lokal). Seluruh data tersimpan aman di perangkat ini tanpa perlu internet.'
+                            : 'Mode Plan Free (100% Lokal Offline). Upgrade ke Plan Pro di Tab Profil untuk Cloud Sync.',
                       ),
                     ),
                   );

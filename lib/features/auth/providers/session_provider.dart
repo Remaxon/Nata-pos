@@ -117,10 +117,22 @@ class SessionNotifier extends Notifier<SessionState> {
   }
 
   void goToCloudSetup() {
+    if (ref.read(offlineOnlyProvider)) {
+      return;
+    }
     state = state.copyWith(
       stage: AuthFlowStage.cloudSetup,
       clearActiveUser: true,
       clearStatusMessage: true,
+    );
+  }
+
+  /// Mengembalikan sesi ke layar awal setelah penghapusan/reset seluruh data toko.
+  void resetToOnboarding({String? statusMessage}) {
+    state = SessionState(
+      stage: AuthFlowStage.packageSelection,
+      deviceId: state.deviceId,
+      statusMessage: statusMessage,
     );
   }
 

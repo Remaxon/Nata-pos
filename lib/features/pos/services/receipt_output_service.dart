@@ -22,6 +22,7 @@ class PrintReceiptResult {
 abstract interface class BluetoothPrinterAdapter {
   Future<bool> isBluetoothEnabled();
   Future<bool> isConnected();
+  Future<bool> connect(String macAddress);
   Future<bool> writeBytes(List<int> bytes);
 }
 
@@ -34,6 +35,10 @@ class ThermalBluetoothPrinterAdapter implements BluetoothPrinterAdapter {
 
   @override
   Future<bool> isConnected() => PrintBluetoothThermal.connectionStatus;
+
+  @override
+  Future<bool> connect(String macAddress) =>
+      PrintBluetoothThermal.connect(macPrinterAddress: macAddress);
 
   @override
   Future<bool> writeBytes(List<int> bytes) =>
@@ -66,6 +71,7 @@ class ReceiptOutputService {
   ReceiptOutputService({
     BluetoothPrinterAdapter? printerAdapter,
     ReceiptShareAdapter? shareAdapter,
+    this.savedPrinterMacLoader,
     this.printTimeout = const Duration(seconds: 5),
   })  : _printerAdapter =
             printerAdapter ?? const ThermalBluetoothPrinterAdapter(),
@@ -73,6 +79,7 @@ class ReceiptOutputService {
 
   final BluetoothPrinterAdapter _printerAdapter;
   final ReceiptShareAdapter _shareAdapter;
+  final Future<String?> Function()? savedPrinterMacLoader;
   final Duration printTimeout;
 
   Future<PrintReceiptResult> printThermalReceipt(CheckoutReceipt receipt) async {
@@ -85,8 +92,16 @@ class ReceiptOutputService {
         );
       }
 
-      final connected =
+      var connected =
           await _printerAdapter.isConnected().timeout(printTimeout);
+      if (!connected && savedPrinterMacLoader != null) {
+        final savedMac = (await savedPrinterMacLoader!())?.trim();
+        if (savedMac != null && savedMac.isNotEmpty) {
+          connected = await _printerAdapter
+              .connect(savedMac)
+              .timeout(printTimeout);
+        }
+      }
       if (!connected) {
         return const PrintReceiptResult.failure(
           'Gagal terhubung ke printer thermal. Pastikan printer menyala & terpasang, atau kirim Nota WA.',

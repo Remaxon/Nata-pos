@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/constants/app_constants.dart';
+import '../../core/services/local_media_storage_service.dart';
 import '../../features/auth/data/auth_repository.dart';
 import '../../features/catalog/data/inventory_repository.dart';
 import '../../features/cloud/services/cloud_auth_service.dart';
@@ -17,6 +20,21 @@ import 'app_database.dart';
 import 'daos/auth_dao.dart';
 import 'daos/product_dao.dart';
 import 'seed/toko_ayuk_seeder.dart';
+
+/// Feature flag apakah jalur Plan Pro Cloud aktif (`false` pada rilis Offline v1.0).
+final enableProCloudProvider = Provider<bool>(
+  (ref) => NataFeatureFlags.enableProCloud,
+);
+
+/// `true` ketika aplikasi berjalan pada mode rilis Offline-First (Plan Pro dikunci).
+final offlineOnlyProvider = Provider<bool>(
+  (ref) => !ref.watch(enableProCloudProvider),
+);
+
+/// Menampilkan tombol Demo Toko Ayuk hanya di mode debug atau saat flag demo aktif.
+final enableDemoModeProvider = Provider<bool>(
+  (ref) => kDebugMode || NataFeatureFlags.enableDemoModeFlag,
+);
 
 /// Provider singleton [AppDatabase] lokal (dapat di-override di unit test).
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
@@ -77,9 +95,13 @@ final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
   );
 });
 
-/// Provider [ReceiptOutputService] untuk cetak printer thermal & Share Nota WA.
+/// Provider [ReceiptOutputService] untuk cetak printer thermal (dengan
+/// auto-reconnect MAC printer tersimpan) & Share Nota WA.
 final receiptOutputServiceProvider = Provider<ReceiptOutputService>((ref) {
-  return ReceiptOutputService();
+  final authDao = ref.watch(authDaoProvider);
+  return ReceiptOutputService(
+    savedPrinterMacLoader: () => authDao.getSetting(LocalSettingKeys.printerMac),
+  );
 });
 
 /// Provider [ProfileRepository] untuk Profil Toko, PIN Master, Kasir, & Log Aktivitas.
@@ -99,6 +121,12 @@ final bluetoothDeviceServiceProvider = Provider<BluetoothDeviceService>((ref) {
 final profitLossReportServiceProvider =
     Provider<ProfitLossReportService>((ref) {
   return ProfitLossReportService(ref.watch(appDatabaseProvider));
+});
+
+/// Provider [LocalMediaStorageService] untuk menyalin Logo & QRIS ke direktori permanen.
+final localMediaStorageServiceProvider =
+    Provider<LocalMediaStorageService>((ref) {
+  return LocalMediaStorageService(clock: ref.watch(clockProvider));
 });
 
 /// Provider [LocalBackupService] untuk Ekspor & Impor Backup Lokal JSON (Plan Free).

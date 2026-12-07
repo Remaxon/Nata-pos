@@ -1,3 +1,26 @@
+/// Feature flags rilis aplikasi NATA POS.
+///
+/// Secara default v1.0 dirilis dalam mode **100% Offline (Plan Free)** sehingga
+/// seluruh jalur Plan Pro Cloud dikunci dan opsi data demo hanya muncul di
+/// mode debug (atau bila diaktifkan eksplisit via `--dart-define`).
+abstract final class NataFeatureFlags {
+  /// Aktifkan jalur Plan Pro Cloud (Supabase) saat siap rilis Pro:
+  /// `flutter build appbundle --dart-define=ENABLE_PRO_CLOUD=true ...`
+  static const bool enableProCloud = bool.fromEnvironment(
+    'ENABLE_PRO_CLOUD',
+    defaultValue: false,
+  );
+
+  /// `true` untuk rilis v1.0 Offline-First (seluruh jalur Plan Pro dikunci).
+  static bool get offlineOnly => !enableProCloud;
+
+  /// Aktifkan tombol data demo Toko Ayuk pada build non-debug bila diperlukan.
+  static const bool enableDemoModeFlag = bool.fromEnvironment(
+    'ENABLE_DEMO_MODE',
+    defaultValue: false,
+  );
+}
+
 /// Konstanta domain bisnis NATA POS yang mengunci aturan SRS & ERD.
 abstract final class NataConstants {
   static const String appName = 'NATA POS';

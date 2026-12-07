@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -31,6 +33,8 @@ class BluetoothOperationResult {
 abstract interface class BluetoothManagerAdapter {
   Future<bool> isBluetoothEnabled();
   Future<bool> isPermissionGranted();
+  Future<bool> requestBluetoothPermission();
+  Future<bool> openAppSettings();
   Future<List<PairedBluetoothDevice>> getPairedDevices();
   Future<bool> connect(String macAddress);
   Future<bool> disconnect();
@@ -38,9 +42,13 @@ abstract interface class BluetoothManagerAdapter {
   Future<bool> writeBytes(List<int> bytes);
 }
 
-/// Implementasi default memakai `print_bluetooth_thermal`.
+/// Implementasi default memakai `print_bluetooth_thermal` & channel izin Android 12+.
 class ThermalBluetoothManagerAdapter implements BluetoothManagerAdapter {
   const ThermalBluetoothManagerAdapter();
+
+  static const MethodChannel _permChannel = MethodChannel(
+    'com.nata.nata_pos/bluetooth_permissions',
+  );
 
   @override
   Future<bool> isBluetoothEnabled() => PrintBluetoothThermal.bluetoothEnabled;
@@ -48,6 +56,38 @@ class ThermalBluetoothManagerAdapter implements BluetoothManagerAdapter {
   @override
   Future<bool> isPermissionGranted() =>
       PrintBluetoothThermal.isPermissionBluetoothGranted;
+
+  @override
+  Future<bool> requestBluetoothPermission() async {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final granted =
+            await _permChannel.invokeMethod<bool>('requestPermissions');
+        if (granted == true) return true;
+      } on MissingPluginException {
+        // Fallback ke pengecekan status plugin
+      } on PlatformException {
+        // Fallback ke pengecekan status plugin
+      }
+    }
+    return isPermissionGranted();
+  }
+
+  @override
+  Future<bool> openAppSettings() async {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final opened =
+            await _permChannel.invokeMethod<bool>('openAppSettings');
+        return opened == true;
+      } on MissingPluginException {
+        return false;
+      } on PlatformException {
+        return false;
+      }
+    }
+    return false;
+  }
 
   @override
   Future<List<PairedBluetoothDevice>> getPairedDevices() async {
@@ -104,6 +144,35 @@ class BluetoothDeviceService {
     } catch (_) {
       return false;
     }
+  }
+
+  /// Meminta izin runtime `BLUETOOTH_CONNECT` & `BLUETOOTH_SCAN` pada Android 12+.
+  Future<bool> requestBluetoothPermission() async {
+    try {
+      return await _adapter.requestBluetoothPermission();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Membuka halaman Pengaturan Aplikasi Android bila izin Bluetooth ditolak permanen.
+  Future<bool> openAppSettings() async {
+    try {
+      return await _adapter.openAppSettings();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Mencoba menghubungkan ulang ke printer yang terakhir disimpan.
+  Future<BluetoothOperationResult> reconnectSavedPrinter() async {
+    final saved = await getSavedPrinter();
+    if (saved == null) {
+      return const BluetoothOperationResult.failure(
+        'Belum ada printer yang tersimpan. Pilih printer dari daftar di bawah.',
+      );
+    }
+    return connectAndSave(saved);
   }
 
   Future<bool> isConnected() async {
@@ -189,7 +258,14 @@ class BluetoothDeviceService {
           'Bluetooth mati. Aktifkan Bluetooth terlebih dahulu.',
         );
       }
-      final connected = await _adapter.isConnected().timeout(timeout);
+      var connected = await _adapter.isConnected().timeout(timeout);
+      if (!connected) {
+        final saved = await getSavedPrinter();
+        if (saved != null) {
+          connected =
+              await _adapter.connect(saved.macAddress).timeout(timeout);
+        }
+      }
       if (!connected) {
         return const BluetoothOperationResult.failure(
           'Belum ada printer Bluetooth yang terhubung. Pilih perangkat lalu tekan Hubungkan.',

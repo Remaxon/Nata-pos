@@ -61,13 +61,15 @@ abstract final class NataTextStyles {
     double? height,
     List<FontFeature>? fontFeatures,
   }) {
-    return GoogleFonts.plusJakartaSans(
+    return TextStyle(
+      fontFamily: 'PlusJakartaSans',
+      fontFamilyFallback: _fallbackFonts,
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color,
       height: height,
       fontFeatures: fontFeatures,
-    ).copyWith(fontFamilyFallback: _fallbackFonts);
+    );
   }
 
   /// Total Tagihan, Laba Bersih (`24sp`, `w800`, tabular).
@@ -126,18 +128,21 @@ abstract final class NataTextStyles {
       );
 
   /// Teks pratinjau struk thermal 58/80mm (`JetBrains Mono` / `monospace`).
-  static TextStyle get receiptMono => GoogleFonts.jetBrainsMono(
+  static TextStyle get receiptMono => const TextStyle(
+        fontFamily: 'JetBrainsMono',
+        fontFamilyFallback: ['monospace'],
         fontSize: 12,
         fontWeight: FontWeight.w500,
         color: NataColors.textPrimary,
         height: 1.4,
         fontFeatures: tabularFigures,
-      ).copyWith(fontFamilyFallback: const ['monospace']);
+      );
 }
 
 /// Tema global NATA POS: Biru Solid `#1D63ED`, ZERO gradient, kontras WCAG AA+.
 abstract final class AppTheme {
   static ThemeData light() {
+    GoogleFonts.config.allowRuntimeFetching = false;
     const colorScheme = ColorScheme(
       brightness: Brightness.light,
       primary: NataColors.primary,

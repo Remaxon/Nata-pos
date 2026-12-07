@@ -383,6 +383,7 @@ class ProfitLossReportService {
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(28),
+        maxPages: 500,
         build: (context) => [
           // Header Biru Solid
           pw.Container(

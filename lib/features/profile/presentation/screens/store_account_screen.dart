@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/services/local_media_storage_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../data/local/database_provider.dart';
 import '../../../auth/domain/rbac_guard.dart';
@@ -35,8 +36,10 @@ class _StoreAccountScreenState extends ConsumerState<StoreAccountScreen> {
   final _confirmPinController = TextEditingController();
 
   String? _logoPath;
+  String? _pendingLogoName;
   bool _clearLogo = false;
   String? _qrisPath;
+  String? _pendingQrisName;
   bool _clearQris = false;
 
   bool _savingStore = false;
@@ -75,14 +78,20 @@ class _StoreAccountScreenState extends ConsumerState<StoreAccountScreen> {
       final result = await FilePicker.pickFiles(
         type: FileType.image,
       );
-      final path = result.isEmpty ? null : result.single.path;
-      if (path == null || path.trim().isEmpty || !mounted) return;
+      if (result.isEmpty || !mounted) return;
+      final picked = result.single;
+      final path = picked.path;
+      if (path == null || path.trim().isEmpty) {
+        return;
+      }
       setState(() {
         if (isQris) {
           _qrisPath = path;
+          _pendingQrisName = picked.name;
           _clearQris = false;
         } else {
           _logoPath = path;
+          _pendingLogoName = picked.name;
           _clearLogo = false;
         }
         _storeError = null;
@@ -115,6 +124,35 @@ class _StoreAccountScreenState extends ConsumerState<StoreAccountScreen> {
     });
 
     try {
+      final previousStore = session.store;
+      final mediaStorage = ref.read(localMediaStorageServiceProvider);
+
+      String? persistedLogoPath = _logoPath;
+      if (!_clearLogo && _logoPath != null && _logoPath!.trim().isNotEmpty) {
+        final isChanged = _logoPath != previousStore?.logoPath;
+        if (isChanged) {
+          persistedLogoPath = await mediaStorage.persistStoreImage(
+            storeId: storeId,
+            kind: StoreImageKind.logo,
+            sourcePath: _logoPath,
+            originalFileName: _pendingLogoName,
+          );
+        }
+      }
+
+      String? persistedQrisPath = _qrisPath;
+      if (!_clearQris && _qrisPath != null && _qrisPath!.trim().isNotEmpty) {
+        final isChanged = _qrisPath != previousStore?.qrisImagePath;
+        if (isChanged) {
+          persistedQrisPath = await mediaStorage.persistStoreImage(
+            storeId: storeId,
+            kind: StoreImageKind.qris,
+            sourcePath: _qrisPath,
+            originalFileName: _pendingQrisName,
+          );
+        }
+      }
+
       final updated =
           await ref.read(profileRepositoryProvider).updateStoreProfile(
                 storeId: storeId,
@@ -122,17 +160,39 @@ class _StoreAccountScreenState extends ConsumerState<StoreAccountScreen> {
                 storeName: _storeNameController.text,
                 address: _addressController.text,
                 phone: _phoneController.text,
-                logoPath: _logoPath,
+                logoPath: persistedLogoPath,
                 clearLogo: _clearLogo,
-                qrisImagePath: _qrisPath,
+                qrisImagePath: persistedQrisPath,
                 clearQris: _clearQris,
                 minStockDefault: minStock,
               );
 
+      // Hapus salinan lama di direktori permanen jika sudah diganti/dihapus
+      if (previousStore?.logoPath != updated.logoPath) {
+        await mediaStorage.deleteManagedImageIfUnused(
+          previousStore?.logoPath,
+          keepPath: updated.logoPath,
+        );
+      }
+      if (previousStore?.qrisImagePath != updated.qrisImagePath) {
+        await mediaStorage.deleteManagedImageIfUnused(
+          previousStore?.qrisImagePath,
+          keepPath: updated.qrisImagePath,
+        );
+      }
+
       ref.read(sessionProvider.notifier).updateActiveStore(updated);
 
       if (!mounted) return;
-      setState(() => _savingStore = false);
+      setState(() {
+        _savingStore = false;
+        _logoPath = updated.logoPath;
+        _qrisPath = updated.qrisImagePath;
+        _pendingLogoName = null;
+        _pendingQrisName = null;
+        _clearLogo = false;
+        _clearQris = false;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Profil toko berhasil diperbarui.')),
       );
@@ -293,6 +353,7 @@ class _StoreAccountScreenState extends ConsumerState<StoreAccountScreen> {
                       onPick: () => _pickImage(isQris: false),
                       onClear: () => setState(() {
                         _logoPath = null;
+                        _pendingLogoName = null;
                         _clearLogo = true;
                       }),
                     ),
@@ -312,6 +373,7 @@ class _StoreAccountScreenState extends ConsumerState<StoreAccountScreen> {
                       onPick: () => _pickImage(isQris: true),
                       onClear: () => setState(() {
                         _qrisPath = null;
+                        _pendingQrisName = null;
                         _clearQris = true;
                       }),
                     ),

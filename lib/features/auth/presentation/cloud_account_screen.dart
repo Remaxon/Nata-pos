@@ -57,21 +57,30 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
     });
 
     try {
+      final offlineOnly = ref.read(offlineOnlyProvider);
       final cloudAuth = ref.read(cloudAuthServiceProvider);
-      if (cloudAuth.isConfigured) {
-        final authRes = await cloudAuth.signUpWithEmail(
-          email: _emailController.text.trim(),
-          password: _passwordController.text,
-          storeName: _storeNameController.text.trim(),
-        );
-        if (!authRes.isSuccess) {
-          if (!mounted) return;
-          setState(() {
-            _submitting = false;
-            _cloudError = authRes.message;
-          });
-          return;
-        }
+      if (offlineOnly || !cloudAuth.isConfigured) {
+        if (!mounted) return;
+        setState(() {
+          _submitting = false;
+          _cloudError =
+              'Layanan Plan Pro Cloud belum tersedia pada versi ini. Silakan kembali dan gunakan Mode Free (Offline).';
+        });
+        return;
+      }
+
+      final authRes = await cloudAuth.signUpWithEmail(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+        storeName: _storeNameController.text.trim(),
+      );
+      if (!authRes.isSuccess) {
+        if (!mounted) return;
+        setState(() {
+          _submitting = false;
+          _cloudError = authRes.message;
+        });
+        return;
       }
 
       await ref.read(sessionProvider.notifier).completeSetup(
@@ -420,7 +429,7 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
             child: Text(
               isSupabaseReady
                   ? 'Supabase Cloud aktif. Akun akan didaftarkan ke Supabase Auth & sinkronisasi outbox langsung berjalan.'
-                  : 'Mode uji lokal: Supabase URL belum dipasang lewat --dart-define. Toko Pro tetap dibuat lokal beserta antrean sync_queue.',
+                  : 'Layanan Cloud Plan Pro belum aktif pada versi ini. Silakan gunakan Mode Free (Offline).',
               softWrap: true,
               style: NataTextStyles.caption.copyWith(
                 color: NataColors.primaryDark,
@@ -510,7 +519,7 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
             child: Text(
               isSupabaseReady
                   ? 'Terhubung ke Supabase Auth (Email/Password & Google OAuth). Sinkronisasi stok memakai RPC apply_stock_delta.'
-                  : 'Pasang kredensial Supabase Free lewat --dart-define=SUPABASE_URL & SUPABASE_ANON_KEY dan jalankan docs/supabase_migration.sql di dashboard Supabase.',
+                  : 'Layanan Cloud Plan Pro belum aktif pada versi ini. Silakan kembali dan gunakan Mode Free (Offline).',
               softWrap: true,
               style: NataTextStyles.caption.copyWith(
                 color: NataColors.primaryDark,
