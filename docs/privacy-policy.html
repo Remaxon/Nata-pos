@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kebijakan Privasi — NATA POS</title>
+  <meta
+    name="description"
+    content="Kebijakan Privasi resmi aplikasi kasir NATA POS (com.nata.nata_pos). 100% offline, tanpa iklan, tanpa pelacakan, seluruh data tersimpan lokal di perangkat Anda."
+  />
+  <style>
+    :root {
+      --primary: #1D63ED;
+      --primary-dark: #1E40AF;
+      --primary-soft: #EFF6FF;
+      --primary-border: #BFDBFE;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --border: #E2E8F0;
+      --success-bg: #ECFDF5;
+      --success-text: #065F46;
+      --success-border: #A7F3D0;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      padding: 40px 20px 36px;
+      border-bottom: 4px solid var(--primary-dark);
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background-color: #FFFFFF;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand-label {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #DBEAFE;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      line-height: 1.25;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      font-size: 15px;
+      color: #EFF6FF;
+      max-width: 680px;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .meta-pill {
+      display: inline-block;
+      background-color: var(--primary-dark);
+      color: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    main {
+      padding: 28px 20px 64px;
+    }
+
+    .highlight-box {
+      background-color: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 24px;
+    }
+
+    .highlight-box strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .highlight-box p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .toc {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      margin-bottom: 24px;
+    }
+
+    .toc-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .toc-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 6px 20px;
+      font-size: 14px;
+    }
+
+    .toc-list a {
+      color: var(--primary-dark);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .toc-list a:hover {
+      text-decoration: underline;
+    }
+
+    section.card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      line-height: 1.35;
+      color: var(--text-main);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background-color: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    p {
+      margin: 0 0 12px;
+      font-size: 15px;
+      color: var(--text-main);
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    ul, ol {
+      margin: 8px 0 12px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 8px;
+      font-size: 15px;
+      color: var(--text-main);
+    }
+
+    li:last-child {
+      margin-bottom: 0;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      background-color: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--primary-border);
+      word-break: break-word;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background-color: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .callout {
+      background-color: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .contact-item {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .contact-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .contact-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .contact-value a {
+      color: var(--primary-dark);
+      text-decoration: none;
+    }
+
+    .contact-value a:hover {
+      text-decoration: underline;
+    }
+
+    .en-card {
+      background-color: var(--surface);
+      border: 2px solid var(--primary-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-top: 28px;
+    }
+
+    .en-badge {
+      display: inline-block;
+      background-color: var(--primary);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 20px 40px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 28px 16px 26px;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      main {
+        padding: 20px 14px 48px;
+      }
+      section.card,
+      .en-card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">N</div>
+        <div>
+          <div class="brand-label">NATA POS — Aplikasi Kasir UMKM</div>
+        </div>
+      </div>
+      <h1>Kebijakan Privasi (Privacy Policy)</h1>
+      <p class="subtitle">
+        Komitmen kami dalam melindungi privasi dan kendali penuh atas data usaha Anda pada aplikasi Android <strong>NATA POS</strong>.
+      </p>
+      <div class="meta-bar">
+        <span class="meta-pill">ID Paket: com.nata.nata_pos</span>
+        <span class="meta-pill">Versi Aplikasi: 1.0.0 (Offline-First)</span>
+        <span class="meta-pill">Berlaku Efektif: 8 Desember 2026</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="highlight-box" role="note">
+        <strong>Ringkasan Inti: 100% Lokal di Perangkat Anda</strong>
+        <p>
+          NATA POS versi 1.0 beroperasi secara <strong>100% offline</strong>. Kami <strong>tidak mengumpulkan, tidak mengirimkan, tidak menjual, dan tidak membagikan</strong> data transaksi, data toko, data pelanggan, maupun data pribadi Anda ke server pengembang atau pihak ketiga mana pun. Aplikasi ini juga bebas iklan dan bebas SDK pelacakan/analitik.
+        </p>
+      </div>
+
+      <nav class="toc" aria-label="Daftar Isi">
+        <div class="toc-title">Daftar Isi</div>
+        <ol class="toc-list">
+          <li><a href="#ruang-lingkup">Ruang Lingkup &amp; Prinsip Offline</a></li>
+          <li><a href="#data-lokal">Data yang Disimpan di Perangkat</a></li>
+          <li><a href="#izin-perangkat">Penggunaan Izin Perangkat Android</a></li>
+          <li><a href="#bagikan-data">Pembagian Data Atas Inisiatif Pengguna</a></li>
+          <li><a href="#keamanan">Keamanan &amp; Penyimpanan Data</a></li>
+          <li><a href="#kontrol-penghapusan">Kontrol &amp; Penghapusan Data</a></li>
+          <li><a href="#privasi-anak">Privasi Anak</a></li>
+          <li><a href="#perubahan-kontak">Perubahan Kebijakan &amp; Kontak</a></li>
+          <li><a href="#english-summary">English Summary (Play Store Review)</a></li>
+        </ol>
+      </nav>
+
+      <section class="card" id="ruang-lingkup">
+        <h2><span class="sec-num">1</span> Ruang Lingkup &amp; Prinsip 100% Offline</h2>
+        <p>
+          Kebijakan Privasi ini berlaku untuk aplikasi seluler <strong>NATA POS</strong> (<code>com.nata.nata_pos</code>) yang dikembangkan untuk membantu pelaku usaha/UMKM mengelola transaksi kasir, stok barang, laporan laba rugi, dan pencatatan kasbon.
+        </p>
+        <p>
+          Pada rilis versi 1.0 (<em>Offline-First</em>), seluruh proses pencatatan, perhitungan, pemindaian barcode, dan pencetakan struk dilakukan sepenuhnya di dalam perangkat Android Anda tanpa memerlukan koneksi internet dan tanpa terhubung ke server cloud pengembang.
+        </p>
+        <ul>
+          <li><strong>Tidak ada akun cloud wajib</strong> dan tidak ada sinkronisasi server aktif pada versi 1.0.</li>
+          <li><strong>Tidak ada iklan</strong> (bebas AdMob atau jaringan periklanan pihak ketiga).</li>
+          <li><strong>Tidak ada pelacakan atau analitik</strong> (tidak mengirim telemetri, lokasi GPS, atau profil perilaku pengguna).</li>
+        </ul>
+      </section>
+
+      <section class="card" id="data-lokal">
+        <h2><span class="sec-num">2</span> Data yang Anda Masukkan &amp; Disimpan Secara Lokal</h2>
+        <p>
+          Seluruh data yang Anda input selama menggunakan NATA POS disimpan secara eksklusif di penyimpanan internal perangkat Anda (database lokal SQLite dan direktori aplikasi privat):
+        </p>
+        <ul>
+          <li><strong>Profil Toko:</strong> Nama toko, alamat toko, nomor telepon/WhatsApp toko, catatan kaki (<em>footer</em>) struk, serta gambar logo toko atau QRIS statis (opsional) yang disimpan di direktori lokal aplikasi (<code>nata_media</code>).</li>
+          <li><strong>Akun Pengguna Internal (Master &amp; Kasir):</strong> Nama akun, peran akses (Master/Kasir), serta kode PIN yang disimpan dalam bentuk <em>salted SHA-256 hash</em> (bukan teks biasa).</li>
+          <li><strong>Data Produk &amp; Inventaris:</strong> Nama produk, kode barcode, kategori, stok, harga modal, harga jual (termasuk multi-satuan/grosir), serta riwayat audit perubahan stok dan harga.</li>
+          <li><strong>Data Transaksi &amp; Pembayaran:</strong> Nomor nota, daftar item belanja, metode pembayaran (Tunai, QRIS, Transfer, Kasbon), diskon, pajak/biaya, uang diterima, kembalian, dan status void.</li>
+          <li><strong>Data Pencatatan Kasbon (Piutang Pelanggan):</strong> Nama pelanggan, serta nomor WhatsApp dan alamat pelanggan (opsional) yang Anda catat sendiri untuk keperluan penagihan piutang toko Anda.</li>
+          <li><strong>Pengaturan Perangkat Lokal:</strong> Preferensi ukuran kertas printer thermal (58mm/80mm) dan nama/alamat MAC printer Bluetooth yang pernah Anda hubungkan.</li>
+          <li><strong>Log Error &amp; Diagnostik Lokal:</strong> Catatan kesalahan teknis aplikasi (<em>stack trace</em> dan riwayat layar) yang disimpan sementara secara lokal di perangkat (<code>nata_pos_error_logs.jsonl</code>) guna membantu penelusuran kendala. Log ini <strong>tidak pernah dikirim otomatis</strong> ke mana pun.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="izin-perangkat">
+        <h2><span class="sec-num">3</span> Penggunaan Izin Perangkat Android</h2>
+        <p>
+          NATA POS hanya meminta izin perangkat Android yang benar-benar diperlukan untuk menjalankan fitur kasir inti:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Izin Android</th>
+                <th>Tujuan Penggunaan</th>
+                <th>Apakah Data Dikirim Keluar?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>android.permission.CAMERA</code></td>
+                <td>Memindai barcode produk secara langsung di perangkat menggunakan kamera saat transaksi kasir atau input produk. Kamera bersifat opsional dan tidak pernah merekam/mengunggah foto atau video ke server mana pun.</td>
+                <td>Tidak pernah. Pemindaian diproses 100% di perangkat.</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>android.permission.BLUETOOTH_SCAN</code><br />
+                  <code>android.permission.BLUETOOTH_CONNECT</code><br />
+                  <span class="muted">(serta <code>BLUETOOTH</code> &amp; <code>BLUETOOTH_ADMIN</code> khusus Android 8–11)</span>
+                </td>
+                <td>Mencari, menghubungkan, dan mencetak struk belanja pada printer thermal Bluetooth (ESC/POS 58mm/80mm) lokal di sekitar perangkat. Izin pemindaian memakai atribut <code>neverForLocation</code> sehingga tidak digunakan untuk melacak lokasi fisik Anda.</td>
+                <td>Tidak pernah. Komunikasi hanya terjadi langsung antara perangkat Anda dan printer thermal lokal.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <strong>Catatan Pemilihan File/Gambar:</strong> Saat Anda memilih gambar logo/QRIS atau mengimpor file cadangan JSON, NATA POS memanfaatkan pemilih file resmi sistem Android (<em>System File Picker</em>) sehingga aplikasi hanya membaca file spesifik yang Anda pilih secara sadar, tanpa meminta akses penuh ke seluruh galeri atau penyimpanan perangkat.
+        </div>
+      </section>
+
+      <section class="card" id="bagikan-data">
+        <h2><span class="sec-num">4</span> Pembagian Data Atas Inisiatif Pengguna</h2>
+        <p>
+          NATA POS tidak membagikan data Anda secara otomatis kepada pihak ketiga. Data hanya dapat keluar dari aplikasi apabila <strong>Anda sendiri secara eksplisit menekan tombol Bagikan/Ekspor</strong> menggunakan menu berbagi bawaan sistem Android (<em>Android Share Sheet</em>), misalnya untuk:
+        </p>
+        <ul>
+          <li>Mengirim nota belanja, bukti pembayaran kasbon, atau daftar kulakan ke WhatsApp atau aplikasi pesan pilihan Anda.</li>
+          <li>Mengekspor laporan keuangan atau stok dalam format PDF atau Excel (<code>.xlsx</code>).</li>
+          <li>Membuat salinan cadangan data toko lokal dalam format JSON (<em>Backup Lokal JSON</em>) untuk Anda simpan sendiri (misalnya di penyimpanan pribadi atau Google Drive Anda).</li>
+          <li>Membagikan file teks (<code>.txt</code>) log error diagnostik kepada pengembang apabila Anda meminta bantuan perbaikan kendala teknis.</li>
+        </ul>
+        <p class="muted">
+          Setelah file atau teks dibagikan melalui aplikasi pihak ketiga (seperti WhatsApp, Email, atau Google Drive), pemrosesan data di aplikasi tujuan tunduk pada kebijakan privasi masing-masing penyedia layanan tersebut.
+        </p>
+      </section>
+
+      <section class="card" id="keamanan">
+        <h2><span class="sec-num">5</span> Keamanan &amp; Penyimpanan Data</h2>
+        <p>
+          Kami menerapkan langkah-langkah pengamanan lokal berikut untuk membantu melindungi data usaha di perangkat Anda:
+        </p>
+        <ul>
+          <li><strong>Penyimpanan Privat Aplikasi:</strong> Basis data SQLite dan media lokal disimpan di direktori privat aplikasi Android yang terisolasi dari aplikasi lain.</li>
+          <li><strong>Penonaktifan Auto Backup Android:</strong> Aplikasi menonaktifkan pencadangan otomatis Android (<code>android:allowBackup="false"</code>) agar data kasir tidak otomatis terunggah ke cloud sistem tanpa kendali pemilik toko.</li>
+          <li><strong>Proteksi Akses Berbasis Peran (RBAC) &amp; PIN:</strong> Akses Master dan Kasir dipisahkan, kode PIN di-<em>hash</em> menggunakan <em>salted SHA-256</em>, dan dilindungi mekanisme kunci sementara (<em>cooldown</em>) bila terjadi kesalahan input PIN berulang.</li>
+        </ul>
+        <p class="muted">
+          Karena seluruh data tersimpan di perangkat Anda, kami menganjurkan Anda menjaga keamanan fisik perangkat (kunci layar/PIN perangkat) serta melakukan <strong>Backup Lokal JSON</strong> secara berkala untuk mencegah kehilangan data jika perangkat rusak atau hilang.
+        </p>
+      </section>
+
+      <section class="card" id="kontrol-penghapusan">
+        <h2><span class="sec-num">6</span> Kontrol Penuh &amp; Penghapusan Data</h2>
+        <p>
+          Anda memegang kendali penuh untuk melihat, mencadangkan, mengubah, maupun menghapus seluruh data Anda kapan saja langsung dari perangkat:
+        </p>
+        <ol>
+          <li><strong>Menghapus atau Menonaktifkan Akun Kasir:</strong> Masuk sebagai Master → <strong>Profil → Kelola Akun Kasir</strong>.</li>
+          <li><strong>Menghapus Log Error Lokal:</strong> Masuk sebagai Master → <strong>Profil → Log Error &amp; Diagnostik → Hapus Log</strong>.</li>
+          <li><strong>Mereset Seluruh Data Toko:</strong> Masuk sebagai Master → <strong>Profil → Backup Lokal JSON → Reset Data Toko Lokal ("Reset Toko &amp; Mulai Baru")</strong> dengan verifikasi PIN Master.</li>
+          <li><strong>Penghapusan Permanen via Sistem Android:</strong> Menghapus data aplikasi melalui <em>Pengaturan Android → Aplikasi → NATA POS → Penyimpanan → Hapus Data</em>, atau mencopot pemasangan (<em>uninstall</em>) NATA POS dari perangkat Anda akan menghapus seluruh database lokal dan file terkait secara permanen.</li>
+        </ol>
+      </section>
+
+      <section class="card" id="privasi-anak">
+        <h2><span class="sec-num">7</span> Privasi Anak</h2>
+        <p>
+          NATA POS dirancang khusus untuk pelaku usaha, pemilik toko, dan pengelola bisnis UMKM (pengguna dewasa / berusia 18 tahun ke atas). Aplikasi ini tidak ditujukan untuk anak-anak di bawah usia 13 tahun dan tidak dengan sengaja mengumpulkan data pribadi anak-anak.
+        </p>
+      </section>
+
+      <section class="card" id="perubahan-kontak">
+        <h2><span class="sec-num">8</span> Perubahan Kebijakan &amp; Kontak Pengembang</h2>
+        <p>
+          Kebijakan Privasi ini dapat diperbarui sewaktu-waktu apabila terdapat penambahan fitur di versi mendatang (misalnya fitur sinkronisasi cloud opsional pada pembaruan berikutnya). Setiap perubahan akan dipublikasikan pada halaman ini disertai tanggal berlaku efektif terbaru.
+        </p>
+        <p>
+          Apabila Anda memiliki pertanyaan, masukan, atau permintaan terkait privasi pada aplikasi NATA POS, silakan hubungi kami melalui:
+        </p>
+        <div class="contact-grid">
+          <div class="contact-item">
+            <div class="contact-label">Nama Aplikasi &amp; Pengembang</div>
+            <div class="contact-value">NATA POS (Tim Pengembang NATA)</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-label">Email Dukungan</div>
+            <div class="contact-value">
+              <a href="mailto:pos.nataa@gmail.com">pos.nataa@gmail.com</a>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-label">ID Paket Android</div>
+            <div class="contact-value"><code>com.nata.nata_pos</code></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="en-card" id="english-summary" lang="en">
+        <span class="en-badge">English Summary</span>
+        <h2>Privacy Policy Summary for NATA POS</h2>
+        <p>
+          <strong>NATA POS</strong> (<code>com.nata.nata_pos</code>, version 1.0.0) is a <strong>100% offline</strong> Point-of-Sale (POS) and inventory management app designed for small business owners and retail cashiers.
+        </p>
+        <ul>
+          <li><strong>No Data Collection or Server Transmission:</strong> All store profiles, product catalogs, sales transactions, credit/debt (Kasbon) records, local images (logo/QRIS), and hashed PINs (salted SHA-256) are stored strictly in the device's private local storage. We do not collect, transmit, sell, or share any user data with external servers or third parties.</li>
+          <li><strong>No Ads &amp; No Tracking:</strong> NATA POS contains no advertisements, no third-party analytics SDKs, and no background tracking. Android Auto Backup is disabled (<code>android:allowBackup="false"</code>).</li>
+          <li><strong>Device Permissions:</strong>
+            <ul>
+              <li><code>CAMERA</code>: Used solely on-device to scan product barcodes. No photos or videos are recorded or uploaded.</li>
+              <li><code>BLUETOOTH_SCAN</code> (<code>neverForLocation</code>), <code>BLUETOOTH_CONNECT</code> (and legacy <code>BLUETOOTH</code> / <code>BLUETOOTH_ADMIN</code> on Android 8–11): Used solely to connect and print receipts to local Bluetooth ESC/POS thermal printers.</li>
+            </ul>
+          </li>
+          <li><strong>User-Initiated Sharing Only:</strong> Receipts, PDF/Excel reports, local JSON backups, or local diagnostic error logs (<code>.txt</code>) leave the device only when the user explicitly triggers the Android Share Sheet.</li>
+          <li><strong>Data Deletion:</strong> Users can reset all local store data inside the app (<em>Profil → Backup Lokal JSON → Reset Data Toko Lokal</em>), clear local diagnostic logs, delete cashier accounts, or uninstall the app to permanently remove all stored data.</li>
+          <li><strong>Contact:</strong> <a href="mailto:pos.nataa@gmail.com">pos.nataa@gmail.com</a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      &copy; 2026 NATA POS &middot; Kebijakan Privasi Resmi Aplikasi Android (<code>com.nata.nata_pos</code>)
+    </div>
+  </footer>
+</body>
+</html>
