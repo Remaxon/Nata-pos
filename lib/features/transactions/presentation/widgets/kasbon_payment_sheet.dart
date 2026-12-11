@@ -49,9 +49,15 @@ class _KasbonPaymentSheetBodyState
 
   bool _saving = false;
   bool _sharing = false;
+  bool _printing = false;
   bool _hasUpdated = false;
+  // Setelah pembayaran tersimpan (cicil maupun lunas), sheet beralih ke tampilan
+  // detail pembayaran dengan opsi Cetak Struk (fisik) & Kirim WA.
+  bool _showReceiptView = false;
   String? _errorMsg;
   String? _successMsg;
+  String? _printError;
+  String? _printSuccess;
   KasbonPaymentDetail? _latestRecordedPayment;
 
   @override
@@ -122,13 +128,18 @@ class _KasbonPaymentSheetBodyState
       final isNowLunas = updated.record.status == KasbonStatus.lunas;
       setState(() {
         _kasbon = updated;
-        _latestRecordedPayment =
-            updated.payments.isNotEmpty ? updated.payments.first : null;
+        _latestRecordedPayment = updated.payments.isNotEmpty
+            ? updated.payments.first
+            : null;
         _hasUpdated = true;
+        _showReceiptView = true;
+        _printError = null;
+        _printSuccess = null;
         _saving = false;
         _noteController.clear();
-        _amountController.text =
-            updated.remainingDebt > 0 ? '${updated.remainingDebt}' : '';
+        _amountController.text = updated.remainingDebt > 0
+            ? '${updated.remainingDebt}'
+            : '';
         _successMsg = isNowLunas
             ? 'Pembayaran ${formatRupiah(amount)} berhasil dicatat. Status piutang kini LUNAS!'
             : 'Cicilan ${formatRupiah(amount)} berhasil dicatat. Sisa piutang ${formatRupiah(updated.remainingDebt)}.';
@@ -146,6 +157,39 @@ class _KasbonPaymentSheetBodyState
         _errorMsg = 'Gagal mencatat pembayaran cicilan: $e';
       });
     }
+  }
+
+  Future<void> _printReceipt() async {
+    if (_printing) return;
+    final store = ref.read(sessionProvider).store;
+    if (store == null) {
+      setState(() => _printError = 'Data toko tidak tersedia untuk mencetak.');
+      return;
+    }
+    setState(() {
+      _printing = true;
+      _printError = null;
+      _printSuccess = null;
+    });
+
+    final bytes = KasbonReceiptFormatter.buildEscPosBytes(
+      store: store,
+      kasbon: _kasbon,
+      latestPayment: _latestRecordedPayment,
+    );
+    final result = await ref
+        .read(receiptOutputServiceProvider)
+        .printThermalBytes(bytes);
+
+    if (!mounted) return;
+    setState(() {
+      _printing = false;
+      if (result.isSuccess) {
+        _printSuccess = 'Struk berhasil dikirim ke printer Bluetooth.';
+      } else {
+        _printError = result.errorMessage;
+      }
+    });
   }
 
   Future<void> _shareProofToWhatsApp() async {
@@ -173,6 +217,7 @@ class _KasbonPaymentSheetBodyState
     final isLunas = rec.status == KasbonStatus.lunas || remaining == 0;
     final isVoided = rec.status == KasbonStatus.voided;
     final canPay = !isLunas && !isVoided;
+    final showForm = canPay && !_showReceiptView;
 
     final entered = _enteredAmount;
     final afterPay = remaining - entered;
@@ -196,7 +241,11 @@ class _KasbonPaymentSheetBodyState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    canPay ? 'Catat Bayar Cicilan' : 'Detail Buku Kasbon',
+                    _showReceiptView
+                        ? 'Pembayaran Berhasil'
+                        : (canPay
+                              ? 'Catat Bayar Cicilan'
+                              : 'Detail Buku Kasbon'),
                     style: NataTextStyles.headline,
                   ),
                   const SizedBox(height: 2),
@@ -346,8 +395,14 @@ class _KasbonPaymentSheetBodyState
           const SizedBox(height: 12),
         ],
 
+        // Detail pembayaran yang baru dicatat (nominal, metode, waktu, penerima)
+        if (_showReceiptView && _latestRecordedPayment != null) ...[
+          _LatestPaymentCard(detail: _latestRecordedPayment!),
+          const SizedBox(height: 12),
+        ],
+
         // Form Input Pembayaran Cicilan (hanya jika BELUM_LUNAS)
-        if (canPay) ...[
+        if (showForm) ...[
           Text('Nominal Pembayaran', style: NataTextStyles.title),
           const SizedBox(height: 8),
           Wrap(
@@ -423,8 +478,8 @@ class _KasbonPaymentSheetBodyState
               color: !isPreviewValid
                   ? NataColors.dangerBg
                   : (afterPay == 0
-                      ? NataColors.successBg
-                      : NataColors.background),
+                        ? NataColors.successBg
+                        : NataColors.background),
               borderRadius: BorderRadius.circular(NataRadius.input),
               border: Border.all(
                 color: !isPreviewValid
@@ -441,8 +496,8 @@ class _KasbonPaymentSheetBodyState
                       color: !isPreviewValid
                           ? NataColors.danger
                           : (afterPay == 0
-                              ? NataColors.success
-                              : NataColors.textSecondary),
+                                ? NataColors.success
+                                : NataColors.textSecondary),
                     ),
                   ),
                 ),
@@ -451,16 +506,16 @@ class _KasbonPaymentSheetBodyState
                   entered <= 0
                       ? 'Isi nominal > Rp0'
                       : (entered > remaining
-                          ? 'Melebihi sisa!'
-                          : (afterPay == 0
-                              ? 'Rp0 · LUNAS'
-                              : formatRupiah(afterPay))),
+                            ? 'Melebihi sisa!'
+                            : (afterPay == 0
+                                  ? 'Rp0 · LUNAS'
+                                  : formatRupiah(afterPay))),
                   style: NataTextStyles.price.copyWith(
                     color: !isPreviewValid
                         ? NataColors.danger
                         : (afterPay == 0
-                            ? NataColors.success
-                            : NataColors.textPrimary),
+                              ? NataColors.success
+                              : NataColors.textPrimary),
                   ),
                 ),
               ],
@@ -500,24 +555,101 @@ class _KasbonPaymentSheetBodyState
                     ),
                   )
                 : const Icon(LucideIcons.check, size: 18),
-            label: Text(
-              _saving ? 'Menyimpan...' : 'Simpan Pembayaran Cicilan',
+            label: Text(_saving ? 'Menyimpan...' : 'Simpan Pembayaran Cicilan'),
+          ),
+          const SizedBox(height: 10),
+        ],
+
+        // Status cetak printer thermal
+        if (_printError != null) ...[
+          Container(
+            key: const Key('kasbon_print_error_banner'),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: NataColors.dangerBg,
+              borderRadius: BorderRadius.circular(NataRadius.input),
+            ),
+            child: Text(
+              _printError!,
+              softWrap: true,
+              style: NataTextStyles.caption.copyWith(color: NataColors.danger),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ] else if (_printSuccess != null) ...[
+          Container(
+            key: const Key('kasbon_print_success_banner'),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: NataColors.successBg,
+              borderRadius: BorderRadius.circular(NataRadius.input),
+            ),
+            child: Text(
+              _printSuccess!,
+              softWrap: true,
+              style: NataTextStyles.caption.copyWith(color: NataColors.success),
             ),
           ),
           const SizedBox(height: 10),
         ],
 
-        // Tombol Kirim Bukti Cicilan ke WhatsApp (share_plus)
-        OutlinedButton.icon(
-          key: const Key('kasbon_share_wa_button'),
-          onPressed: _sharing ? null : _shareProofToWhatsApp,
-          icon: const Icon(LucideIcons.share2, size: 18),
-          label: Text(
-            _kasbon.payments.isNotEmpty
-                ? 'Kirim Bukti Cicilan ke WhatsApp'
-                : 'Kirim Info Piutang ke WhatsApp',
-          ),
+        // Aksi struk: Cetak Struk (printer thermal) & Kirim WhatsApp (share_plus)
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const Key('kasbon_print_button'),
+                onPressed: _printing ? null : _printReceipt,
+                icon: _printing
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(LucideIcons.printer, size: 18),
+                label: Text(
+                  _printError != null ? 'Coba Lagi' : 'Cetak Struk',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const Key('kasbon_share_wa_button'),
+                onPressed: _sharing ? null : _shareProofToWhatsApp,
+                icon: const Icon(LucideIcons.share2, size: 18),
+                label: const Text(
+                  'Kirim WA',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+          ],
         ),
+        if (_showReceiptView) ...[
+          const SizedBox(height: 10),
+          FilledButton(
+            key: const Key('kasbon_receipt_done_button'),
+            onPressed: () => Navigator.of(context).pop(_hasUpdated),
+            child: const Text('Selesai'),
+          ),
+          if (canPay) ...[
+            const SizedBox(height: 4),
+            TextButton(
+              key: const Key('kasbon_receipt_pay_again_button'),
+              onPressed: () => setState(() {
+                _showReceiptView = false;
+                _successMsg = null;
+                _printError = null;
+                _printSuccess = null;
+              }),
+              child: const Text('Catat Cicilan Lagi'),
+            ),
+          ],
+        ],
         const SizedBox(height: 16),
 
         // Riwayat Pembayaran Cicilan
@@ -606,11 +738,84 @@ class _KasbonPaymentSheetBodyState
   }
 }
 
+class _LatestPaymentCard extends StatelessWidget {
+  const _LatestPaymentCard({required this.detail});
+
+  final KasbonPaymentDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = detail.payment;
+    return Container(
+      key: const Key('kasbon_latest_payment_card'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: NataColors.surface,
+        borderRadius: BorderRadius.circular(NataRadius.card),
+        border: Border.all(color: NataColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Pembayaran Diterima',
+            style: NataTextStyles.caption.copyWith(color: NataColors.textMuted),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  formatRupiah(p.amount),
+                  key: const Key('kasbon_latest_payment_amount'),
+                  style: NataTextStyles.displayTotal.copyWith(
+                    color: NataColors.success,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 3,
+                ),
+                decoration: BoxDecoration(
+                  color: NataColors.primarySoft,
+                  borderRadius: BorderRadius.circular(NataRadius.pill),
+                ),
+                child: Text(
+                  p.paymentMethod,
+                  style: NataTextStyles.caption.copyWith(
+                    color: NataColors.primaryDark,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${ReceiptFormatter.formatReceiptTimestamp(p.paidAt)} · Diterima: ${detail.receivedByUserName}',
+            softWrap: true,
+            style: NataTextStyles.caption,
+          ),
+          if (p.note != null && p.note!.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              'Catatan: ${p.note}',
+              softWrap: true,
+              style: NataTextStyles.caption.copyWith(
+                color: NataColors.textMuted,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _MetaIconLine extends StatelessWidget {
-  const _MetaIconLine({
-    required this.icon,
-    required this.text,
-  });
+  const _MetaIconLine({required this.icon, required this.text});
 
   final IconData icon;
   final String text;

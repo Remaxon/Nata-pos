@@ -33,9 +33,8 @@ class ProfilTabScreen extends ConsumerWidget {
   const ProfilTabScreen({super.key});
 
   void _open(BuildContext context, Widget page) {
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => page),
-    );
+    Navigator.of(context)
+        .push<void>(MaterialPageRoute<void>(builder: (_) => page));
   }
 
   @override
@@ -62,7 +61,8 @@ class ProfilTabScreen extends ConsumerWidget {
     final store = session.store;
     final offlineOnly = ref.watch(offlineOnlyProvider);
     final isPro = !offlineOnly && store?.planType == PlanType.pro;
-    final hasLogoFile = store?.logoPath != null &&
+    final hasLogoFile =
+        store?.logoPath != null &&
         store!.logoPath!.isNotEmpty &&
         File(store.logoPath!).existsSync();
 
@@ -73,9 +73,7 @@ class ProfilTabScreen extends ConsumerWidget {
           const Center(child: SyncStatusBadge()),
           const SizedBox(width: 4),
           TextButton.icon(
-            style: TextButton.styleFrom(
-              foregroundColor: NataColors.surface,
-            ),
+            style: TextButton.styleFrom(foregroundColor: NataColors.surface),
             onPressed: () => ref.read(sessionProvider.notifier).switchShift(),
             icon: const Icon(LucideIcons.logOut, size: 18),
             label: const Text('Ganti Shift'),
@@ -138,7 +136,8 @@ class ProfilTabScreen extends ConsumerWidget {
                     const SizedBox(width: 8),
                     OutlinedButton(
                       key: const Key('profile_quick_edit_store_button'),
-                      onPressed: () => _open(context, const StoreAccountScreen()),
+                      onPressed: () =>
+                          _open(context, const StoreAccountScreen()),
                       child: const Text('Edit'),
                     ),
                   ],
@@ -163,7 +162,9 @@ class ProfilTabScreen extends ConsumerWidget {
                         Text(
                           isPro
                               ? 'Plan Pro'
-                              : (offlineOnly ? 'Mode Offline (Gratis)' : 'Plan Free'),
+                              : (offlineOnly
+                                    ? 'Mode Offline (Gratis)'
+                                    : 'Plan Free'),
                           style: NataTextStyles.title.copyWith(
                             color: NataColors.surface,
                           ),
@@ -204,7 +205,8 @@ class ProfilTabScreen extends ConsumerWidget {
                     itemKey: const Key('menu_store_account'),
                     icon: LucideIcons.store,
                     title: 'Akun Toko & PIN Master',
-                    subtitle: 'Profil toko, logo, QRIS Statis lokal, & ubah PIN',
+                    subtitle:
+                        'Profil toko, logo, QRIS Statis lokal, & ubah PIN',
                     onTap: () => _open(context, const StoreAccountScreen()),
                   ),
                   const Divider(indent: 68),
@@ -212,7 +214,8 @@ class ProfilTabScreen extends ConsumerWidget {
                     itemKey: const Key('menu_cashiers_logs'),
                     icon: LucideIcons.users,
                     title: 'Akun Kasir & Log Aktivitas',
-                    subtitle: 'Tambah/edit/nonaktifkan kasir & audit stok/harga',
+                    subtitle:
+                        'Tambah/edit/nonaktifkan kasir & audit stok/harga',
                     onTap: () => _open(context, const CashiersAndLogsScreen()),
                   ),
                   const Divider(indent: 68),
@@ -229,7 +232,8 @@ class ProfilTabScreen extends ConsumerWidget {
                     itemKey: const Key('menu_profit_loss'),
                     icon: LucideIcons.chartColumn,
                     title: 'Laporan Laba/Rugi Bulanan',
-                    subtitle: 'Basis akrual, piutang kasbon, PDF & Excel 3 sheet',
+                    subtitle:
+                        'Basis akrual, piutang kasbon, PDF & Excel 3 sheet',
                     onTap: () => _open(context, const ProfitLossReportScreen()),
                   ),
                   const Divider(indent: 68),
@@ -250,8 +254,9 @@ class ProfilTabScreen extends ConsumerWidget {
                     subtitle: offlineOnly
                         ? 'Ekspor/Impor cadangan lokal (.json) & reset toko'
                         : 'Ekspor/Impor backup JSON (PIN Master) & Free/Pro',
-                    trailingBadge:
-                        offlineOnly ? 'OFFLINE' : (isPro ? 'PRO' : 'FREE'),
+                    trailingBadge: offlineOnly
+                        ? 'OFFLINE'
+                        : (isPro ? 'PRO' : 'FREE'),
                     onTap: () => _open(context, const BackupAndPlanScreen()),
                   ),
                   const Divider(indent: 68),

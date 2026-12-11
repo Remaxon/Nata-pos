@@ -19,8 +19,8 @@ class ActivityLogFilterNotifier extends Notifier<String?> {
 
 final activityLogFilterProvider =
     NotifierProvider<ActivityLogFilterNotifier, String?>(
-  ActivityLogFilterNotifier.new,
-);
+      ActivityLogFilterNotifier.new,
+    );
 
 /// Daftar Log Aktivitas stok & harga milik toko (eksklusif Role Master).
 class ActivityLogsNotifier extends AsyncNotifier<List<ActivityLogEntry>> {
@@ -32,7 +32,9 @@ class ActivityLogsNotifier extends AsyncNotifier<List<ActivityLogEntry>> {
       return const [];
     }
     final filter = ref.watch(activityLogFilterProvider);
-    return ref.watch(profileRepositoryProvider).getActivityLogs(
+    return ref
+        .watch(profileRepositoryProvider)
+        .getActivityLogs(
           storeId: storeId,
           actorRole: session.activeRole,
           actionType: filter,
@@ -42,8 +44,8 @@ class ActivityLogsNotifier extends AsyncNotifier<List<ActivityLogEntry>> {
 
 final activityLogsProvider =
     AsyncNotifierProvider<ActivityLogsNotifier, List<ActivityLogEntry>>(
-  ActivityLogsNotifier.new,
-);
+      ActivityLogsNotifier.new,
+    );
 
 /// State bulan & tahun terpilih pada Laporan Laba/Rugi Bulanan.
 class ReportMonthNotifier extends Notifier<({int year, int month})> {
@@ -74,8 +76,8 @@ class ReportMonthNotifier extends Notifier<({int year, int month})> {
 
 final reportMonthProvider =
     NotifierProvider<ReportMonthNotifier, ({int year, int month})>(
-  ReportMonthNotifier.new,
-);
+      ReportMonthNotifier.new,
+    );
 
 /// Data Laporan Laba/Rugi Bulanan berbasis Akrual (eksklusif Role Master).
 class MonthlyProfitLossNotifier
@@ -89,7 +91,9 @@ class MonthlyProfitLossNotifier
       return null;
     }
     final period = ref.watch(reportMonthProvider);
-    return ref.watch(profitLossReportServiceProvider).generateMonthlyReport(
+    return ref
+        .watch(profitLossReportServiceProvider)
+        .generateMonthlyReport(
           storeId: storeId,
           actorRole: session.activeRole,
           year: period.year,
@@ -100,8 +104,8 @@ class MonthlyProfitLossNotifier
 
 final monthlyProfitLossProvider =
     AsyncNotifierProvider<MonthlyProfitLossNotifier, MonthlyProfitLossReport?>(
-  MonthlyProfitLossNotifier.new,
-);
+      MonthlyProfitLossNotifier.new,
+    );
 
 /// Preferensi toggle Tampilkan Logo Toko pada Template Struk Thermal.
 class ReceiptShowLogoNotifier extends AsyncNotifier<bool> {
@@ -114,5 +118,5 @@ class ReceiptShowLogoNotifier extends AsyncNotifier<bool> {
 
 final receiptShowLogoProvider =
     AsyncNotifierProvider<ReceiptShowLogoNotifier, bool>(
-  ReceiptShowLogoNotifier.new,
-);
+      ReceiptShowLogoNotifier.new,
+    );

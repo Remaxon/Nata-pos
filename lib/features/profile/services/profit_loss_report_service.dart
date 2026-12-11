@@ -182,22 +182,23 @@ class ProfitLossReportService {
       action: 'mengakses Laporan Laba/Rugi Bulanan',
     );
 
-    final store = await (_db.select(_db.stores)
-          ..where((t) => t.storeId.equals(storeId)))
-        .getSingle();
+    final store = await (_db.select(
+      _db.stores,
+    )..where((t) => t.storeId.equals(storeId))).getSingle();
 
-    final users = await (_db.select(_db.users)
-          ..where((t) => t.storeId.equals(storeId)))
-        .get();
+    final users = await (_db.select(
+      _db.users,
+    )..where((t) => t.storeId.equals(storeId))).get();
     final userNames = {for (final u in users) u.userId: u.fullName};
 
     final startLocal = DateTime(year, month, 1);
     final endLocal = DateTime(year, month + 1, 1);
 
-    final allStoreTrxs = await (_db.select(_db.transactions)
-          ..where((t) => t.storeId.equals(storeId))
-          ..orderBy([(t) => OrderingTerm.desc(t.trxDate)]))
-        .get();
+    final allStoreTrxs =
+        await (_db.select(_db.transactions)
+              ..where((t) => t.storeId.equals(storeId))
+              ..orderBy([(t) => OrderingTerm.desc(t.trxDate)]))
+            .get();
 
     final monthTrxs = allStoreTrxs.where((trx) {
       final parsed = DateTime.tryParse(trx.trxDate)?.toLocal();
@@ -208,9 +209,9 @@ class ProfitLossReportService {
     final trxIds = monthTrxs.map((t) => t.trxId).toList();
     final itemsByTrx = <String, List<TransactionItem>>{};
     if (trxIds.isNotEmpty) {
-      final allItems = await (_db.select(_db.transactionItems)
-            ..where((t) => t.trxId.isIn(trxIds)))
-          .get();
+      final allItems = await (_db.select(
+        _db.transactionItems,
+      )..where((t) => t.trxId.isIn(trxIds))).get();
       for (final item in allItems) {
         itemsByTrx.putIfAbsent(item.trxId, () => []).add(item);
       }
@@ -293,18 +294,17 @@ class ProfitLossReportService {
     });
 
     // Baris terpisah: Piutang Belum Tertagih (kasbon BELUM_LUNAS)
-    final unpaidKasbonEntities = await (_db.select(_db.kasbonRecords)
-          ..where(
-            (t) =>
-                t.storeId.equals(storeId) &
-                t.status.equals(KasbonStatus.belumLunas),
-          )
-          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
-        .get();
+    final unpaidKasbonEntities =
+        await (_db.select(_db.kasbonRecords)
+              ..where(
+                (t) =>
+                    t.storeId.equals(storeId) &
+                    t.status.equals(KasbonStatus.belumLunas),
+              )
+              ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+            .get();
 
-    final invoiceByTrxId = {
-      for (final t in allStoreTrxs) t.trxId: t.invoiceNo,
-    };
+    final invoiceByTrxId = {for (final t in allStoreTrxs) t.trxId: t.invoiceNo};
 
     var uncollectedReceivables = 0;
     final unpaidKasbons = <ReportKasbonRow>[];
@@ -325,12 +325,13 @@ class ProfitLossReportService {
     }
 
     // Daftar stok aktif untuk Sheet 3 Excel
-    final activeProducts = await (_db.select(_db.products)
-          ..where(
-            (t) => t.storeId.equals(storeId) & t.isArchived.equals(false),
-          )
-          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
-        .get();
+    final activeProducts =
+        await (_db.select(_db.products)
+              ..where(
+                (t) => t.storeId.equals(storeId) & t.isArchived.equals(false),
+              )
+              ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+            .get();
     final stocks = activeProducts
         .map(
           (p) => ReportStockRow(
@@ -589,8 +590,9 @@ class ProfitLossReportService {
             label,
             style: pw.TextStyle(
               fontSize: 10,
-              fontWeight:
-                  isHighlight ? pw.FontWeight.bold : pw.FontWeight.normal,
+              fontWeight: isHighlight
+                  ? pw.FontWeight.bold
+                  : pw.FontWeight.normal,
               color: valueColor ?? const PdfColor.fromInt(0xFF0F172A),
             ),
           ),
@@ -766,13 +768,16 @@ class ProfitLossReportService {
     final bytes = await buildPdfBytes(report);
     final safeMonth = report.month.toString().padLeft(2, '0');
     final fileName = 'NATA_LabaRugi_${report.year}-$safeMonth.pdf';
-    final file = File('${Directory.systemTemp.path}${Platform.pathSeparator}$fileName');
+    final file = File(
+      '${Directory.systemTemp.path}${Platform.pathSeparator}$fileName',
+    );
     await file.writeAsBytes(bytes, flush: true);
 
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path, mimeType: 'application/pdf')],
-        subject: 'Laporan Laba/Rugi ${report.periodLabel} — ${report.storeName}',
+        subject:
+            'Laporan Laba/Rugi ${report.periodLabel} — ${report.storeName}',
         text: 'Laporan Laba/Rugi ${report.periodLabel} (${report.storeName})',
       ),
     );
@@ -784,7 +789,9 @@ class ProfitLossReportService {
     final bytes = buildExcelBytes(report);
     final safeMonth = report.month.toString().padLeft(2, '0');
     final fileName = 'NATA_LabaRugi_${report.year}-$safeMonth.xlsx';
-    final file = File('${Directory.systemTemp.path}${Platform.pathSeparator}$fileName');
+    final file = File(
+      '${Directory.systemTemp.path}${Platform.pathSeparator}$fileName',
+    );
     await file.writeAsBytes(bytes, flush: true);
 
     await SharePlus.instance.share(
@@ -792,12 +799,12 @@ class ProfitLossReportService {
         files: [
           XFile(
             file.path,
-            mimeType:
-                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
           ),
         ],
         subject: 'Laporan Excel ${report.periodLabel} — ${report.storeName}',
-        text: 'Laporan Excel 3 Sheet ${report.periodLabel} (${report.storeName})',
+        text:
+            'Laporan Excel 3 Sheet ${report.periodLabel} (${report.storeName})',
       ),
     );
     return file.path;

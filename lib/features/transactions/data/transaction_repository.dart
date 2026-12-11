@@ -15,10 +15,30 @@ enum TransactionHistoryFilter {
   today('Hari Ini'),
   sevenDays('7 Hari'),
   month('Bulan'),
-  voided('Void');
+  voided('Void'),
+  retur('Retur');
 
   const TransactionHistoryFilter(this.label);
   final String label;
+}
+
+/// Satu catatan Retur Barang (dari `stock_price_logs` bertipe `RETUR`) yang
+/// ditampilkan pada Riwayat Transaksi.
+class StockReturnEntry {
+  const StockReturnEntry({
+    required this.log,
+    required this.productName,
+    required this.baseUnit,
+    required this.actorName,
+  });
+
+  final StockPriceLog log;
+  final String productName;
+  final String baseUnit;
+  final String actorName;
+
+  /// Jumlah barang yang diretur (satuan dasar, selalu positif).
+  int get returnedBaseQty => log.stockDelta.abs();
 }
 
 /// Pengecualian validasi aksi pada Riwayat Transaksi, Void, & Kasbon.
@@ -124,10 +144,8 @@ class AccrualProfitSnapshot {
 /// Repository Riwayat Transaksi, Void ACID (khusus Master, anti-double-void),
 /// Buku Kasbon, Cicilan Kasbon ACID, dan kalkulasi Laba Akrual.
 class TransactionRepository {
-  TransactionRepository(
-    this._db, {
-    DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+  TransactionRepository(this._db, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
   final DateTime Function() _clock;
@@ -139,33 +157,45 @@ class TransactionRepository {
     String storeId, {
     TransactionHistoryFilter filter = TransactionHistoryFilter.today,
   }) async {
+    // Filter "Retur" hanya menampilkan catatan retur barang (lihat getStockReturns).
+    if (filter == TransactionHistoryFilter.retur) return const [];
+
     final nowLocal = _clock().toLocal();
-    final startOfTodayLocal =
-        DateTime(nowLocal.year, nowLocal.month, nowLocal.day);
+    final startOfTodayLocal = DateTime(
+      nowLocal.year,
+      nowLocal.month,
+      nowLocal.day,
+    );
 
     final query = _db.select(_db.transactions)
       ..where((t) {
         final byStore = t.storeId.equals(storeId);
         return switch (filter) {
+          TransactionHistoryFilter.retur => byStore,
           TransactionHistoryFilter.voided =>
             byStore & t.status.equals(TransactionStatus.voided),
-          TransactionHistoryFilter.today => byStore &
-              t.trxDate.isBiggerOrEqualValue(
-                startOfTodayLocal.toUtc().toIso8601String(),
-              ),
-          TransactionHistoryFilter.sevenDays => byStore &
-              t.trxDate.isBiggerOrEqualValue(
-                startOfTodayLocal
-                    .subtract(const Duration(days: 6))
-                    .toUtc()
-                    .toIso8601String(),
-              ),
-          TransactionHistoryFilter.month => byStore &
-              t.trxDate.isBiggerOrEqualValue(
-                DateTime(nowLocal.year, nowLocal.month, 1)
-                    .toUtc()
-                    .toIso8601String(),
-              ),
+          TransactionHistoryFilter.today =>
+            byStore &
+                t.trxDate.isBiggerOrEqualValue(
+                  startOfTodayLocal.toUtc().toIso8601String(),
+                ),
+          TransactionHistoryFilter.sevenDays =>
+            byStore &
+                t.trxDate.isBiggerOrEqualValue(
+                  startOfTodayLocal
+                      .subtract(const Duration(days: 6))
+                      .toUtc()
+                      .toIso8601String(),
+                ),
+          TransactionHistoryFilter.month =>
+            byStore &
+                t.trxDate.isBiggerOrEqualValue(
+                  DateTime(
+                    nowLocal.year,
+                    nowLocal.month,
+                    1,
+                  ).toUtc().toIso8601String(),
+                ),
         };
       })
       ..orderBy([(t) => OrderingTerm.desc(t.trxDate)]);
@@ -176,17 +206,17 @@ class TransactionRepository {
     final userMap = await _loadUserNamesMap(storeId);
     final trxIds = rows.map((r) => r.trxId).toList();
 
-    final allItems = await (_db.select(_db.transactionItems)
-          ..where((t) => t.trxId.isIn(trxIds)))
-        .get();
+    final allItems = await (_db.select(
+      _db.transactionItems,
+    )..where((t) => t.trxId.isIn(trxIds))).get();
     final itemCountByTrx = <String, int>{};
     for (final item in allItems) {
       itemCountByTrx[item.trxId] = (itemCountByTrx[item.trxId] ?? 0) + item.qty;
     }
 
-    final allKasbons = await (_db.select(_db.kasbonRecords)
-          ..where((t) => t.trxId.isIn(trxIds)))
-        .get();
+    final allKasbons = await (_db.select(
+      _db.kasbonRecords,
+    )..where((t) => t.trxId.isIn(trxIds))).get();
     final kasbonByTrx = <String, KasbonRecord>{
       for (final k in allKasbons) k.trxId: k,
     };
@@ -203,22 +233,89 @@ class TransactionRepository {
         .toList();
   }
 
+  /// Mengambil catatan Retur Barang (`stock_price_logs.action_type = RETUR`)
+  /// pada periode filter yang sama dengan Riwayat Transaksi agar retur ikut
+  /// tercatat di riwayat. Filter `Void` tidak menampilkan retur; filter `Retur`
+  /// menampilkan seluruh retur (maksimal [limit] terbaru).
+  Future<List<StockReturnEntry>> getStockReturns(
+    String storeId, {
+    TransactionHistoryFilter filter = TransactionHistoryFilter.today,
+    int limit = 300,
+  }) async {
+    if (filter == TransactionHistoryFilter.voided) return const [];
+
+    final nowLocal = _clock().toLocal();
+    final startOfTodayLocal = DateTime(
+      nowLocal.year,
+      nowLocal.month,
+      nowLocal.day,
+    );
+    final String? fromIso = switch (filter) {
+      TransactionHistoryFilter.today =>
+        startOfTodayLocal.toUtc().toIso8601String(),
+      TransactionHistoryFilter.sevenDays =>
+        startOfTodayLocal
+            .subtract(const Duration(days: 6))
+            .toUtc()
+            .toIso8601String(),
+      TransactionHistoryFilter.month => DateTime(
+        nowLocal.year,
+        nowLocal.month,
+        1,
+      ).toUtc().toIso8601String(),
+      _ => null,
+    };
+
+    final logs =
+        await (_db.select(_db.stockPriceLogs)
+              ..where((t) {
+                final base =
+                    t.storeId.equals(storeId) &
+                    t.actionType.equals(StockActionType.retur);
+                return fromIso == null
+                    ? base
+                    : base & t.createdAt.isBiggerOrEqualValue(fromIso);
+              })
+              ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
+              ..limit(limit))
+            .get();
+    if (logs.isEmpty) return const [];
+
+    final userMap = await _loadUserNamesMap(storeId);
+    final productIds = logs.map((l) => l.productId).toSet().toList();
+    final products = await (_db.select(
+      _db.products,
+    )..where((t) => t.productId.isIn(productIds))).get();
+    final productById = {for (final p in products) p.productId: p};
+
+    return logs
+        .map(
+          (l) => StockReturnEntry(
+            log: l,
+            productName: productById[l.productId]?.name ?? 'Barang',
+            baseUnit: productById[l.productId]?.baseUnit ?? '',
+            actorName: userMap[l.actorUserId] ?? 'Pengguna',
+          ),
+        )
+        .toList();
+  }
+
   /// Mengambil detail lengkap satu transaksi beserta item snapshot & kasbon terkait.
   Future<TransactionDetail?> getTransactionDetail(String trxId) async {
-    final trx = await (_db.select(_db.transactions)
-          ..where((t) => t.trxId.equals(trxId)))
-        .getSingleOrNull();
+    final trx = await (_db.select(
+      _db.transactions,
+    )..where((t) => t.trxId.equals(trxId))).getSingleOrNull();
     if (trx == null) return null;
 
-    final store = await (_db.select(_db.stores)
-          ..where((t) => t.storeId.equals(trx.storeId)))
-        .getSingle();
-    final items = await (_db.select(_db.transactionItems)
-          ..where((t) => t.trxId.equals(trxId)))
-        .get();
-    final kasbon = await (_db.select(_db.kasbonRecords)
-          ..where((t) => t.trxId.equals(trxId)))
-        .getSingleOrNull();
+    final store = await (_db.select(
+      _db.stores,
+    )..where((t) => t.storeId.equals(trx.storeId))).getSingle();
+    final items = await (_db.select(
+      _db.transactionItems,
+    )..where((t) => t.trxId.equals(trxId))).get();
+    final kasbon = await (_db.select(
+      _db.kasbonRecords,
+    )..where((t) => t.trxId.equals(trxId))).getSingleOrNull();
 
     final userMap = await _loadUserNamesMap(trx.storeId);
 
@@ -227,8 +324,9 @@ class TransactionRepository {
       items: items,
       store: store,
       cashierName: userMap[trx.cashierId] ?? 'Kasir',
-      voidByUserName:
-          trx.voidByUserId != null ? userMap[trx.voidByUserId!] : null,
+      voidByUserName: trx.voidByUserId != null
+          ? userMap[trx.voidByUserId!]
+          : null,
       kasbon: kasbon,
     );
   }
@@ -261,9 +359,9 @@ class TransactionRepository {
     }
 
     await _db.transaction(() async {
-      final trx = await (_db.select(_db.transactions)
-            ..where((t) => t.trxId.equals(trxId)))
-          .getSingleOrNull();
+      final trx = await (_db.select(
+        _db.transactions,
+      )..where((t) => t.trxId.equals(trxId))).getSingleOrNull();
       if (trx == null) {
         throw const TransactionActionException('Transaksi tidak ditemukan.');
       }
@@ -273,17 +371,17 @@ class TransactionRepository {
         );
       }
 
-      final store = await (_db.select(_db.stores)
-            ..where((t) => t.storeId.equals(trx.storeId)))
-          .getSingle();
+      final store = await (_db.select(
+        _db.stores,
+      )..where((t) => t.storeId.equals(trx.storeId))).getSingle();
       final isPro = store.planType == PlanType.pro;
       final syncStatus = isPro ? SyncStatus.pending : SyncStatus.synced;
       final nowIso = _nowUtc().toIso8601String();
 
       // 1. Update status transaksi menjadi VOID (tidak pernah hard-delete)
-      await (_db.update(_db.transactions)
-            ..where((t) => t.trxId.equals(trx.trxId)))
-          .write(
+      await (_db.update(
+        _db.transactions,
+      )..where((t) => t.trxId.equals(trx.trxId))).write(
         TransactionsCompanion(
           status: const Value(TransactionStatus.voided),
           voidReason: Value(cleanReason),
@@ -295,14 +393,14 @@ class TransactionRepository {
       );
 
       // 2. Kembalikan stok semua item & catat stock_price_logs (VOID_RESTORE)
-      final items = await (_db.select(_db.transactionItems)
-            ..where((t) => t.trxId.equals(trx.trxId)))
-          .get();
+      final items = await (_db.select(
+        _db.transactionItems,
+      )..where((t) => t.trxId.equals(trx.trxId))).get();
 
       for (final item in items) {
-        final product = await (_db.select(_db.products)
-              ..where((t) => t.productId.equals(item.productId)))
-            .getSingleOrNull();
+        final product = await (_db.select(
+          _db.products,
+        )..where((t) => t.productId.equals(item.productId))).getSingleOrNull();
         if (product == null) continue;
 
         final restoredBase = UnitConverter.toBaseUnits(
@@ -312,9 +410,9 @@ class TransactionRepository {
         final oldStock = product.stockQty;
         final newStock = oldStock + restoredBase;
 
-        await (_db.update(_db.products)
-              ..where((t) => t.productId.equals(product.productId)))
-            .write(
+        await (_db.update(
+          _db.products,
+        )..where((t) => t.productId.equals(product.productId))).write(
           ProductsCompanion(
             stockQty: Value(newStock),
             syncStatus: Value(syncStatus),
@@ -323,7 +421,9 @@ class TransactionRepository {
         );
 
         final logId = generateUuidV4();
-        await _db.into(_db.stockPriceLogs).insert(
+        await _db
+            .into(_db.stockPriceLogs)
+            .insert(
               StockPriceLogsCompanion.insert(
                 logId: Value(logId),
                 storeId: trx.storeId,
@@ -343,7 +443,9 @@ class TransactionRepository {
             );
 
         if (isPro) {
-          await _db.into(_db.syncQueue).insert(
+          await _db
+              .into(_db.syncQueue)
+              .insert(
                 SyncQueueCompanion.insert(
                   entityType: 'stock_price_logs',
                   entityId: logId,
@@ -368,13 +470,13 @@ class TransactionRepository {
       }
 
       // 3. Jika ada kasbon terkait -> ubah status menjadi VOID
-      final kasbon = await (_db.select(_db.kasbonRecords)
-            ..where((t) => t.trxId.equals(trx.trxId)))
-          .getSingleOrNull();
+      final kasbon = await (_db.select(
+        _db.kasbonRecords,
+      )..where((t) => t.trxId.equals(trx.trxId))).getSingleOrNull();
       if (kasbon != null) {
-        await (_db.update(_db.kasbonRecords)
-              ..where((t) => t.kasbonId.equals(kasbon.kasbonId)))
-            .write(
+        await (_db.update(
+          _db.kasbonRecords,
+        )..where((t) => t.kasbonId.equals(kasbon.kasbonId))).write(
           KasbonRecordsCompanion(
             status: const Value(KasbonStatus.voided),
             syncStatus: Value(syncStatus),
@@ -383,7 +485,9 @@ class TransactionRepository {
         );
 
         if (isPro) {
-          await _db.into(_db.syncQueue).insert(
+          await _db
+              .into(_db.syncQueue)
+              .insert(
                 SyncQueueCompanion.insert(
                   entityType: 'kasbon_records',
                   entityId: kasbon.kasbonId,
@@ -402,7 +506,9 @@ class TransactionRepository {
       }
 
       if (isPro) {
-        await _db.into(_db.syncQueue).insert(
+        await _db
+            .into(_db.syncQueue)
+            .insert(
               SyncQueueCompanion.insert(
                 entityType: 'transactions',
                 entityId: trx.trxId,
@@ -450,18 +556,21 @@ class TransactionRepository {
     final trxIds = records.map((r) => r.trxId).toList();
     final kasbonIds = records.map((r) => r.kasbonId).toList();
 
-    final trxs = await (_db.select(_db.transactions)
-          ..where((t) => t.trxId.isIn(trxIds)))
-        .get();
+    final trxs = await (_db.select(
+      _db.transactions,
+    )..where((t) => t.trxId.isIn(trxIds))).get();
     final trxById = {for (final t in trxs) t.trxId: t};
 
-    final allPayments = await (_db.select(_db.kasbonPayments)
-          ..where((t) => t.kasbonId.isIn(kasbonIds))
-          ..orderBy([(t) => OrderingTerm.desc(t.paidAt)]))
-        .get();
+    final allPayments =
+        await (_db.select(_db.kasbonPayments)
+              ..where((t) => t.kasbonId.isIn(kasbonIds))
+              ..orderBy([(t) => OrderingTerm.desc(t.paidAt)]))
+            .get();
     final paymentsByKasbon = <String, List<KasbonPaymentDetail>>{};
     for (final p in allPayments) {
-      paymentsByKasbon.putIfAbsent(p.kasbonId, () => []).add(
+      paymentsByKasbon
+          .putIfAbsent(p.kasbonId, () => [])
+          .add(
             KasbonPaymentDetail(
               payment: p,
               receivedByUserName: userMap[p.receivedByUserId] ?? 'Kasir',
@@ -505,14 +614,15 @@ class TransactionRepository {
     }
 
     await _db.transaction(() async {
-      final record = await (_db.select(_db.kasbonRecords)
-            ..where(
-              (t) =>
-                  t.kasbonId.equals(kasbonId) & t.storeId.equals(storeId),
-            ))
-          .getSingleOrNull();
+      final record =
+          await (_db.select(_db.kasbonRecords)..where(
+                (t) => t.kasbonId.equals(kasbonId) & t.storeId.equals(storeId),
+              ))
+              .getSingleOrNull();
       if (record == null) {
-        throw const TransactionActionException('Catatan kasbon tidak ditemukan.');
+        throw const TransactionActionException(
+          'Catatan kasbon tidak ditemukan.',
+        );
       }
       if (record.status == KasbonStatus.voided) {
         throw const TransactionActionException(
@@ -532,17 +642,21 @@ class TransactionRepository {
         );
       }
 
-      final store = await (_db.select(_db.stores)
-            ..where((t) => t.storeId.equals(storeId)))
-          .getSingle();
+      final store = await (_db.select(
+        _db.stores,
+      )..where((t) => t.storeId.equals(storeId))).getSingle();
       final isPro = store.planType == PlanType.pro;
       final syncStatus = isPro ? SyncStatus.pending : SyncStatus.synced;
       final nowIso = _nowUtc().toIso8601String();
       final cleanNote = note?.trim();
-      final noteVal = (cleanNote == null || cleanNote.isEmpty) ? null : cleanNote;
+      final noteVal = (cleanNote == null || cleanNote.isEmpty)
+          ? null
+          : cleanNote;
 
       final paymentId = generateUuidV4();
-      await _db.into(_db.kasbonPayments).insert(
+      await _db
+          .into(_db.kasbonPayments)
+          .insert(
             KasbonPaymentsCompanion.insert(
               paymentId: Value(paymentId),
               kasbonId: kasbonId,
@@ -561,9 +675,9 @@ class TransactionRepository {
           ? KasbonStatus.lunas
           : KasbonStatus.belumLunas;
 
-      await (_db.update(_db.kasbonRecords)
-            ..where((t) => t.kasbonId.equals(kasbonId)))
-          .write(
+      await (_db.update(
+        _db.kasbonRecords,
+      )..where((t) => t.kasbonId.equals(kasbonId))).write(
         KasbonRecordsCompanion(
           paidDebt: Value(newPaidDebt),
           status: Value(newStatus),
@@ -573,7 +687,9 @@ class TransactionRepository {
       );
 
       if (isPro) {
-        await _db.into(_db.syncQueue).insert(
+        await _db
+            .into(_db.syncQueue)
+            .insert(
               SyncQueueCompanion.insert(
                 entityType: 'kasbon_payments',
                 entityId: paymentId,
@@ -591,7 +707,9 @@ class TransactionRepository {
                 createdAt: Value(nowIso),
               ),
             );
-        await _db.into(_db.syncQueue).insert(
+        await _db
+            .into(_db.syncQueue)
+            .insert(
               SyncQueueCompanion.insert(
                 entityType: 'kasbon_records',
                 entityId: kasbonId,
@@ -619,13 +737,13 @@ class TransactionRepository {
   /// - Baris terpisah `Piutang Belum Tertagih = SUM(total_debt - paid_debt)`
   ///   dari `kasbon_records` berstatus `BELUM_LUNAS`.
   Future<AccrualProfitSnapshot> calculateAccrualProfit(String storeId) async {
-    final completedTrxs = await (_db.select(_db.transactions)
-          ..where(
-            (t) =>
-                t.storeId.equals(storeId) &
-                t.status.equals(TransactionStatus.completed),
-          ))
-        .get();
+    final completedTrxs =
+        await (_db.select(_db.transactions)..where(
+              (t) =>
+                  t.storeId.equals(storeId) &
+                  t.status.equals(TransactionStatus.completed),
+            ))
+            .get();
 
     var grossRevenue = 0;
     var totalDiscount = 0;
@@ -638,9 +756,9 @@ class TransactionRepository {
         (sum, t) => sum + t.discountAmount,
       );
 
-      final items = await (_db.select(_db.transactionItems)
-            ..where((t) => t.trxId.isIn(trxIds)))
-          .get();
+      final items = await (_db.select(
+        _db.transactionItems,
+      )..where((t) => t.trxId.isIn(trxIds))).get();
 
       var itemDiscounts = 0;
       for (final item in items) {
@@ -651,13 +769,13 @@ class TransactionRepository {
       totalDiscount = orderDiscounts + itemDiscounts;
     }
 
-    final unpaidKasbons = await (_db.select(_db.kasbonRecords)
-          ..where(
-            (t) =>
-                t.storeId.equals(storeId) &
-                t.status.equals(KasbonStatus.belumLunas),
-          ))
-        .get();
+    final unpaidKasbons =
+        await (_db.select(_db.kasbonRecords)..where(
+              (t) =>
+                  t.storeId.equals(storeId) &
+                  t.status.equals(KasbonStatus.belumLunas),
+            ))
+            .get();
     final uncollected = unpaidKasbons.fold<int>(
       0,
       (sum, k) => sum + (k.totalDebt - k.paidDebt),
@@ -673,9 +791,9 @@ class TransactionRepository {
   }
 
   Future<Map<String, String>> _loadUserNamesMap(String storeId) async {
-    final storeUsers = await (_db.select(_db.users)
-          ..where((t) => t.storeId.equals(storeId)))
-        .get();
+    final storeUsers = await (_db.select(
+      _db.users,
+    )..where((t) => t.storeId.equals(storeId))).get();
     return {for (final u in storeUsers) u.userId: u.fullName};
   }
 }

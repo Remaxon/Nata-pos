@@ -9,10 +9,7 @@ import '../../../../data/local/daos/product_dao.dart';
 
 /// Hasil pilihan satuan + jumlah pada modal Pilih Satuan Barang (Layar 08).
 class UnitSelectionResult {
-  const UnitSelectionResult({
-    required this.unit,
-    required this.qty,
-  });
+  const UnitSelectionResult({required this.unit, required this.qty});
 
   final ProductUnit unit;
   final int qty;
@@ -27,10 +24,8 @@ Future<UnitSelectionResult?> showUnitPickerSheet({
 }) {
   return showNataModalBottomSheet<UnitSelectionResult>(
     context: context,
-    builder: (_) => _UnitPickerBody(
-      item: item,
-      alreadyUsedBaseUnits: alreadyUsedBaseUnits,
-    ),
+    builder: (_) =>
+        _UnitPickerBody(item: item, alreadyUsedBaseUnits: alreadyUsedBaseUnits),
   );
 }
 
@@ -57,9 +52,9 @@ class _UnitPickerBodyState extends State<_UnitPickerBody> {
   }
 
   int get _maxQtyForSelected => UnitConverter.maxSellableUnits(
-        baseStockQty: _remainingBaseStock,
-        conversionQty: _selectedUnit.conversionQty,
-      );
+    baseStockQty: _remainingBaseStock,
+    conversionQty: _selectedUnit.conversionQty,
+  );
 
   @override
   void initState() {
@@ -97,7 +92,10 @@ class _UnitPickerBodyState extends State<_UnitPickerBody> {
         Row(
           children: [
             Expanded(
-              child: Text('Pilih Satuan Barang', style: NataTextStyles.headline),
+              child: Text(
+                'Pilih Satuan Barang',
+                style: NataTextStyles.headline,
+              ),
             ),
             IconButton(
               tooltip: 'Tutup',
@@ -179,8 +177,8 @@ class _UnitPickerBodyState extends State<_UnitPickerBody> {
                       color: availablePacks <= 0
                           ? NataColors.background
                           : (selected
-                              ? NataColors.primarySoft
-                              : NataColors.surface),
+                                ? NataColors.primarySoft
+                                : NataColors.surface),
                       borderRadius: BorderRadius.circular(NataRadius.button),
                       border: Border.all(
                         color: selected
@@ -226,8 +224,8 @@ class _UnitPickerBodyState extends State<_UnitPickerBody> {
                                   color: availablePacks <= 0
                                       ? NataColors.textMuted
                                       : (selected
-                                          ? NataColors.primaryDark
-                                          : NataColors.textPrimary),
+                                            ? NataColors.primaryDark
+                                            : NataColors.textPrimary),
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -235,14 +233,14 @@ class _UnitPickerBodyState extends State<_UnitPickerBody> {
                                 availablePacks <= 0
                                     ? 'Stok tidak cukup (butuh ${unit.conversionQty} ${product.baseUnit})'
                                     : (savings > 0
-                                        ? 'Isi: ${unit.conversionQty} ${product.baseUnit} · Hemat ${formatRupiah(savings)}'
-                                        : 'Isi: ${unit.conversionQty} ${product.baseUnit}'),
+                                          ? 'Isi: ${unit.conversionQty} ${product.baseUnit} · Hemat ${formatRupiah(savings)}'
+                                          : 'Isi: ${unit.conversionQty} ${product.baseUnit}'),
                                 style: NataTextStyles.caption.copyWith(
                                   color: availablePacks <= 0
                                       ? NataColors.danger
                                       : (savings > 0
-                                          ? NataColors.success
-                                          : NataColors.textSecondary),
+                                            ? NataColors.success
+                                            : NataColors.textSecondary),
                                 ),
                               ),
                             ],
@@ -314,9 +312,8 @@ class _UnitPickerBodyState extends State<_UnitPickerBody> {
         FilledButton.icon(
           key: const Key('unit_add_to_cart_button'),
           onPressed: canAdd
-              ? () => Navigator.of(context).pop(
-                    UnitSelectionResult(unit: _selectedUnit, qty: _qty),
-                  )
+              ? () => Navigator.of(context)
+                    .pop(UnitSelectionResult(unit: _selectedUnit, qty: _qty))
               : null,
           icon: const Icon(LucideIcons.shoppingCart, size: 18),
           label: Text(

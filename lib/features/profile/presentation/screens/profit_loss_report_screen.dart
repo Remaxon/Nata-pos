@@ -36,9 +36,8 @@ class _ProfitLossReportScreenState
       await ref.read(profitLossReportServiceProvider).exportAndSharePdf(report);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal mengekspor PDF: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Gagal mengekspor PDF: $e')));
       }
     } finally {
       if (mounted) setState(() => _exportingPdf = false);
@@ -54,9 +53,9 @@ class _ProfitLossReportScreenState
           .exportAndShareExcel(report);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal mengekspor Excel: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Gagal mengekspor Excel: $e')));
       }
     } finally {
       if (mounted) setState(() => _exportingExcel = false);
@@ -113,8 +112,9 @@ class _ProfitLossReportScreenState
                     IconButton(
                       key: const Key('report_prev_month_btn'),
                       tooltip: 'Bulan sebelumnya',
-                      onPressed: () =>
-                          ref.read(reportMonthProvider.notifier).previousMonth(),
+                      onPressed: () => ref
+                          .read(reportMonthProvider.notifier)
+                          .previousMonth(),
                       icon: const Icon(
                         LucideIcons.chevronLeft,
                         color: NataColors.textPrimary,
@@ -157,8 +157,9 @@ class _ProfitLossReportScreenState
                     child: Text(
                       'Gagal memuat laporan: $err',
                       textAlign: TextAlign.center,
-                      style:
-                          NataTextStyles.body.copyWith(color: NataColors.danger),
+                      style: NataTextStyles.body.copyWith(
+                        color: NataColors.danger,
+                      ),
                     ),
                   ),
                 ),
@@ -200,8 +201,9 @@ class _ProfitLossReportScreenState
                                   ),
                                   decoration: BoxDecoration(
                                     color: NataColors.primaryDark,
-                                    borderRadius:
-                                        BorderRadius.circular(NataRadius.pill),
+                                    borderRadius: BorderRadius.circular(
+                                      NataRadius.pill,
+                                    ),
                                   ),
                                   child: Text(
                                     '${report.completedCount} Nota',
@@ -442,7 +444,9 @@ class _SummaryRow extends StatelessWidget {
             child: Text(
               label,
               style: NataTextStyles.body.copyWith(
-                color: isBold ? NataColors.textPrimary : NataColors.textSecondary,
+                color: isBold
+                    ? NataColors.textPrimary
+                    : NataColors.textSecondary,
                 fontWeight: isBold ? FontWeight.w700 : FontWeight.w500,
               ),
             ),
@@ -534,15 +538,15 @@ class _WeeklyProfitBarChart extends StatelessWidget {
                       color: i == bestIndex
                           ? NataColors.primary
                           : (buckets[i].profit < 0
-                              ? NataColors.dangerBg
-                              : NataColors.primarySoft),
+                                ? NataColors.dangerBg
+                                : NataColors.primarySoft),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: i == bestIndex
                             ? NataColors.primary
                             : (buckets[i].profit < 0
-                                ? NataColors.danger
-                                : NataColors.primaryBorder),
+                                  ? NataColors.danger
+                                  : NataColors.primaryBorder),
                       ),
                     ),
                   ),
@@ -553,8 +557,9 @@ class _WeeklyProfitBarChart extends StatelessWidget {
                       color: i == bestIndex
                           ? NataColors.textPrimary
                           : NataColors.textSecondary,
-                      fontWeight:
-                          i == bestIndex ? FontWeight.w700 : FontWeight.w600,
+                      fontWeight: i == bestIndex
+                          ? FontWeight.w700
+                          : FontWeight.w600,
                     ),
                   ),
                 ],

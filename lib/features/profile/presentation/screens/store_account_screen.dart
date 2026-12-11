@@ -75,9 +75,7 @@ class _StoreAccountScreenState extends ConsumerState<StoreAccountScreen> {
 
   Future<void> _pickImage({required bool isQris}) async {
     try {
-      final result = await FilePicker.pickFiles(
-        type: FileType.image,
-      );
+      final result = await FilePicker.pickFiles(type: FileType.image);
       if (result.isEmpty || !mounted) return;
       final picked = result.single;
       final path = picked.path;
@@ -153,19 +151,20 @@ class _StoreAccountScreenState extends ConsumerState<StoreAccountScreen> {
         }
       }
 
-      final updated =
-          await ref.read(profileRepositoryProvider).updateStoreProfile(
-                storeId: storeId,
-                actorRole: session.activeRole,
-                storeName: _storeNameController.text,
-                address: _addressController.text,
-                phone: _phoneController.text,
-                logoPath: persistedLogoPath,
-                clearLogo: _clearLogo,
-                qrisImagePath: persistedQrisPath,
-                clearQris: _clearQris,
-                minStockDefault: minStock,
-              );
+      final updated = await ref
+          .read(profileRepositoryProvider)
+          .updateStoreProfile(
+            storeId: storeId,
+            actorRole: session.activeRole,
+            storeName: _storeNameController.text,
+            address: _addressController.text,
+            phone: _phoneController.text,
+            logoPath: persistedLogoPath,
+            clearLogo: _clearLogo,
+            qrisImagePath: persistedQrisPath,
+            clearQris: _clearQris,
+            minStockDefault: minStock,
+          );
 
       // Hapus salinan lama di direktori permanen jika sudah diganti/dihapus
       if (previousStore?.logoPath != updated.logoPath) {
@@ -236,7 +235,9 @@ class _StoreAccountScreenState extends ConsumerState<StoreAccountScreen> {
     });
 
     try {
-      await ref.read(profileRepositoryProvider).changeMasterPin(
+      await ref
+          .read(profileRepositoryProvider)
+          .changeMasterPin(
             actorUserId: userId,
             actorRole: session.activeRole,
             currentPin: currentPin,
@@ -271,16 +272,12 @@ class _StoreAccountScreenState extends ConsumerState<StoreAccountScreen> {
     if (!RbacGuard.canAccessProfile(session.activeRole)) {
       return Scaffold(
         appBar: AppBar(title: const Text('Akses Ditolak')),
-        body: const Center(
-          child: Text('Halaman ini khusus Role Master.'),
-        ),
+        body: const Center(child: Text('Halaman ini khusus Role Master.')),
       );
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Akun Toko & PIN Master'),
-      ),
+      appBar: AppBar(title: const Text('Akun Toko & PIN Master')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -292,8 +289,10 @@ class _StoreAccountScreenState extends ConsumerState<StoreAccountScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('Identitas & Pengaturan Toko',
-                        style: NataTextStyles.title),
+                    Text(
+                      'Identitas & Pengaturan Toko',
+                      style: NataTextStyles.title,
+                    ),
                     const SizedBox(height: 12),
                     TextField(
                       key: const Key('store_name_field'),
@@ -344,8 +343,7 @@ class _StoreAccountScreenState extends ConsumerState<StoreAccountScreen> {
                     // Upload Logo Toko Lokal
                     _LocalImagePickerRow(
                       title: 'Logo Toko (Lokal)',
-                      subtitle:
-                          'Ditampilkan di Profil & struk thermal jika opsi logo aktif.',
+                      subtitle: 'Ditampilkan di Profil & struk thermal jika opsi logo aktif.',
                       imagePath: _clearLogo ? null : _logoPath,
                       placeholderIcon: LucideIcons.store,
                       pickButtonKey: const Key('pick_logo_button'),
@@ -364,8 +362,7 @@ class _StoreAccountScreenState extends ConsumerState<StoreAccountScreen> {
                     // Upload QRIS Statis Lokal Offline
                     _LocalImagePickerRow(
                       title: 'Gambar QRIS Statis (Offline)',
-                      subtitle:
-                          'Ditampilkan langsung ke pembeli saat kasir memilih metode bayar QRIS.',
+                      subtitle: 'Ditampilkan langsung ke pembeli saat kasir memilih metode bayar QRIS.',
                       imagePath: _clearQris ? null : _qrisPath,
                       placeholderIcon: LucideIcons.qrCode,
                       pickButtonKey: const Key('pick_qris_button'),
@@ -384,8 +381,7 @@ class _StoreAccountScreenState extends ConsumerState<StoreAccountScreen> {
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
                           color: NataColors.dangerBg,
-                          borderRadius:
-                              BorderRadius.circular(NataRadius.input),
+                          borderRadius: BorderRadius.circular(NataRadius.input),
                         ),
                         child: Text(
                           _storeError!,
@@ -494,8 +490,7 @@ class _StoreAccountScreenState extends ConsumerState<StoreAccountScreen> {
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
                           color: NataColors.dangerBg,
-                          borderRadius:
-                              BorderRadius.circular(NataRadius.input),
+                          borderRadius: BorderRadius.circular(NataRadius.input),
                         ),
                         child: Text(
                           _pinError!,
@@ -550,7 +545,9 @@ class _LocalImagePickerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasFile =
-        imagePath != null && imagePath!.isNotEmpty && File(imagePath!).existsSync();
+        imagePath != null &&
+        imagePath!.isNotEmpty &&
+        File(imagePath!).existsSync();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -584,11 +581,7 @@ class _LocalImagePickerRow extends StatelessWidget {
                 children: [
                   Text(title, style: NataTextStyles.title),
                   const SizedBox(height: 3),
-                  Text(
-                    subtitle,
-                    softWrap: true,
-                    style: NataTextStyles.caption,
-                  ),
+                  Text(subtitle, softWrap: true, style: NataTextStyles.caption),
                   if (imagePath != null && imagePath!.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(

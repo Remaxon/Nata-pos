@@ -9,14 +9,12 @@ import '../../../../data/local/app_database.dart';
 import '../../../../data/local/daos/product_dao.dart';
 import '../../../../data/local/database_provider.dart';
 import '../../../auth/providers/session_provider.dart';
+import '../../../transactions/providers/transactions_provider.dart';
 import '../../data/inventory_repository.dart';
 import '../../providers/product_search_provider.dart';
 
 /// Mode modal mutasi stok manual (Stok Masuk vs Retur Barang).
-enum StockAdjustmentMode {
-  stockIn,
-  stockReturn,
-}
+enum StockAdjustmentMode { stockIn, stockReturn }
 
 /// Modal Stok Masuk & Retur Barang (Rusak / Kedaluwarsa / Ke Supplier) dengan
 /// standar Edge-to-Edge SafeArea (`showNataModalBottomSheet`).
@@ -134,6 +132,8 @@ class _StockAdjustmentBodyState extends ConsumerState<_StockAdjustmentBody> {
 
       ref.invalidate(storeCatalogProvider);
       ref.invalidate(productSearchResultsProvider);
+      // Retur Barang ikut tampil di Riwayat Transaksi.
+      ref.invalidate(stockReturnHistoryProvider);
 
       if (mounted) Navigator.of(context).pop(true);
     } on InventoryValidationException catch (e) {
@@ -151,8 +151,9 @@ class _StockAdjustmentBodyState extends ConsumerState<_StockAdjustmentBody> {
     final qtyParsed = int.tryParse(_qtyController.text.trim()) ?? 0;
     final baseDelta = qtyParsed * _selectedUnit.conversionQty;
     final currentStock = _selectedProduct.product.stockQty;
-    final projectedStock =
-        isReturn ? currentStock - baseDelta : currentStock + baseDelta;
+    final projectedStock = isReturn
+        ? currentStock - baseDelta
+        : currentStock + baseDelta;
     final baseUnitName = _selectedProduct.product.baseUnit;
 
     return Column(
@@ -216,7 +217,10 @@ class _StockAdjustmentBodyState extends ConsumerState<_StockAdjustmentBody> {
         ),
         if (isReturn) ...[
           const SizedBox(height: 12),
-          Text('Jenis Retur', style: NataTextStyles.title.copyWith(fontSize: 14)),
+          Text(
+            'Jenis Retur',
+            style: NataTextStyles.title.copyWith(fontSize: 14),
+          ),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -226,9 +230,8 @@ class _StockAdjustmentBodyState extends ConsumerState<_StockAdjustmentBody> {
                   child: InkWell(
                     key: Key('return_reason_${ReturnReason.values[i].name}'),
                     borderRadius: BorderRadius.circular(NataRadius.input),
-                    onTap: () => setState(
-                      () => _returnReason = ReturnReason.values[i],
-                    ),
+                    onTap: () =>
+                        setState(() => _returnReason = ReturnReason.values[i]),
                     child: Container(
                       height: 44,
                       alignment: Alignment.center,

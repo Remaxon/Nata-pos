@@ -62,10 +62,8 @@ class BackupRestoreResult {
 /// serta **konfirmasi PIN Master 4 digit** sebelum menimpa database lokal dalam
 /// 1 blok transaksi ACID.
 class LocalBackupService {
-  LocalBackupService(
-    this._db, {
-    DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+  LocalBackupService(this._db, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
   final DateTime Function() _clock;
@@ -79,45 +77,45 @@ class LocalBackupService {
   }) async {
     RbacGuard.assertMasterAccess(actorRole, action: 'mengekspor backup lokal');
 
-    final stores = await (_db.select(_db.stores)
-          ..where((t) => t.storeId.equals(storeId)))
-        .get();
+    final stores = await (_db.select(
+      _db.stores,
+    )..where((t) => t.storeId.equals(storeId))).get();
     if (stores.isEmpty) {
       throw const BackupException('Data toko tidak ditemukan untuk di-backup.');
     }
 
-    final users = await (_db.select(_db.users)
-          ..where((t) => t.storeId.equals(storeId)))
-        .get();
-    final products = await (_db.select(_db.products)
-          ..where((t) => t.storeId.equals(storeId)))
-        .get();
+    final users = await (_db.select(
+      _db.users,
+    )..where((t) => t.storeId.equals(storeId))).get();
+    final products = await (_db.select(
+      _db.products,
+    )..where((t) => t.storeId.equals(storeId))).get();
     final productIds = products.map((p) => p.productId).toList();
     final productUnits = productIds.isEmpty
         ? <ProductUnit>[]
-        : await (_db.select(_db.productUnits)
-              ..where((t) => t.productId.isIn(productIds)))
-            .get();
+        : await (_db.select(
+            _db.productUnits,
+          )..where((t) => t.productId.isIn(productIds))).get();
 
-    final transactions = await (_db.select(_db.transactions)
-          ..where((t) => t.storeId.equals(storeId)))
-        .get();
+    final transactions = await (_db.select(
+      _db.transactions,
+    )..where((t) => t.storeId.equals(storeId))).get();
     final trxIds = transactions.map((t) => t.trxId).toList();
     final transactionItems = trxIds.isEmpty
         ? <TransactionItem>[]
-        : await (_db.select(_db.transactionItems)
-              ..where((t) => t.trxId.isIn(trxIds)))
-            .get();
+        : await (_db.select(
+            _db.transactionItems,
+          )..where((t) => t.trxId.isIn(trxIds))).get();
 
-    final kasbonRecords = await (_db.select(_db.kasbonRecords)
-          ..where((t) => t.storeId.equals(storeId)))
-        .get();
-    final kasbonPayments = await (_db.select(_db.kasbonPayments)
-          ..where((t) => t.storeId.equals(storeId)))
-        .get();
-    final stockPriceLogs = await (_db.select(_db.stockPriceLogs)
-          ..where((t) => t.storeId.equals(storeId)))
-        .get();
+    final kasbonRecords = await (_db.select(
+      _db.kasbonRecords,
+    )..where((t) => t.storeId.equals(storeId))).get();
+    final kasbonPayments = await (_db.select(
+      _db.kasbonPayments,
+    )..where((t) => t.storeId.equals(storeId))).get();
+    final stockPriceLogs = await (_db.select(
+      _db.stockPriceLogs,
+    )..where((t) => t.storeId.equals(storeId))).get();
     final syncQueue = await _db.select(_db.syncQueue).get();
 
     final payload = {
@@ -213,38 +211,48 @@ class LocalBackupService {
     final decoded = _decodeAndValidateMap(rawJson);
     final tables = decoded['tables'] as Map<String, dynamic>;
 
-    final storeRows = _readRowList(tables, 'stores')
-        .map((m) => Store.fromJson(m))
-        .toList();
-    final userRows =
-        _readRowList(tables, 'users').map((m) => User.fromJson(m)).toList();
-    final productRows = _readRowList(tables, 'products')
-        .map((m) => Product.fromJson(m))
-        .toList();
-    final unitRows = _readRowList(tables, 'product_units')
-        .map((m) => ProductUnit.fromJson(m))
-        .toList();
-    final trxRows = _readRowList(tables, 'transactions')
-        .map((m) => PosTransaction.fromJson(m))
-        .toList();
-    final itemRows = _readRowList(tables, 'transaction_items')
-        .map((m) => TransactionItem.fromJson(m))
-        .toList();
+    final storeRows = _readRowList(
+      tables,
+      'stores',
+    ).map((m) => Store.fromJson(m)).toList();
+    final userRows = _readRowList(
+      tables,
+      'users',
+    ).map((m) => User.fromJson(m)).toList();
+    final productRows = _readRowList(
+      tables,
+      'products',
+    ).map((m) => Product.fromJson(m)).toList();
+    final unitRows = _readRowList(
+      tables,
+      'product_units',
+    ).map((m) => ProductUnit.fromJson(m)).toList();
+    final trxRows = _readRowList(
+      tables,
+      'transactions',
+    ).map((m) => PosTransaction.fromJson(m)).toList();
+    final itemRows = _readRowList(
+      tables,
+      'transaction_items',
+    ).map((m) => TransactionItem.fromJson(m)).toList();
     final kasbonRows = _readRowList(tables, 'kasbon_records').map((m) {
       // Kompatibilitas mundur backup schema v2 (tanpa customerAddress) -> v3
       final normalized = Map<String, dynamic>.from(m);
       normalized.putIfAbsent('customerAddress', () => null);
       return KasbonRecord.fromJson(normalized);
     }).toList();
-    final paymentRows = _readRowList(tables, 'kasbon_payments')
-        .map((m) => KasbonPayment.fromJson(m))
-        .toList();
-    final logRows = _readRowList(tables, 'stock_price_logs')
-        .map((m) => StockPriceLog.fromJson(m))
-        .toList();
-    final queueRows = _readRowList(tables, 'sync_queue')
-        .map((m) => SyncQueueEntry.fromJson(m))
-        .toList();
+    final paymentRows = _readRowList(
+      tables,
+      'kasbon_payments',
+    ).map((m) => KasbonPayment.fromJson(m)).toList();
+    final logRows = _readRowList(
+      tables,
+      'stock_price_logs',
+    ).map((m) => StockPriceLog.fromJson(m)).toList();
+    final queueRows = _readRowList(
+      tables,
+      'sync_queue',
+    ).map((m) => SyncQueueEntry.fromJson(m)).toList();
 
     await _db.transaction(() async {
       // Hapus data lama dalam urutan child -> parent agar FK tetap valid
@@ -343,16 +351,15 @@ class LocalBackupService {
       await _db.delete(_db.products).go();
       await _db.delete(_db.users).go();
       await _db.delete(_db.stores).go();
-      await (_db.delete(_db.localSettings)
-            ..where(
-              (t) => t.settingKey.isIn(const [
-                LocalSettingKeys.recoveryQuestion,
-                LocalSettingKeys.recoveryAnswerHash,
-                LocalSettingKeys.recoveryAnswerSalt,
-                LocalSettingKeys.receiptShowLogo,
-                LocalSettingKeys.lastSyncAt,
-              ]),
-            ))
+      await (_db.delete(_db.localSettings)..where(
+            (t) => t.settingKey.isIn(const [
+              LocalSettingKeys.recoveryQuestion,
+              LocalSettingKeys.recoveryAnswerHash,
+              LocalSettingKeys.recoveryAnswerSalt,
+              LocalSettingKeys.receiptShowLogo,
+              LocalSettingKeys.lastSyncAt,
+            ]),
+          ))
           .go();
     });
   }
@@ -366,11 +373,13 @@ class LocalBackupService {
     final stamp =
         '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}_'
         '${now.hour.toString().padLeft(2, '0')}${now.minute.toString().padLeft(2, '0')}';
-    final cleanStore =
-        storeName.replaceAll(RegExp(r'[^a-zA-Z0-9]+'), '_').trim();
+    final cleanStore = storeName
+        .replaceAll(RegExp(r'[^a-zA-Z0-9]+'), '_')
+        .trim();
     final fileName = 'NATA_Backup_${cleanStore}_$stamp.json';
-    final file =
-        File('${Directory.systemTemp.path}${Platform.pathSeparator}$fileName');
+    final file = File(
+      '${Directory.systemTemp.path}${Platform.pathSeparator}$fileName',
+    );
     await file.writeAsString(jsonContent, flush: true);
 
     await SharePlus.instance.share(

@@ -16,10 +16,7 @@ import '../../../pos/services/receipt_formatter.dart';
 /// error aksi bisnis) lengkap dengan jejak aksi terakhir (*breadcrumbs*) dan
 /// stack trace, serta tombol **Salin Log**, **Bagikan `.txt`**, dan **Bersihkan**.
 class ErrorLogScreen extends ConsumerStatefulWidget {
-  const ErrorLogScreen({
-    super.key,
-    this.logger,
-  });
+  const ErrorLogScreen({super.key, this.logger});
 
   final AppErrorLogger? logger;
 
@@ -123,7 +120,9 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
       return Scaffold(
         appBar: AppBar(title: const Text('Akses Ditolak')),
         body: const Center(
-          child: Text('Halaman Log Error hanya dapat diakses oleh role Master.'),
+          child: Text(
+            'Halaman Log Error hanya dapat diakses oleh role Master.',
+          ),
         ),
       );
     }
@@ -212,11 +211,16 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
                               children: [
                                 Expanded(
                                   child: OutlinedButton.icon(
-                                    key: const Key('copy_all_error_logs_button'),
+                                    key: const Key(
+                                      'copy_all_error_logs_button',
+                                    ),
                                     onPressed: filtered.isEmpty
                                         ? null
                                         : () => _copyAll(filtered),
-                                    icon: const Icon(LucideIcons.copy, size: 16),
+                                    icon: const Icon(
+                                      LucideIcons.copy,
+                                      size: 16,
+                                    ),
                                     label: const Text('Salin Log'),
                                   ),
                                 ),
@@ -341,10 +345,7 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
 }
 
 class _ErrorLogCard extends StatefulWidget {
-  const _ErrorLogCard({
-    required this.entry,
-    required this.onCopy,
-  });
+  const _ErrorLogCard({required this.entry, required this.onCopy});
 
   final AppErrorLogEntry entry;
   final VoidCallback onCopy;
@@ -361,10 +362,14 @@ class _ErrorLogCardState extends State<_ErrorLogCard> {
     final entry = widget.entry;
     final (badgeBg, badgeFg) = switch (entry.source) {
       AppErrorSource.flutterUi => (NataColors.dangerBg, NataColors.danger),
-      AppErrorSource.platformAsync =>
-        (NataColors.warningBg, NataColors.warning),
-      AppErrorSource.appAction =>
-        (NataColors.primarySoft, NataColors.primaryDark),
+      AppErrorSource.platformAsync => (
+        NataColors.warningBg,
+        NataColors.warning,
+      ),
+      AppErrorSource.appAction => (
+        NataColors.primarySoft,
+        NataColors.primaryDark,
+      ),
     };
 
     return Card(
@@ -409,9 +414,7 @@ class _ErrorLogCardState extends State<_ErrorLogCard> {
                     ),
                   ),
                   Icon(
-                    _expanded
-                        ? LucideIcons.chevronUp
-                        : LucideIcons.chevronDown,
+                    _expanded ? LucideIcons.chevronUp : LucideIcons.chevronDown,
                     size: 18,
                     color: NataColors.textMuted,
                   ),

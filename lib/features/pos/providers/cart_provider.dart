@@ -71,7 +71,9 @@ class CartNotifier extends Notifier<CartState> {
   CartMutationResult updateItemQty(String key, int newQty) {
     final index = state.items.indexWhere((e) => e.key == key);
     if (index < 0) {
-      return const CartMutationResult.failure('Item tidak ditemukan di keranjang.');
+      return const CartMutationResult.failure(
+        'Item tidak ditemukan di keranjang.',
+      );
     }
 
     final existing = state.items[index];
@@ -81,7 +83,10 @@ class CartNotifier extends Notifier<CartState> {
     }
 
     final otherUnitsBase = state.items
-        .where((e) => e.product.productId == existing.product.productId && e.key != key)
+        .where(
+          (e) =>
+              e.product.productId == existing.product.productId && e.key != key,
+        )
         .fold<int>(0, (sum, e) => sum + e.baseUnitsUsed);
     final requestedBase = newQty * existing.unit.conversionQty;
     if (otherUnitsBase + requestedBase > existing.product.stockQty) {
@@ -91,8 +96,9 @@ class CartNotifier extends Notifier<CartState> {
     }
 
     final newGross = newQty * existing.unit.unitPrice;
-    final clampedItemDiscount =
-        existing.itemDiscount > newGross ? newGross : existing.itemDiscount;
+    final clampedItemDiscount = existing.itemDiscount > newGross
+        ? newGross
+        : existing.itemDiscount;
 
     final updated = List<CartItem>.from(state.items);
     final nextItem = existing.copyWith(
@@ -101,15 +107,15 @@ class CartNotifier extends Notifier<CartState> {
     );
     updated[index] = nextItem;
 
-    final nextSubtotal =
-        updated.fold<int>(0, (sum, item) => sum + item.lineSubtotal);
-    final nextOrderDiscount =
-        state.orderDiscount > nextSubtotal ? nextSubtotal : state.orderDiscount;
-
-    state = CartState(
-      items: updated,
-      orderDiscount: nextOrderDiscount,
+    final nextSubtotal = updated.fold<int>(
+      0,
+      (sum, item) => sum + item.lineSubtotal,
     );
+    final nextOrderDiscount = state.orderDiscount > nextSubtotal
+        ? nextSubtotal
+        : state.orderDiscount;
+
+    state = CartState(items: updated, orderDiscount: nextOrderDiscount);
     return CartMutationResult.success(item: nextItem);
   }
 
@@ -117,7 +123,9 @@ class CartNotifier extends Notifier<CartState> {
   CartMutationResult setItemDiscount(String key, int discount) {
     final index = state.items.indexWhere((e) => e.key == key);
     if (index < 0) {
-      return const CartMutationResult.failure('Item tidak ditemukan di keranjang.');
+      return const CartMutationResult.failure(
+        'Item tidak ditemukan di keranjang.',
+      );
     }
     final existing = state.items[index];
     if (discount < 0) {
@@ -135,15 +143,15 @@ class CartNotifier extends Notifier<CartState> {
     final nextItem = existing.copyWith(itemDiscount: discount);
     updated[index] = nextItem;
 
-    final nextSubtotal =
-        updated.fold<int>(0, (sum, item) => sum + item.lineSubtotal);
-    final nextOrderDiscount =
-        state.orderDiscount > nextSubtotal ? nextSubtotal : state.orderDiscount;
-
-    state = CartState(
-      items: updated,
-      orderDiscount: nextOrderDiscount,
+    final nextSubtotal = updated.fold<int>(
+      0,
+      (sum, item) => sum + item.lineSubtotal,
     );
+    final nextOrderDiscount = state.orderDiscount > nextSubtotal
+        ? nextSubtotal
+        : state.orderDiscount;
+
+    state = CartState(items: updated, orderDiscount: nextOrderDiscount);
     return CartMutationResult.success(item: nextItem);
   }
 
@@ -165,14 +173,14 @@ class CartNotifier extends Notifier<CartState> {
 
   void removeItem(String key) {
     final updated = state.items.where((e) => e.key != key).toList();
-    final nextSubtotal =
-        updated.fold<int>(0, (sum, item) => sum + item.lineSubtotal);
-    final nextOrderDiscount =
-        state.orderDiscount > nextSubtotal ? nextSubtotal : state.orderDiscount;
-    state = CartState(
-      items: updated,
-      orderDiscount: nextOrderDiscount,
+    final nextSubtotal = updated.fold<int>(
+      0,
+      (sum, item) => sum + item.lineSubtotal,
     );
+    final nextOrderDiscount = state.orderDiscount > nextSubtotal
+        ? nextSubtotal
+        : state.orderDiscount;
+    state = CartState(items: updated, orderDiscount: nextOrderDiscount);
   }
 
   void clearCart() {

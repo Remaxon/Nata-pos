@@ -30,12 +30,7 @@ enum ReturnReason {
 }
 
 /// Status kedaluwarsa produk berdasarkan `products.expired_date` (`YYYY-MM-DD`).
-enum ExpiryStatus {
-  none,
-  safe,
-  nearExpiry,
-  expired,
-}
+enum ExpiryStatus { none, safe, nearExpiry, expired }
 
 /// Draf baris multi-satuan untuk Form Tambah / Edit Barang.
 class ProductUnitDraft {
@@ -91,10 +86,7 @@ class SaveProductInput {
 
 /// Item baris restock massal dari Daftar Kulakan.
 class KulakanRestockItem {
-  const KulakanRestockItem({
-    required this.productId,
-    required this.qtyToAdd,
-  });
+  const KulakanRestockItem({required this.productId, required this.qtyToAdd});
 
   final String productId;
   final int qtyToAdd;
@@ -106,10 +98,8 @@ class KulakanRestockItem {
 /// WAJIB: Seluruh perubahan harga dan stok oleh **Master maupun Kasir** selalu
 /// terekam ke `stock_price_logs` dengan `actor_user_id`, `actor_role`, & `stock_delta`.
 class InventoryRepository {
-  InventoryRepository(
-    this._db, {
-    DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+  InventoryRepository(this._db, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
   final DateTime Function() _clock;
@@ -152,14 +142,17 @@ class InventoryRepository {
   Future<ProductWithUnits> saveProduct(SaveProductInput input) async {
     final cleanName = input.name.trim();
     final cleanBaseUnit = input.baseUnit.trim();
-    final cleanCategory =
-        input.category.trim().isEmpty ? 'Umum' : input.category.trim();
+    final cleanCategory = input.category.trim().isEmpty
+        ? 'Umum'
+        : input.category.trim();
     final rawBarcode = input.barcode?.trim();
-    final cleanBarcode =
-        (rawBarcode == null || rawBarcode.isEmpty) ? null : rawBarcode;
+    final cleanBarcode = (rawBarcode == null || rawBarcode.isEmpty)
+        ? null
+        : rawBarcode;
     final rawExpired = input.expiredDate?.trim();
-    final cleanExpired =
-        (rawExpired == null || rawExpired.isEmpty) ? null : rawExpired;
+    final cleanExpired = (rawExpired == null || rawExpired.isEmpty)
+        ? null
+        : rawExpired;
 
     if (cleanName.length < 2) {
       throw const InventoryValidationException(
@@ -205,17 +198,19 @@ class InventoryRepository {
     }
 
     return _db.transaction(() async {
-      final store = await (_db.select(_db.stores)
-            ..where((t) => t.storeId.equals(input.storeId)))
-          .getSingle();
+      final store = await (_db.select(
+        _db.stores,
+      )..where((t) => t.storeId.equals(input.storeId))).getSingle();
       final isPro = store.planType == PlanType.pro;
       final syncStatus = isPro ? SyncStatus.pending : SyncStatus.synced;
       final nowIso = _nowUtc().toIso8601String();
 
       // Cek duplikasi barcode aktif pada produk lain
       if (cleanBarcode != null) {
-        final existingByBarcode =
-            await _db.productDao.findByBarcode(input.storeId, cleanBarcode);
+        final existingByBarcode = await _db.productDao.findByBarcode(
+          input.storeId,
+          cleanBarcode,
+        );
         if (existingByBarcode != null &&
             existingByBarcode.productId != input.productId) {
           throw InventoryValidationException(
@@ -227,7 +222,9 @@ class InventoryRepository {
       if (input.productId == null) {
         // MODE TAMBAH BARANG BARU
         final productId = generateUuidV4();
-        await _db.into(_db.products).insert(
+        await _db
+            .into(_db.products)
+            .insert(
               ProductsCompanion.insert(
                 productId: Value(productId),
                 storeId: input.storeId,
@@ -278,20 +275,20 @@ class InventoryRepository {
       }
 
       // MODE EDIT BARANG
-      final existing = await (_db.select(_db.products)
-            ..where(
-              (t) =>
-                  t.productId.equals(input.productId!) &
-                  t.storeId.equals(input.storeId),
-            ))
-          .getSingleOrNull();
+      final existing =
+          await (_db.select(_db.products)..where(
+                (t) =>
+                    t.productId.equals(input.productId!) &
+                    t.storeId.equals(input.storeId),
+              ))
+              .getSingleOrNull();
       if (existing == null) {
         throw const InventoryValidationException('Produk tidak ditemukan.');
       }
 
-      await (_db.update(_db.products)
-            ..where((t) => t.productId.equals(existing.productId)))
-          .write(
+      await (_db.update(
+        _db.products,
+      )..where((t) => t.productId.equals(existing.productId))).write(
         ProductsCompanion(
           barcode: Value(cleanBarcode),
           name: Value(cleanName),
@@ -359,8 +356,9 @@ class InventoryRepository {
           productId: existing.productId,
           actorUserId: input.actorUserId,
           actorRole: input.actorRole,
-          actionType:
-              delta >= 0 ? StockActionType.restock : StockActionType.retur,
+          actionType: delta >= 0
+              ? StockActionType.restock
+              : StockActionType.retur,
           stockDelta: delta,
           oldValue: existing.stockQty,
           newValue: input.stockQty,
@@ -399,19 +397,21 @@ class InventoryRepository {
     }
 
     return _db.transaction(() async {
-      final store = await (_db.select(_db.stores)
-            ..where((t) => t.storeId.equals(storeId)))
-          .getSingle();
-      final product = await (_db.select(_db.products)
-            ..where(
-              (t) =>
-                  t.productId.equals(productId) &
-                  t.storeId.equals(storeId) &
-                  t.isArchived.equals(false),
-            ))
-          .getSingleOrNull();
+      final store = await (_db.select(
+        _db.stores,
+      )..where((t) => t.storeId.equals(storeId))).getSingle();
+      final product =
+          await (_db.select(_db.products)..where(
+                (t) =>
+                    t.productId.equals(productId) &
+                    t.storeId.equals(storeId) &
+                    t.isArchived.equals(false),
+              ))
+              .getSingleOrNull();
       if (product == null) {
-        throw const InventoryValidationException('Produk aktif tidak ditemukan.');
+        throw const InventoryValidationException(
+          'Produk aktif tidak ditemukan.',
+        );
       }
 
       final addedBase = UnitConverter.toBaseUnits(
@@ -428,9 +428,9 @@ class InventoryRepository {
           ? 'Stok masuk +$qty $labelUnit (+$addedBase ${product.baseUnit})'
           : 'Stok masuk +$qty $labelUnit · ${note.trim()}';
 
-      await (_db.update(_db.products)
-            ..where((t) => t.productId.equals(product.productId)))
-          .write(
+      await (_db.update(
+        _db.products,
+      )..where((t) => t.productId.equals(product.productId))).write(
         ProductsCompanion(
           stockQty: Value(newStock),
           syncStatus: Value(syncStatus),
@@ -453,9 +453,9 @@ class InventoryRepository {
         enqueueDelta: isPro,
       );
 
-      return (_db.select(_db.products)
-            ..where((t) => t.productId.equals(product.productId)))
-          .getSingle();
+      return (_db.select(
+        _db.products,
+      )..where((t) => t.productId.equals(product.productId))).getSingle();
     });
   }
 
@@ -480,19 +480,21 @@ class InventoryRepository {
     }
 
     return _db.transaction(() async {
-      final store = await (_db.select(_db.stores)
-            ..where((t) => t.storeId.equals(storeId)))
-          .getSingle();
-      final product = await (_db.select(_db.products)
-            ..where(
-              (t) =>
-                  t.productId.equals(productId) &
-                  t.storeId.equals(storeId) &
-                  t.isArchived.equals(false),
-            ))
-          .getSingleOrNull();
+      final store = await (_db.select(
+        _db.stores,
+      )..where((t) => t.storeId.equals(storeId))).getSingle();
+      final product =
+          await (_db.select(_db.products)..where(
+                (t) =>
+                    t.productId.equals(productId) &
+                    t.storeId.equals(storeId) &
+                    t.isArchived.equals(false),
+              ))
+              .getSingleOrNull();
       if (product == null) {
-        throw const InventoryValidationException('Produk aktif tidak ditemukan.');
+        throw const InventoryValidationException(
+          'Produk aktif tidak ditemukan.',
+        );
       }
 
       final deductedBase = UnitConverter.toBaseUnits(
@@ -516,9 +518,9 @@ class InventoryRepository {
           ? '[${reason.label}] Retur $qty $labelUnit (-$deductedBase ${product.baseUnit})'
           : '[${reason.label}] $detail ($qty $labelUnit)';
 
-      await (_db.update(_db.products)
-            ..where((t) => t.productId.equals(product.productId)))
-          .write(
+      await (_db.update(
+        _db.products,
+      )..where((t) => t.productId.equals(product.productId))).write(
         ProductsCompanion(
           stockQty: Value(newStock),
           syncStatus: Value(syncStatus),
@@ -541,9 +543,9 @@ class InventoryRepository {
         enqueueDelta: isPro,
       );
 
-      return (_db.select(_db.products)
-            ..where((t) => t.productId.equals(product.productId)))
-          .getSingle();
+      return (_db.select(
+        _db.products,
+      )..where((t) => t.productId.equals(product.productId))).getSingle();
     });
   }
 
@@ -562,31 +564,31 @@ class InventoryRepository {
     }
 
     return _db.transaction(() async {
-      final store = await (_db.select(_db.stores)
-            ..where((t) => t.storeId.equals(storeId)))
-          .getSingle();
+      final store = await (_db.select(
+        _db.stores,
+      )..where((t) => t.storeId.equals(storeId))).getSingle();
       final isPro = store.planType == PlanType.pro;
       final syncStatus = isPro ? SyncStatus.pending : SyncStatus.synced;
       final nowIso = _nowUtc().toIso8601String();
       var updatedCount = 0;
 
       for (final entry in validItems) {
-        final product = await (_db.select(_db.products)
-              ..where(
-                (t) =>
-                    t.productId.equals(entry.productId) &
-                    t.storeId.equals(storeId) &
-                    t.isArchived.equals(false),
-              ))
-            .getSingleOrNull();
+        final product =
+            await (_db.select(_db.products)..where(
+                  (t) =>
+                      t.productId.equals(entry.productId) &
+                      t.storeId.equals(storeId) &
+                      t.isArchived.equals(false),
+                ))
+                .getSingleOrNull();
         if (product == null) continue;
 
         final oldStock = product.stockQty;
         final newStock = oldStock + entry.qtyToAdd;
 
-        await (_db.update(_db.products)
-              ..where((t) => t.productId.equals(product.productId)))
-            .write(
+        await (_db.update(
+          _db.products,
+        )..where((t) => t.productId.equals(product.productId))).write(
           ProductsCompanion(
             stockQty: Value(newStock),
             syncStatus: Value(syncStatus),
@@ -603,7 +605,8 @@ class InventoryRepository {
           stockDelta: entry.qtyToAdd,
           oldValue: oldStock,
           newValue: newStock,
-          note: 'Stok masuk massal dari Daftar Kulakan (+${entry.qtyToAdd} ${product.baseUnit})',
+          note:
+              'Stok masuk massal dari Daftar Kulakan (+${entry.qtyToAdd} ${product.baseUnit})',
           nowIso: nowIso,
           syncStatus: syncStatus,
           enqueueDelta: isPro,
@@ -623,25 +626,23 @@ class InventoryRepository {
     required String productId,
   }) async {
     await _db.transaction(() async {
-      final store = await (_db.select(_db.stores)
-            ..where((t) => t.storeId.equals(storeId)))
-          .getSingle();
+      final store = await (_db.select(
+        _db.stores,
+      )..where((t) => t.storeId.equals(storeId))).getSingle();
       final isPro = store.planType == PlanType.pro;
       final nowIso = _nowUtc().toIso8601String();
 
-      await (_db.update(_db.products)
-            ..where(
-              (t) =>
-                  t.productId.equals(productId) & t.storeId.equals(storeId),
-            ))
+      await (_db.update(_db.products)..where(
+            (t) => t.productId.equals(productId) & t.storeId.equals(storeId),
+          ))
           .write(
-        ProductsCompanion(
-          isArchived: const Value(true),
-          archivedAt: Value(nowIso),
-          syncStatus: Value(isPro ? SyncStatus.pending : SyncStatus.synced),
-          updatedAt: Value(nowIso),
-        ),
-      );
+            ProductsCompanion(
+              isArchived: const Value(true),
+              archivedAt: Value(nowIso),
+              syncStatus: Value(isPro ? SyncStatus.pending : SyncStatus.synced),
+              updatedAt: Value(nowIso),
+            ),
+          );
 
       if (isPro) {
         await _enqueueProductUpsert(productId, storeId, nowIso);
@@ -675,11 +676,13 @@ class InventoryRepository {
     required List<ProductUnitDraft> extraUnits,
     required String nowIso,
   }) async {
-    await (_db.delete(_db.productUnits)
-          ..where((t) => t.productId.equals(productId)))
-        .go();
+    await (_db.delete(
+      _db.productUnits,
+    )..where((t) => t.productId.equals(productId))).go();
 
-    await _db.into(_db.productUnits).insert(
+    await _db
+        .into(_db.productUnits)
+        .insert(
           ProductUnitsCompanion.insert(
             unitId: Value(generateUuidV4()),
             productId: productId,
@@ -692,7 +695,9 @@ class InventoryRepository {
         );
 
     for (final unit in extraUnits) {
-      await _db.into(_db.productUnits).insert(
+      await _db
+          .into(_db.productUnits)
+          .insert(
             ProductUnitsCompanion.insert(
               unitId: Value(unit.unitId ?? generateUuidV4()),
               productId: productId,
@@ -721,7 +726,9 @@ class InventoryRepository {
     required bool enqueueDelta,
   }) async {
     final logId = generateUuidV4();
-    await _db.into(_db.stockPriceLogs).insert(
+    await _db
+        .into(_db.stockPriceLogs)
+        .insert(
           StockPriceLogsCompanion.insert(
             logId: Value(logId),
             storeId: storeId,
@@ -739,7 +746,9 @@ class InventoryRepository {
         );
 
     if (enqueueDelta) {
-      await _db.into(_db.syncQueue).insert(
+      await _db
+          .into(_db.syncQueue)
+          .insert(
             SyncQueueCompanion.insert(
               entityType: 'stock_price_logs',
               entityId: logId,
@@ -768,10 +777,12 @@ class InventoryRepository {
     String storeId,
     String nowIso,
   ) async {
-    final product = await (_db.select(_db.products)
-          ..where((t) => t.productId.equals(productId)))
-        .getSingle();
-    await _db.into(_db.syncQueue).insert(
+    final product = await (_db.select(
+      _db.products,
+    )..where((t) => t.productId.equals(productId))).getSingle();
+    await _db
+        .into(_db.syncQueue)
+        .insert(
           SyncQueueCompanion.insert(
             entityType: 'products',
             entityId: productId,

@@ -46,6 +46,7 @@ class _TransaksiTabScreenState extends ConsumerState<TransaksiTabScreen> {
             tooltip: 'Muat ulang',
             onPressed: () {
               ref.invalidate(transactionHistoryProvider);
+              ref.invalidate(stockReturnHistoryProvider);
               ref.invalidate(kasbonListProvider);
             },
             icon: const Icon(LucideIcons.refreshCw, size: 20),
@@ -67,10 +68,7 @@ class _TransaksiTabScreenState extends ConsumerState<TransaksiTabScreen> {
                     value: 0,
                     label: Text('Riwayat Transaksi'),
                   ),
-                  ButtonSegment<int>(
-                    value: 1,
-                    label: Text('Buku Kasbon'),
-                  ),
+                  ButtonSegment<int>(value: 1, label: Text('Buku Kasbon')),
                 ],
                 selected: {_selectedSubTab},
                 onSelectionChanged: (selection) {
@@ -99,6 +97,7 @@ class _TransactionHistorySubTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final activeFilter = ref.watch(transactionHistoryFilterProvider);
     final historyAsync = ref.watch(transactionHistoryProvider);
+    final returnsAsync = ref.watch(stockReturnHistoryProvider);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -136,7 +135,7 @@ class _TransactionHistorySubTab extends ConsumerWidget {
             ),
           ),
 
-        // Filter Chips: Hari Ini, 7 Hari, Bulan, Void
+        // Filter Chips: Hari Ini, 7 Hari, Bulan, Void, Retur
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -176,7 +175,16 @@ class _TransactionHistorySubTab extends ConsumerWidget {
               ),
             ),
             data: (items) {
-              if (items.isEmpty) {
+              // Gabungkan Retur Barang ke dalam riwayat (urut waktu terbaru).
+              final returns = returnsAsync.value ?? const <StockReturnEntry>[];
+              final entries = <_HistoryEntry>[
+                for (final t in items)
+                  _HistoryEntry(date: t.transaction.trxDate, transaction: t),
+                for (final r in returns)
+                  _HistoryEntry(date: r.log.createdAt, stockReturn: r),
+              ]..sort((a, b) => b.date.compareTo(a.date));
+
+              if (entries.isEmpty) {
                 return Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
@@ -190,15 +198,22 @@ class _TransactionHistorySubTab extends ConsumerWidget {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          activeFilter == TransactionHistoryFilter.voided
-                              ? 'Belum ada transaksi VOID'
-                              : 'Belum ada transaksi pada periode "${activeFilter.label}"',
+                          switch (activeFilter) {
+                            TransactionHistoryFilter.voided =>
+                              'Belum ada transaksi VOID',
+                            TransactionHistoryFilter.retur =>
+                              'Belum ada retur barang',
+                            _ =>
+                              'Belum ada transaksi pada periode "${activeFilter.label}"',
+                          },
                           textAlign: TextAlign.center,
                           style: NataTextStyles.title,
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Transaksi dari Tab Kasir otomatis muncul di sini secara real-time.',
+                          activeFilter == TransactionHistoryFilter.retur
+                              ? 'Retur dari Tab Barang otomatis muncul di sini.'
+                              : 'Transaksi & retur barang otomatis muncul di sini secara real-time.',
                           textAlign: TextAlign.center,
                           style: NataTextStyles.caption,
                         ),
@@ -210,10 +225,15 @@ class _TransactionHistorySubTab extends ConsumerWidget {
 
               return ListView.separated(
                 padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
-                itemCount: items.length,
+                itemCount: entries.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (context, index) {
-                  final summary = items[index];
+                  final entry = entries[index];
+                  final retur = entry.stockReturn;
+                  if (retur != null) {
+                    return _StockReturnCard(entry: retur);
+                  }
+                  final summary = entry.transaction!;
                   return _TransactionCard(
                     summary: summary,
                     onTap: () => showTransactionDetailSheet(
@@ -231,11 +251,109 @@ class _TransactionHistorySubTab extends ConsumerWidget {
   }
 }
 
+/// Satu baris pada daftar riwayat: transaksi penjualan ATAU retur barang.
+class _HistoryEntry {
+  const _HistoryEntry({required this.date, this.transaction, this.stockReturn});
+
+  final String date;
+  final TransactionSummary? transaction;
+  final StockReturnEntry? stockReturn;
+}
+
+/// Kartu Retur Barang pada Riwayat Transaksi (catatan stok keluar, bukan nota).
+class _StockReturnCard extends StatelessWidget {
+  const _StockReturnCard({required this.entry});
+
+  final StockReturnEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final log = entry.log;
+    return Card(
+      key: Key('retur_card_${log.logId}'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  LucideIcons.rotateCcw,
+                  size: 16,
+                  color: NataColors.warning,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    entry.productName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: NataTextStyles.title,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: NataColors.warningBg,
+                    borderRadius: BorderRadius.circular(NataRadius.pill),
+                  ),
+                  child: Text(
+                    'RETUR',
+                    style: NataTextStyles.caption.copyWith(
+                      color: NataColors.warning,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '${ReceiptFormatter.formatReceiptTimestamp(log.createdAt)} · Oleh: ${entry.actorName}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: NataTextStyles.caption,
+            ),
+            const SizedBox(height: 10),
+            const Divider(),
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    log.note.isEmpty ? 'Retur barang' : log.note,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: true,
+                    style: NataTextStyles.caption.copyWith(
+                      color: NataColors.textMuted,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '-${entry.returnedBaseQty} ${entry.baseUnit}',
+                  style: NataTextStyles.price.copyWith(
+                    color: NataColors.warning,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _TransactionCard extends StatelessWidget {
-  const _TransactionCard({
-    required this.summary,
-    required this.onTap,
-  });
+  const _TransactionCard({required this.summary, required this.onTap});
 
   final TransactionSummary summary;
   final VoidCallback onTap;
@@ -249,20 +367,20 @@ class _TransactionCard extends StatelessWidget {
         ? (label: 'VOID', bg: NataColors.dangerBg, fg: NataColors.danger)
         : switch (trx.paymentMethod) {
             PaymentMethod.tunai => (
-                label: 'TUNAI',
-                bg: NataColors.successBg,
-                fg: NataColors.success,
-              ),
+              label: 'TUNAI',
+              bg: NataColors.successBg,
+              fg: NataColors.success,
+            ),
             PaymentMethod.kasbon => (
-                label: 'KASBON',
-                bg: NataColors.warningBg,
-                fg: NataColors.warning,
-              ),
+              label: 'KASBON',
+              bg: NataColors.warningBg,
+              fg: NataColors.warning,
+            ),
             _ => (
-                label: trx.paymentMethod,
-                bg: NataColors.primarySoft,
-                fg: NataColors.primaryDark,
-              ),
+              label: trx.paymentMethod,
+              bg: NataColors.primarySoft,
+              fg: NataColors.primaryDark,
+            ),
           };
 
     return Card(
@@ -452,8 +570,9 @@ class _BukuKasbonSubTab extends ConsumerWidget {
                           ),
                           decoration: BoxDecoration(
                             color: NataColors.primaryDark,
-                            borderRadius:
-                                BorderRadius.circular(NataRadius.pill),
+                            borderRadius: BorderRadius.circular(
+                              NataRadius.pill,
+                            ),
                           ),
                           child: Text(
                             '${paidRecords.length} Lunas',
@@ -500,10 +619,8 @@ class _BukuKasbonSubTab extends ConsumerWidget {
               for (final item in records) ...[
                 _KasbonCustomerCard(
                   item: item,
-                  onOpenPayment: () => showKasbonPaymentSheet(
-                    context: context,
-                    kasbon: item,
-                  ),
+                  onOpenPayment: () =>
+                      showKasbonPaymentSheet(context: context, kasbon: item),
                 ),
                 const SizedBox(height: 10),
               ],
@@ -515,10 +632,7 @@ class _BukuKasbonSubTab extends ConsumerWidget {
 }
 
 class _KasbonCustomerCard extends StatelessWidget {
-  const _KasbonCustomerCard({
-    required this.item,
-    required this.onOpenPayment,
-  });
+  const _KasbonCustomerCard({required this.item, required this.onOpenPayment});
 
   final KasbonWithDetails item;
   final VoidCallback onOpenPayment;
@@ -588,8 +702,9 @@ class _KasbonCustomerCard extends StatelessWidget {
                                 color: isLunas
                                     ? NataColors.successBg
                                     : NataColors.warningBg,
-                                borderRadius:
-                                    BorderRadius.circular(NataRadius.pill),
+                                borderRadius: BorderRadius.circular(
+                                  NataRadius.pill,
+                                ),
                               ),
                               child: Text(
                                 isLunas ? 'Lunas' : 'Belum Lunas',

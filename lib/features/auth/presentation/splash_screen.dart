@@ -71,29 +71,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Kasir Pintar & Manajemen Stok UMKM',
-                textAlign: TextAlign.center,
-                style: NataTextStyles.body.copyWith(
-                  color: NataColors.surface,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const Spacer(),
-              SizedBox(
-                width: 140,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(NataRadius.pill),
-                  child: const LinearProgressIndicator(
-                    minHeight: 5,
-                    backgroundColor: NataColors.primaryDark,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      NataColors.surface,
-                    ),
-                  ),
-                ),
                 const SizedBox(height: 16),
                 Text(
                   'Kasir Pintar & Manajemen Stok UMKM',

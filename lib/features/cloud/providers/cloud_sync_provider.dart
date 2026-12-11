@@ -7,13 +7,7 @@ import '../../auth/providers/session_provider.dart';
 import '../services/outbox_sync_worker.dart';
 
 /// Status tampilan indikator sinkronisasi Cloud di header aplikasi.
-enum CloudSyncStatusKind {
-  localFree,
-  synced,
-  syncing,
-  pending,
-  offlineError,
-}
+enum CloudSyncStatusKind { localFree, synced, syncing, pending, offlineError }
 
 /// Snapshot state sinkronisasi Cloud Plan Pro (Riverpod 3.x).
 class CloudSyncState {
@@ -60,7 +54,9 @@ class CloudSyncState {
 class CloudSyncNotifier extends Notifier<CloudSyncState> {
   @override
   CloudSyncState build() {
-    final planType = ref.watch(sessionProvider.select((s) => s.store?.planType));
+    final planType = ref.watch(
+      sessionProvider.select((s) => s.store?.planType),
+    );
     if (planType != PlanType.pro) {
       return const CloudSyncState(kind: CloudSyncStatusKind.localFree);
     }
@@ -77,14 +73,15 @@ class CloudSyncNotifier extends Notifier<CloudSyncState> {
 
     final worker = ref.read(outboxSyncWorkerProvider);
     final counts = await worker.getQueueCounts();
-    final lastSync =
-        await ref.read(authDaoProvider).getSetting(LocalSettingKeys.lastSyncAt);
+    final lastSync = await ref
+        .read(authDaoProvider)
+        .getSetting(LocalSettingKeys.lastSyncAt);
 
     final nextKind = counts.failedCount > 0
         ? CloudSyncStatusKind.offlineError
         : (counts.pendingCount > 0
-            ? CloudSyncStatusKind.pending
-            : CloudSyncStatusKind.synced);
+              ? CloudSyncStatusKind.pending
+              : CloudSyncStatusKind.synced);
 
     state = state.copyWith(
       kind: nextKind,
@@ -107,23 +104,21 @@ class CloudSyncNotifier extends Notifier<CloudSyncState> {
       );
     }
 
-    state = state.copyWith(
-      kind: CloudSyncStatusKind.syncing,
-      clearError: true,
-    );
+    state = state.copyWith(kind: CloudSyncStatusKind.syncing, clearError: true);
 
     final worker = ref.read(outboxSyncWorkerProvider);
     final result = await worker.processPendingQueue(
       ignoreBackoff: ignoreBackoff,
     );
-    final lastSync =
-        await ref.read(authDaoProvider).getSetting(LocalSettingKeys.lastSyncAt);
+    final lastSync = await ref
+        .read(authDaoProvider)
+        .getSetting(LocalSettingKeys.lastSyncAt);
 
     final nextKind = result.failedCount > 0
         ? CloudSyncStatusKind.offlineError
         : (result.remainingPendingCount > 0
-            ? CloudSyncStatusKind.pending
-            : CloudSyncStatusKind.synced);
+              ? CloudSyncStatusKind.pending
+              : CloudSyncStatusKind.synced);
 
     state = CloudSyncState(
       kind: nextKind,
@@ -138,7 +133,6 @@ class CloudSyncNotifier extends Notifier<CloudSyncState> {
   }
 }
 
-final cloudSyncProvider =
-    NotifierProvider<CloudSyncNotifier, CloudSyncState>(
+final cloudSyncProvider = NotifierProvider<CloudSyncNotifier, CloudSyncState>(
   CloudSyncNotifier.new,
 );

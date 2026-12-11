@@ -20,48 +20,43 @@ class SyncStatusBadge extends ConsumerWidget {
     final syncState = ref.watch(cloudSyncProvider);
     final offlineOnly = ref.watch(offlineOnlyProvider);
 
-    final ({
-      String label,
-      Color bg,
-      Color fg,
-      IconData? icon,
-      bool spinning,
-    }) style = switch (syncState.kind) {
+    final ({String label, Color bg, Color fg, IconData? icon, bool spinning})
+    style = switch (syncState.kind) {
       CloudSyncStatusKind.localFree => (
-          label: 'Offline',
-          bg: NataColors.primaryDark,
-          fg: NataColors.surface,
-          icon: LucideIcons.hardDrive,
-          spinning: false,
-        ),
+        label: 'Offline',
+        bg: NataColors.primaryDark,
+        fg: NataColors.surface,
+        icon: LucideIcons.hardDrive,
+        spinning: false,
+      ),
       CloudSyncStatusKind.synced => (
-          label: 'Cloud',
-          bg: NataColors.success,
-          fg: NataColors.surface,
-          icon: LucideIcons.cloud,
-          spinning: false,
-        ),
+        label: 'Cloud',
+        bg: NataColors.success,
+        fg: NataColors.surface,
+        icon: LucideIcons.cloud,
+        spinning: false,
+      ),
       CloudSyncStatusKind.syncing => (
-          label: 'Sync...',
-          bg: NataColors.primaryDark,
-          fg: NataColors.surface,
-          icon: null,
-          spinning: true,
-        ),
+        label: 'Sync...',
+        bg: NataColors.primaryDark,
+        fg: NataColors.surface,
+        icon: null,
+        spinning: true,
+      ),
       CloudSyncStatusKind.pending => (
-          label: 'Antre ${syncState.pendingCount}',
-          bg: NataColors.warning,
-          fg: NataColors.surface,
-          icon: LucideIcons.cloudUpload,
-          spinning: false,
-        ),
+        label: 'Antre ${syncState.pendingCount}',
+        bg: NataColors.warning,
+        fg: NataColors.surface,
+        icon: LucideIcons.cloudUpload,
+        spinning: false,
+      ),
       CloudSyncStatusKind.offlineError => (
-          label: 'Gagal ${syncState.failedCount}',
-          bg: NataColors.danger,
-          fg: NataColors.surface,
-          icon: LucideIcons.cloudOff,
-          spinning: false,
-        ),
+        label: 'Gagal ${syncState.failedCount}',
+        bg: NataColors.danger,
+        fg: NataColors.surface,
+        icon: LucideIcons.cloudOff,
+        spinning: false,
+      ),
     };
 
     return Tooltip(
@@ -99,11 +94,10 @@ class SyncStatusBadge extends ConsumerWidget {
                 final msg = res.failedCount > 0
                     ? 'Sinkronisasi tertunda: ${res.lastError ?? 'periksa internet.'}'
                     : (res.processedCount > 0
-                        ? '${res.processedCount} perubahan berhasil disinkronkan ke Cloud.'
-                        : 'Seluruh data toko sudah sinkron dengan Cloud.');
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(msg)),
-                );
+                          ? '${res.processedCount} perubahan berhasil disinkronkan ke Cloud.'
+                          : 'Seluruh data toko sudah sinkron dengan Cloud.');
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(msg)));
               },
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

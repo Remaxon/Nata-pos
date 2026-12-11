@@ -45,7 +45,9 @@ class _ReceiptTemplateScreenState extends ConsumerState<ReceiptTemplateScreen> {
   }
 
   Future<void> _loadShowLogo() async {
-    final value = await ref.read(profileRepositoryProvider).getShowLogoOnReceipt();
+    final value = await ref
+        .read(profileRepositoryProvider)
+        .getShowLogoOnReceipt();
     if (!mounted || _initializedLogo) return;
     setState(() {
       _showLogo = value;
@@ -74,15 +76,16 @@ class _ReceiptTemplateScreenState extends ConsumerState<ReceiptTemplateScreen> {
     });
 
     try {
-      final updatedStore =
-          await ref.read(profileRepositoryProvider).updateReceiptTemplate(
-                storeId: storeId,
-                actorRole: session.activeRole,
-                paperSize: _paperSize,
-                receiptHeader: _headerController.text,
-                receiptFooter: _footerController.text,
-                showLogoOnReceipt: _showLogo,
-              );
+      final updatedStore = await ref
+          .read(profileRepositoryProvider)
+          .updateReceiptTemplate(
+            storeId: storeId,
+            actorRole: session.activeRole,
+            paperSize: _paperSize,
+            receiptHeader: _headerController.text,
+            receiptFooter: _footerController.text,
+            showLogoOnReceipt: _showLogo,
+          );
 
       ref.read(sessionProvider.notifier).updateActiveStore(updatedStore);
       ref.invalidate(receiptShowLogoProvider);
@@ -91,9 +94,7 @@ class _ReceiptTemplateScreenState extends ConsumerState<ReceiptTemplateScreen> {
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Template struk ${_paperSize}mm berhasil disimpan.',
-          ),
+          content: Text('Template struk ${_paperSize}mm berhasil disimpan.'),
         ),
       );
     } catch (e) {
@@ -126,9 +127,7 @@ class _ReceiptTemplateScreenState extends ConsumerState<ReceiptTemplateScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Template Struk / Nota'),
-      ),
+      appBar: AppBar(title: const Text('Template Struk / Nota')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -234,17 +233,16 @@ class _ReceiptTemplateScreenState extends ConsumerState<ReceiptTemplateScreen> {
               decoration: BoxDecoration(
                 color: NataColors.surface,
                 borderRadius: BorderRadius.circular(NataRadius.card),
-                border: Border.all(
-                  color: NataColors.primaryBorder,
-                  width: 1.5,
-                ),
+                border: Border.all(color: NataColors.primaryBorder, width: 1.5),
               ),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Text(
                   previewLines.join('\n'),
                   style: NataTextStyles.receiptMono.copyWith(
-                    fontSize: _paperSize == NataConstants.paperSize80mm ? 11 : 12,
+                    fontSize: _paperSize == NataConstants.paperSize80mm
+                        ? 11
+                        : 12,
                   ),
                 ),
               ),

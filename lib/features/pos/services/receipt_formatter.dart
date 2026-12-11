@@ -39,9 +39,10 @@ abstract final class ReceiptFormatter {
         'Tunai (Bayar ${formatRupiah(trx.paidAmount)} | Kembali ${formatRupiah(trx.changeAmount)})',
       PaymentMethod.transfer => 'Transfer Bank (Lunas)',
       PaymentMethod.qris => 'QRIS Statis (Lunas)',
-      PaymentMethod.kasbon => receipt.kasbon != null
-          ? 'Kasbon — ${receipt.kasbon!.customerName} (Sisa ${formatRupiah(receipt.kasbon!.totalDebt - receipt.kasbon!.paidDebt)})'
-          : 'Kasbon',
+      PaymentMethod.kasbon =>
+        receipt.kasbon != null
+            ? 'Kasbon — ${receipt.kasbon!.customerName} (Sisa ${formatRupiah(receipt.kasbon!.totalDebt - receipt.kasbon!.paidDebt)})'
+            : 'Kasbon',
       _ => trx.paymentMethod,
     };
   }
@@ -107,10 +108,7 @@ abstract final class ReceiptFormatter {
 
   /// Menghasilkan payload ESC/POS untuk printer thermal Bluetooth 58mm (32 char)
   /// atau 80mm (48 char) dengan pemotongan nama produk maksimal 2 baris.
-  static List<int> buildEscPosBytes(
-    CheckoutReceipt receipt, {
-    int? paperSize,
-  }) {
+  static List<int> buildEscPosBytes(CheckoutReceipt receipt, {int? paperSize}) {
     final size = paperSize ?? receipt.store.paperSize;
     final width = size == NataConstants.paperSize80mm ? 48 : 32;
     final divider = '-' * width;
@@ -122,7 +120,7 @@ abstract final class ReceiptFormatter {
     void setAlign(int mode) => bytes.addAll([0x1B, 0x61, mode]); // 0=L,1=C,2=R
     void setBold(bool on) => bytes.addAll([0x1B, 0x45, on ? 1 : 0]);
     void writeLine(String text) {
-      bytes.addAll(latin1.encode(_sanitizeAscii(text)));
+      bytes.addAll(latin1.encode(sanitizeAscii(text)));
       bytes.add(0x0A);
     }
 
@@ -132,12 +130,16 @@ abstract final class ReceiptFormatter {
 
     setAlign(1);
     setBold(true);
-    for (final line in _wrapText(header, width, maxLines: 2)) {
+    for (final line in wrapText(header, width, maxLines: 2)) {
       writeLine(line);
     }
     setBold(false);
     if (receipt.store.address.trim().isNotEmpty) {
-      for (final line in _wrapText(receipt.store.address.trim(), width, maxLines: 2)) {
+      for (final line in wrapText(
+        receipt.store.address.trim(),
+        width,
+        maxLines: 2,
+      )) {
         writeLine(line);
       }
     }
@@ -150,36 +152,46 @@ abstract final class ReceiptFormatter {
     writeLine(divider);
 
     for (final item in receipt.items) {
-      for (final nameLine in _wrapText(item.productNameSnapshot, width, maxLines: 2)) {
+      for (final nameLine in wrapText(
+        item.productNameSnapshot,
+        width,
+        maxLines: 2,
+      )) {
         writeLine(nameLine);
       }
       final qtyPrice =
           '${item.qty} ${item.unitNameSnapshot} x ${formatRupiah(item.sellPriceSnapshot)}';
       final subtotalStr = formatRupiah(item.lineSubtotal);
-      writeLine(_leftRight(qtyPrice, subtotalStr, width));
+      writeLine(leftRight(qtyPrice, subtotalStr, width));
       if (item.itemDiscount > 0) {
         writeLine(
-          _leftRight('  Diskon item', '-${formatRupiah(item.itemDiscount)}', width),
+          leftRight(
+            '  Diskon item',
+            '-${formatRupiah(item.itemDiscount)}',
+            width,
+          ),
         );
       }
     }
 
     final trx = receipt.transaction;
     writeLine(divider);
-    writeLine(_leftRight('Subtotal', formatRupiah(trx.subtotal), width));
+    writeLine(leftRight('Subtotal', formatRupiah(trx.subtotal), width));
     if (trx.discountAmount > 0) {
-      writeLine(_leftRight('Diskon Nota', '-${formatRupiah(trx.discountAmount)}', width));
+      writeLine(
+        leftRight('Diskon Nota', '-${formatRupiah(trx.discountAmount)}', width),
+      );
     }
     setBold(true);
-    writeLine(_leftRight('TOTAL', formatRupiah(trx.totalAmount), width));
+    writeLine(leftRight('TOTAL', formatRupiah(trx.totalAmount), width));
     setBold(false);
-    writeLine(_leftRight('Metode', trx.paymentMethod, width));
+    writeLine(leftRight('Metode', trx.paymentMethod, width));
     if (trx.paymentMethod == PaymentMethod.tunai) {
-      writeLine(_leftRight('Bayar', formatRupiah(trx.paidAmount), width));
-      writeLine(_leftRight('Kembali', formatRupiah(trx.changeAmount), width));
+      writeLine(leftRight('Bayar', formatRupiah(trx.paidAmount), width));
+      writeLine(leftRight('Kembali', formatRupiah(trx.changeAmount), width));
     } else if (trx.paymentMethod == PaymentMethod.kasbon &&
         receipt.kasbon != null) {
-      writeLine(_leftRight('Pelanggan', receipt.kasbon!.customerName, width));
+      writeLine(leftRight('Pelanggan', receipt.kasbon!.customerName, width));
     }
 
     writeLine(divider);
@@ -187,7 +199,7 @@ abstract final class ReceiptFormatter {
     final footer = receipt.store.receiptFooter.trim().isNotEmpty
         ? receipt.store.receiptFooter.trim()
         : 'Terima kasih telah berbelanja!';
-    for (final line in _wrapText(footer, width, maxLines: 2)) {
+    for (final line in wrapText(footer, width, maxLines: 2)) {
       writeLine(line);
     }
 
@@ -196,9 +208,9 @@ abstract final class ReceiptFormatter {
     return bytes;
   }
 
-  static String _leftRight(String left, String right, int width) {
-    final cleanLeft = _sanitizeAscii(left);
-    final cleanRight = _sanitizeAscii(right);
+  static String leftRight(String left, String right, int width) {
+    final cleanLeft = sanitizeAscii(left);
+    final cleanRight = sanitizeAscii(right);
     final space = width - cleanLeft.length - cleanRight.length;
     if (space >= 1) {
       return '$cleanLeft${' ' * space}$cleanRight';
@@ -208,17 +220,15 @@ abstract final class ReceiptFormatter {
     return '${cleanLeft.substring(0, maxLeft)} $cleanRight';
   }
 
-  static List<String> _wrapText(String text, int width, {int maxLines = 2}) {
-    final clean = _sanitizeAscii(text).trim();
+  static List<String> wrapText(String text, int width, {int maxLines = 2}) {
+    final clean = sanitizeAscii(text).trim();
     if (clean.length <= width) return [clean];
     final result = <String>[];
     var remaining = clean;
     while (remaining.isNotEmpty && result.length < maxLines) {
       if (remaining.length <= width || result.length == maxLines - 1) {
         result.add(
-          remaining.length <= width
-              ? remaining
-              : remaining.substring(0, width),
+          remaining.length <= width ? remaining : remaining.substring(0, width),
         );
         break;
       }
@@ -230,7 +240,7 @@ abstract final class ReceiptFormatter {
     return result;
   }
 
-  static String _sanitizeAscii(String input) {
+  static String sanitizeAscii(String input) {
     return input
         .replaceAll('—', '-')
         .replaceAll('–', '-')

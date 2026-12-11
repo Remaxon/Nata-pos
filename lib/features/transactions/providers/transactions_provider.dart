@@ -16,10 +16,11 @@ class TransactionHistoryFilterNotifier
   void select(TransactionHistoryFilter filter) => state = filter;
 }
 
-final transactionHistoryFilterProvider = NotifierProvider<
-    TransactionHistoryFilterNotifier, TransactionHistoryFilter>(
-  TransactionHistoryFilterNotifier.new,
-);
+final transactionHistoryFilterProvider =
+    NotifierProvider<
+      TransactionHistoryFilterNotifier,
+      TransactionHistoryFilter
+    >(TransactionHistoryFilterNotifier.new);
 
 /// Riverpod 3.x [AsyncNotifier] daftar Riwayat Transaksi sesuai filter aktif.
 class TransactionHistoryNotifier
@@ -35,10 +36,29 @@ class TransactionHistoryNotifier
   }
 }
 
-final transactionHistoryProvider = AsyncNotifierProvider<
-    TransactionHistoryNotifier, List<TransactionSummary>>(
-  TransactionHistoryNotifier.new,
-);
+final transactionHistoryProvider =
+    AsyncNotifierProvider<TransactionHistoryNotifier, List<TransactionSummary>>(
+      TransactionHistoryNotifier.new,
+    );
+
+/// Riverpod 3.x [AsyncNotifier] catatan Retur Barang untuk Riwayat Transaksi
+/// (mengikuti filter aktif yang sama dengan daftar transaksi).
+class StockReturnHistoryNotifier extends AsyncNotifier<List<StockReturnEntry>> {
+  @override
+  Future<List<StockReturnEntry>> build() async {
+    final storeId = ref.watch(sessionProvider.select((s) => s.storeId));
+    if (storeId == null) return const [];
+    final filter = ref.watch(transactionHistoryFilterProvider);
+    return ref
+        .watch(transactionRepositoryProvider)
+        .getStockReturns(storeId, filter: filter);
+  }
+}
+
+final stockReturnHistoryProvider =
+    AsyncNotifierProvider<StockReturnHistoryNotifier, List<StockReturnEntry>>(
+      StockReturnHistoryNotifier.new,
+    );
 
 /// Riverpod 3.x [AsyncNotifier] daftar catatan piutang Buku Kasbon pelanggan.
 class KasbonListNotifier extends AsyncNotifier<List<KasbonWithDetails>> {
@@ -52,5 +72,5 @@ class KasbonListNotifier extends AsyncNotifier<List<KasbonWithDetails>> {
 
 final kasbonListProvider =
     AsyncNotifierProvider<KasbonListNotifier, List<KasbonWithDetails>>(
-  KasbonListNotifier.new,
-);
+      KasbonListNotifier.new,
+    );

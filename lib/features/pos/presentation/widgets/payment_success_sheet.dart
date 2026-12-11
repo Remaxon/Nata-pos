@@ -325,7 +325,9 @@ class _ReceiptRow extends StatelessWidget {
             child: Text(
               label,
               style: NataTextStyles.body.copyWith(
-                color: isBold ? NataColors.textPrimary : NataColors.textSecondary,
+                color: isBold
+                    ? NataColors.textPrimary
+                    : NataColors.textSecondary,
                 fontWeight: isBold ? FontWeight.w700 : FontWeight.w500,
               ),
             ),

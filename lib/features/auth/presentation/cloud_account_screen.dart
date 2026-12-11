@@ -63,8 +63,7 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
         if (!mounted) return;
         setState(() {
           _submitting = false;
-          _cloudError =
-              'Layanan Plan Pro Cloud belum tersedia pada versi ini. Silakan kembali dan gunakan Mode Free (Offline).';
+          _cloudError = 'Layanan Plan Pro Cloud belum tersedia pada versi ini. Silakan kembali dan gunakan Mode Free (Offline).';
         });
         return;
       }
@@ -83,7 +82,9 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
         return;
       }
 
-      await ref.read(sessionProvider.notifier).completeSetup(
+      await ref
+          .read(sessionProvider.notifier)
+          .completeSetup(
             storeName: _storeNameController.text,
             ownerName: 'Master ${_storeNameController.text.trim()}',
             masterPin: _pinController.text,
@@ -281,8 +282,9 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: NataColors.dangerBg,
-                            borderRadius:
-                                BorderRadius.circular(NataRadius.button),
+                            borderRadius: BorderRadius.circular(
+                              NataRadius.button,
+                            ),
                             border: Border.all(color: NataColors.danger),
                           ),
                           child: Text(
@@ -302,8 +304,9 @@ class _CloudAccountScreenState extends ConsumerState<CloudAccountScreen> {
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: NataColors.successBg,
-                            borderRadius:
-                                BorderRadius.circular(NataRadius.button),
+                            borderRadius: BorderRadius.circular(
+                              NataRadius.button,
+                            ),
                             border: Border.all(color: NataColors.success),
                           ),
                           child: Text(

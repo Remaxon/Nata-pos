@@ -20,8 +20,8 @@ class ProductSearchQueryNotifier extends Notifier<String> {
 
 final productSearchQueryProvider =
     NotifierProvider<ProductSearchQueryNotifier, String>(
-  ProductSearchQueryNotifier.new,
-);
+      ProductSearchQueryNotifier.new,
+    );
 
 /// Riverpod 3.x [Notifier] untuk filter kategori aktif di layar Kasir.
 class ProductCategoryFilterNotifier extends Notifier<String> {
@@ -38,8 +38,8 @@ class ProductCategoryFilterNotifier extends Notifier<String> {
 
 final productCategoryFilterProvider =
     NotifierProvider<ProductCategoryFilterNotifier, String>(
-  ProductCategoryFilterNotifier.new,
-);
+      ProductCategoryFilterNotifier.new,
+    );
 
 /// Riverpod 3.x [AsyncNotifier] yang mengeksekusi query FTS5 (`products_fts`)
 /// secara reaktif untuk toko yang sedang aktif di [sessionProvider].
@@ -57,8 +57,8 @@ class ProductSearchResultsNotifier
 
 final productSearchResultsProvider =
     AsyncNotifierProvider<ProductSearchResultsNotifier, List<ProductWithUnits>>(
-  ProductSearchResultsNotifier.new,
-);
+      ProductSearchResultsNotifier.new,
+    );
 
 /// Riverpod 3.x [AsyncNotifier] daftar seluruh katalog aktif (beserta multi-satuan)
 /// untuk grid Kasir & daftar kategori.
@@ -74,5 +74,5 @@ class StoreCatalogNotifier extends AsyncNotifier<List<ProductWithUnits>> {
 
 final storeCatalogProvider =
     AsyncNotifierProvider<StoreCatalogNotifier, List<ProductWithUnits>>(
-  StoreCatalogNotifier.new,
-);
+      StoreCatalogNotifier.new,
+    );

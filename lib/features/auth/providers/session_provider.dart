@@ -39,8 +39,7 @@ class SessionState {
   /// Role aktif pengguna; fail-closed ke `KASIR` bila belum terautentikasi.
   String get activeRole => activeUser?.role ?? UserRole.kasir;
 
-  bool get isMaster =>
-      isAuthenticated && activeUser?.role == UserRole.master;
+  bool get isMaster => isAuthenticated && activeUser?.role == UserRole.master;
 
   bool get isAuthenticated =>
       stage == AuthFlowStage.authenticated &&
@@ -64,8 +63,9 @@ class SessionState {
       deviceId: deviceId ?? this.deviceId,
       store: store ?? this.store,
       activeUser: clearActiveUser ? null : (activeUser ?? this.activeUser),
-      statusMessage:
-          clearStatusMessage ? null : (statusMessage ?? this.statusMessage),
+      statusMessage: clearStatusMessage
+          ? null
+          : (statusMessage ?? this.statusMessage),
     );
   }
 }
@@ -169,7 +169,8 @@ class SessionNotifier extends Notifier<SessionState> {
       stage: AuthFlowStage.pinLogin,
       deviceId: deviceId,
       store: store,
-      statusMessage: 'Toko "$storeName" berhasil disiapkan. Silakan masuk dengan PIN.',
+      statusMessage:
+          'Toko "$storeName" berhasil disiapkan. Silakan masuk dengan PIN.',
     );
   }
 
@@ -198,7 +199,8 @@ class SessionNotifier extends Notifier<SessionState> {
     final result = await repo.verifyPinLogin(userId: userId, pin: pin);
 
     if (result.isSuccess && result.user != null && result.store != null) {
-      final deviceId = state.deviceId ??
+      final deviceId =
+          state.deviceId ??
           result.user!.deviceId ??
           await ref.read(authDaoProvider).getOrCreateDeviceId();
       state = SessionState(
@@ -256,14 +258,13 @@ class StoreUsersNotifier extends AsyncNotifier<List<User>> {
     if (storeId == null) {
       return const <User>[];
     }
-    return ref.watch(authDaoProvider).getUsersForStore(
-          storeId,
-          onlyActive: false,
-        );
+    return ref
+        .watch(authDaoProvider)
+        .getUsersForStore(storeId, onlyActive: false);
   }
 }
 
 final storeUsersProvider =
     AsyncNotifierProvider<StoreUsersNotifier, List<User>>(
-  StoreUsersNotifier.new,
-);
+      StoreUsersNotifier.new,
+    );

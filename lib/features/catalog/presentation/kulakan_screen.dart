@@ -48,7 +48,8 @@ class _KulakanScreenState extends ConsumerState<KulakanScreen> {
         .map(
           (i) => KulakanOrderEntry(
             product: i.product,
-            orderQty: _qtyByProductId[i.product.productId] ??
+            orderQty:
+                _qtyByProductId[i.product.productId] ??
                 InventoryRepository.suggestKulakanQty(i.product),
           ),
         )
@@ -61,8 +62,10 @@ class _KulakanScreenState extends ConsumerState<KulakanScreen> {
     final session = ref.read(sessionProvider);
     if (session.storeId == null || session.activeUserId == null) return;
 
-    final totalCapital =
-        entries.fold<int>(0, (sum, e) => sum + e.estimatedCapital);
+    final totalCapital = entries.fold<int>(
+      0,
+      (sum, e) => sum + e.estimatedCapital,
+    );
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -107,9 +110,7 @@ class _KulakanScreenState extends ConsumerState<KulakanScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              'Berhasil mencatat stok masuk untuk $count produk.',
-            ),
+            content: Text('Berhasil mencatat stok masuk untuk $count produk.'),
           ),
         );
         Navigator.of(context).pop(true);
@@ -141,8 +142,10 @@ class _KulakanScreenState extends ConsumerState<KulakanScreen> {
         .toList();
     final visibleItems = _showLowStockOnly ? lowStockItems : allItems;
     final selectedEntries = _selectedEntries(allItems);
-    final totalCapital =
-        selectedEntries.fold<int>(0, (sum, e) => sum + e.estimatedCapital);
+    final totalCapital = selectedEntries.fold<int>(
+      0,
+      (sum, e) => sum + e.estimatedCapital,
+    );
 
     return Scaffold(
       backgroundColor: NataColors.background,
@@ -220,7 +223,8 @@ class _KulakanScreenState extends ConsumerState<KulakanScreen> {
                       final item = visibleItems[index];
                       final p = item.product;
                       final selected = _selectedIds.contains(p.productId);
-                      final qty = _qtyByProductId[p.productId] ??
+                      final qty =
+                          _qtyByProductId[p.productId] ??
                           InventoryRepository.suggestKulakanQty(p);
                       final lineModal = qty * p.costPrice;
                       final isOut = p.stockQty <= 0;
@@ -281,19 +285,20 @@ class _KulakanScreenState extends ConsumerState<KulakanScreen> {
                                             Container(
                                               padding:
                                                   const EdgeInsets.symmetric(
-                                                horizontal: 8,
-                                                vertical: 3,
-                                              ),
+                                                    horizontal: 8,
+                                                    vertical: 3,
+                                                  ),
                                               decoration: BoxDecoration(
                                                 color: isOut
                                                     ? NataColors.dangerBg
                                                     : (p.stockQty <= p.minStock
-                                                        ? NataColors.warningBg
-                                                        : NataColors.successBg),
+                                                          ? NataColors.warningBg
+                                                          : NataColors
+                                                                .successBg),
                                                 borderRadius:
                                                     BorderRadius.circular(
-                                                  NataRadius.pill,
-                                                ),
+                                                      NataRadius.pill,
+                                                    ),
                                               ),
                                               child: Text(
                                                 isOut
@@ -301,13 +306,15 @@ class _KulakanScreenState extends ConsumerState<KulakanScreen> {
                                                     : 'Sisa ${p.stockQty} ${p.baseUnit}',
                                                 style: NataTextStyles.caption
                                                     .copyWith(
-                                                  color: isOut
-                                                      ? NataColors.danger
-                                                      : (p.stockQty <=
-                                                              p.minStock
-                                                          ? NataColors.warning
-                                                          : NataColors.success),
-                                                ),
+                                                      color: isOut
+                                                          ? NataColors.danger
+                                                          : (p.stockQty <=
+                                                                    p.minStock
+                                                                ? NataColors
+                                                                      .warning
+                                                                : NataColors
+                                                                      .success),
+                                                    ),
                                               ),
                                             ),
                                             const SizedBox(width: 8),
@@ -345,11 +352,14 @@ class _KulakanScreenState extends ConsumerState<KulakanScreen> {
                                     ),
                                     onPressed: qty > 1
                                         ? () => setState(() {
-                                              _qtyByProductId[p.productId] =
-                                                  qty - 1;
-                                            })
+                                            _qtyByProductId[p.productId] =
+                                                qty - 1;
+                                          })
                                         : null,
-                                    icon: const Icon(LucideIcons.minus, size: 16),
+                                    icon: const Icon(
+                                      LucideIcons.minus,
+                                      size: 16,
+                                    ),
                                   ),
                                   Padding(
                                     padding: const EdgeInsets.symmetric(
@@ -372,7 +382,10 @@ class _KulakanScreenState extends ConsumerState<KulakanScreen> {
                                       _qtyByProductId[p.productId] = qty + 1;
                                       _selectedIds.add(p.productId);
                                     }),
-                                    icon: const Icon(LucideIcons.plus, size: 16),
+                                    icon: const Icon(
+                                      LucideIcons.plus,
+                                      size: 16,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -423,7 +436,9 @@ class _KulakanScreenState extends ConsumerState<KulakanScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: NataColors.primarySoft,
-                            borderRadius: BorderRadius.circular(NataRadius.pill),
+                            borderRadius: BorderRadius.circular(
+                              NataRadius.pill,
+                            ),
                           ),
                           child: Text(
                             '${selectedEntries.length} Item',

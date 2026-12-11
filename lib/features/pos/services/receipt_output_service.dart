@@ -8,9 +8,7 @@ import 'receipt_formatter.dart';
 
 /// Hasil percobaan cetak struk Bluetooth (selalu terpisah dari transaksi DB).
 class PrintReceiptResult {
-  const PrintReceiptResult.success()
-      : isSuccess = true,
-        errorMessage = null;
+  const PrintReceiptResult.success() : isSuccess = true, errorMessage = null;
 
   const PrintReceiptResult.failure(this.errorMessage) : isSuccess = false;
 
@@ -56,9 +54,7 @@ class SharePlusReceiptAdapter implements ReceiptShareAdapter {
 
   @override
   Future<void> shareText(String text, {String? subject}) async {
-    await SharePlus.instance.share(
-      ShareParams(text: text, subject: subject),
-    );
+    await SharePlus.instance.share(ShareParams(text: text, subject: subject));
   }
 }
 
@@ -73,27 +69,33 @@ class ReceiptOutputService {
     ReceiptShareAdapter? shareAdapter,
     this.savedPrinterMacLoader,
     this.printTimeout = const Duration(seconds: 5),
-  })  : _printerAdapter =
-            printerAdapter ?? const ThermalBluetoothPrinterAdapter(),
-        _shareAdapter = shareAdapter ?? const SharePlusReceiptAdapter();
+  }) : _printerAdapter =
+           printerAdapter ?? const ThermalBluetoothPrinterAdapter(),
+       _shareAdapter = shareAdapter ?? const SharePlusReceiptAdapter();
 
   final BluetoothPrinterAdapter _printerAdapter;
   final ReceiptShareAdapter _shareAdapter;
   final Future<String?> Function()? savedPrinterMacLoader;
   final Duration printTimeout;
 
-  Future<PrintReceiptResult> printThermalReceipt(CheckoutReceipt receipt) async {
+  Future<PrintReceiptResult> printThermalReceipt(CheckoutReceipt receipt) {
+    return printThermalBytes(ReceiptFormatter.buildEscPosBytes(receipt));
+  }
+
+  /// Mengirim payload ESC/POS apa pun (nota penjualan, bukti bayar kasbon, dll.)
+  /// ke printer thermal Bluetooth dengan auto-reconnect printer tersimpan.
+  Future<PrintReceiptResult> printThermalBytes(List<int> escPosBytes) async {
     try {
-      final enabled =
-          await _printerAdapter.isBluetoothEnabled().timeout(printTimeout);
+      final enabled = await _printerAdapter.isBluetoothEnabled().timeout(
+        printTimeout,
+      );
       if (!enabled) {
         return const PrintReceiptResult.failure(
           'Bluetooth HP dalam keadaan mati. Nyalakan Bluetooth atau kirim Nota WA.',
         );
       }
 
-      var connected =
-          await _printerAdapter.isConnected().timeout(printTimeout);
+      var connected = await _printerAdapter.isConnected().timeout(printTimeout);
       if (!connected && savedPrinterMacLoader != null) {
         final savedMac = (await savedPrinterMacLoader!())?.trim();
         if (savedMac != null && savedMac.isNotEmpty) {
@@ -108,9 +110,9 @@ class ReceiptOutputService {
         );
       }
 
-      final escPosBytes = ReceiptFormatter.buildEscPosBytes(receipt);
-      final written =
-          await _printerAdapter.writeBytes(escPosBytes).timeout(printTimeout);
+      final written = await _printerAdapter
+          .writeBytes(escPosBytes)
+          .timeout(printTimeout);
       if (!written) {
         return const PrintReceiptResult.failure(
           'Printer tidak merespons saat mencetak struk. Silakan coba lagi atau kirim Nota WA.',

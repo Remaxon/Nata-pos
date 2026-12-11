@@ -31,10 +31,7 @@ Future<ProductWithUnits?> showQuickAddProductSheet({
 }
 
 class _QuickAddProductBody extends ConsumerStatefulWidget {
-  const _QuickAddProductBody({
-    this.initialBarcode,
-    this.initialName,
-  });
+  const _QuickAddProductBody({this.initialBarcode, this.initialName});
 
   final String? initialBarcode;
   final String? initialName;
@@ -62,8 +59,9 @@ class _QuickAddProductBodyState extends ConsumerState<_QuickAddProductBody> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.initialName ?? '');
-    _barcodeController =
-        TextEditingController(text: widget.initialBarcode ?? '');
+    _barcodeController = TextEditingController(
+      text: widget.initialBarcode ?? '',
+    );
   }
 
   @override
@@ -88,7 +86,9 @@ class _QuickAddProductBodyState extends ConsumerState<_QuickAddProductBody> {
     });
 
     try {
-      final created = await ref.read(checkoutRepositoryProvider).createQuickProduct(
+      final created = await ref
+          .read(checkoutRepositoryProvider)
+          .createQuickProduct(
             storeId: session.storeId!,
             actorUserId: session.activeUserId!,
             actorRole: session.activeRole,
@@ -137,7 +137,9 @@ class _QuickAddProductBodyState extends ConsumerState<_QuickAddProductBody> {
               ),
               child: Text(
                 _errorMsg!,
-                style: NataTextStyles.caption.copyWith(color: NataColors.danger),
+                style: NataTextStyles.caption.copyWith(
+                  color: NataColors.danger,
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -231,9 +233,7 @@ class _QuickAddProductBodyState extends ConsumerState<_QuickAddProductBody> {
             controller: _stockController,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: const InputDecoration(
-              labelText: 'Stok Awal *',
-            ),
+            decoration: const InputDecoration(labelText: 'Stok Awal *'),
             validator: (v) =>
                 int.tryParse(v ?? '') == null ? 'Masukkan stok awal' : null,
           ),
@@ -241,7 +241,9 @@ class _QuickAddProductBodyState extends ConsumerState<_QuickAddProductBody> {
           FilledButton(
             key: const Key('quick_product_save_button'),
             onPressed: _saving ? null : _submit,
-            child: Text(_saving ? 'Menyimpan...' : 'Simpan & Tambah ke Keranjang'),
+            child: Text(
+              _saving ? 'Menyimpan...' : 'Simpan & Tambah ke Keranjang',
+            ),
           ),
         ],
       ),

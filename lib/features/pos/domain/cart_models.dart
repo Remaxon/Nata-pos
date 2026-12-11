@@ -19,26 +19,24 @@ class CartItem {
   String get key => '${product.productId}::${unit.unitId}';
 
   /// Total satuan dasar (`base_unit`) yang akan dipotong saat checkout.
-  int get baseUnitsUsed => UnitConverter.toBaseUnits(
-        qty: qty,
-        conversionQty: unit.conversionQty,
-      );
+  int get baseUnitsUsed =>
+      UnitConverter.toBaseUnits(qty: qty, conversionQty: unit.conversionQty);
 
   /// Subtotal kotor sebelum diskon per-item.
   int get grossSubtotal => qty * unit.unitPrice;
 
   /// Subtotal bersih baris setelah diskon per-item (`>= 0`).
   int get lineSubtotal => UnitConverter.calculateLineSubtotal(
-        qty: qty,
-        unitPrice: unit.unitPrice,
-        itemDiscount: itemDiscount,
-      );
+    qty: qty,
+    unitPrice: unit.unitPrice,
+    itemDiscount: itemDiscount,
+  );
 
   /// HPP snapshot per 1 satuan terpilih (`cost_price * conversion_qty`).
   int get unitHppSnapshot => UnitConverter.calculateUnitHpp(
-        baseCostPrice: product.costPrice,
-        conversionQty: unit.conversionQty,
-      );
+    baseCostPrice: product.costPrice,
+    conversionQty: unit.conversionQty,
+  );
 
   CartItem copyWith({
     Product? product,
@@ -57,10 +55,7 @@ class CartItem {
 
 /// State keranjang belanja POS (seluruh nominal `int` Rupiah, non-negatif).
 class CartState {
-  const CartState({
-    this.items = const [],
-    this.orderDiscount = 0,
-  });
+  const CartState({this.items = const [], this.orderDiscount = 0});
 
   final List<CartItem> items;
   final int orderDiscount;
@@ -108,10 +103,7 @@ class CartState {
     return null;
   }
 
-  CartState copyWith({
-    List<CartItem>? items,
-    int? orderDiscount,
-  }) {
+  CartState copyWith({List<CartItem>? items, int? orderDiscount}) {
     return CartState(
       items: items ?? this.items,
       orderDiscount: orderDiscount ?? this.orderDiscount,
@@ -122,12 +114,12 @@ class CartState {
 /// Hasil operasi mutasi keranjang beserta pesan validasi (untuk UI & TC-05).
 class CartMutationResult {
   const CartMutationResult.success({this.item})
-      : isSuccess = true,
-        errorMessage = null;
+    : isSuccess = true,
+      errorMessage = null;
 
   const CartMutationResult.failure(this.errorMessage)
-      : isSuccess = false,
-        item = null;
+    : isSuccess = false,
+      item = null;
 
   final bool isSuccess;
   final String? errorMessage;

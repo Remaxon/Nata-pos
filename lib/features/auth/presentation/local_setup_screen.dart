@@ -55,22 +55,29 @@ class _LocalSetupScreenState extends ConsumerState<LocalSetupScreen> {
     });
 
     try {
-      await ref.read(sessionProvider.notifier).completeSetup(
+      await ref
+          .read(sessionProvider.notifier)
+          .completeSetup(
             storeName: _storeNameController.text,
             ownerName: _ownerNameController.text,
             masterPin: _pinController.text,
             recoveryQuestion: _selectedQuestion,
             recoveryAnswer: _recoveryAnswerController.text,
             planType: PlanType.free,
-            initialCashierName:
-                _addInitialCashier ? _cashierNameController.text : null,
-            initialCashierPin:
-                _addInitialCashier ? _cashierPinController.text : null,
+            initialCashierName: _addInitialCashier
+                ? _cashierNameController.text
+                : null,
+            initialCashierPin: _addInitialCashier
+                ? _cashierPinController.text
+                : null,
           );
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = e.toString().replaceFirst('Invalid argument(s): ', '');
+          _errorMessage = e.toString().replaceFirst(
+            'Invalid argument(s): ',
+            '',
+          );
         });
       }
     } finally {

@@ -11,10 +11,7 @@ import '../../../data/local/daos/auth_dao.dart';
 
 /// Informasi perangkat Bluetooth yang sudah dipasangkan (paired) di Android.
 class PairedBluetoothDevice {
-  const PairedBluetoothDevice({
-    required this.name,
-    required this.macAddress,
-  });
+  const PairedBluetoothDevice({required this.name, required this.macAddress});
 
   final String name;
   final String macAddress;
@@ -61,8 +58,9 @@ class ThermalBluetoothManagerAdapter implements BluetoothManagerAdapter {
   Future<bool> requestBluetoothPermission() async {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       try {
-        final granted =
-            await _permChannel.invokeMethod<bool>('requestPermissions');
+        final granted = await _permChannel.invokeMethod<bool>(
+          'requestPermissions',
+        );
         if (granted == true) return true;
       } on MissingPluginException {
         // Fallback ke pengecekan status plugin
@@ -77,8 +75,7 @@ class ThermalBluetoothManagerAdapter implements BluetoothManagerAdapter {
   Future<bool> openAppSettings() async {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       try {
-        final opened =
-            await _permChannel.invokeMethod<bool>('openAppSettings');
+        final opened = await _permChannel.invokeMethod<bool>('openAppSettings');
         return opened == true;
       } on MissingPluginException {
         return false;
@@ -210,8 +207,9 @@ class BluetoothDeviceService {
         );
       }
 
-      final connected =
-          await _adapter.connect(device.macAddress).timeout(timeout);
+      final connected = await _adapter
+          .connect(device.macAddress)
+          .timeout(timeout);
       if (!connected) {
         return BluetoothOperationResult.failure(
           'Gagal menghubungkan ke ${device.name} (${device.macAddress}). Pastikan printer menyala.',
@@ -219,8 +217,10 @@ class BluetoothDeviceService {
       }
 
       await _db.authDao.setSetting(LocalSettingKeys.printerName, device.name);
-      await _db.authDao
-          .setSetting(LocalSettingKeys.printerMac, device.macAddress);
+      await _db.authDao.setSetting(
+        LocalSettingKeys.printerMac,
+        device.macAddress,
+      );
       return BluetoothOperationResult.success(
         'Terhubung ke ${device.name} (${device.macAddress}).',
       );
@@ -229,9 +229,7 @@ class BluetoothDeviceService {
         'Koneksi ke ${device.name} timeout. Periksa jarak & daya printer.',
       );
     } catch (e) {
-      return BluetoothOperationResult.failure(
-        'Gagal terhubung ke printer: $e',
-      );
+      return BluetoothOperationResult.failure('Gagal terhubung ke printer: $e');
     }
   }
 
@@ -262,8 +260,7 @@ class BluetoothDeviceService {
       if (!connected) {
         final saved = await getSavedPrinter();
         if (saved != null) {
-          connected =
-              await _adapter.connect(saved.macAddress).timeout(timeout);
+          connected = await _adapter.connect(saved.macAddress).timeout(timeout);
         }
       }
       if (!connected) {
@@ -312,8 +309,9 @@ class BluetoothDeviceService {
   }) {
     final width = paperSize == NataConstants.paperSize80mm ? 48 : 32;
     final divider = '-' * width;
-    final resolvedHeader =
-        header.trim().isNotEmpty ? header.trim() : storeName.toUpperCase();
+    final resolvedHeader = header.trim().isNotEmpty
+        ? header.trim()
+        : storeName.toUpperCase();
     final resolvedFooter = footer.trim().isNotEmpty
         ? footer.trim()
         : 'Terima kasih telah berbelanja!';

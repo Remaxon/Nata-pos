@@ -26,8 +26,7 @@ class CloudAuthResult {
   }
 
   factory CloudAuthResult.oauthStarted({
-    String message =
-        'Halaman login Google dibuka. Selesaikan autentikasi lalu kembali ke aplikasi.',
+    String message = 'Halaman login Google dibuka. Selesaikan autentikasi lalu kembali ke aplikasi.',
   }) {
     return CloudAuthResult._(
       isSuccess: true,
@@ -37,10 +36,7 @@ class CloudAuthResult {
   }
 
   factory CloudAuthResult.failure(String message) {
-    return CloudAuthResult._(
-      isSuccess: false,
-      message: message,
-    );
+    return CloudAuthResult._(isSuccess: false, message: message);
   }
 
   final bool isSuccess;
@@ -196,7 +192,7 @@ class SupabaseCloudAuthAdapter implements CloudAuthAdapter {
 /// Layanan autentikasi Cloud NATA POS (Email/Password & Google Sign-In).
 class CloudAuthService {
   CloudAuthService({CloudAuthAdapter? adapter})
-      : _adapter = adapter ?? const SupabaseCloudAuthAdapter();
+    : _adapter = adapter ?? const SupabaseCloudAuthAdapter();
 
   final CloudAuthAdapter _adapter;
 
@@ -237,14 +233,9 @@ class CloudAuthService {
       );
     }
     if (password.isEmpty) {
-      return Future.value(
-        CloudAuthResult.failure('Kata sandi wajib diisi.'),
-      );
+      return Future.value(CloudAuthResult.failure('Kata sandi wajib diisi.'));
     }
-    return _adapter.signInWithEmail(
-      email: email.trim(),
-      password: password,
-    );
+    return _adapter.signInWithEmail(email: email.trim(), password: password);
   }
 
   Future<CloudAuthResult> signInWithGoogle() => _adapter.signInWithGoogle();

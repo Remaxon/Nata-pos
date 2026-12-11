@@ -83,10 +83,8 @@ class TransactionProfitSummary {
 
 /// Repository Checkout ACID (`db.transaction()`) dan Quick Add Produk.
 class CheckoutRepository {
-  CheckoutRepository(
-    this._db, {
-    DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+  CheckoutRepository(this._db, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
   final DateTime Function() _clock;
@@ -176,12 +174,12 @@ class CheckoutRepository {
     }
 
     return _db.transaction(() async {
-      final store = await (_db.select(_db.stores)
-            ..where((t) => t.storeId.equals(request.storeId)))
-          .getSingle();
-      final cashier = await (_db.select(_db.users)
-            ..where((t) => t.userId.equals(request.cashierId)))
-          .getSingle();
+      final store = await (_db.select(
+        _db.stores,
+      )..where((t) => t.storeId.equals(request.storeId))).getSingle();
+      final cashier = await (_db.select(
+        _db.users,
+      )..where((t) => t.userId.equals(request.cashierId))).getSingle();
 
       // 1. Verifikasi stok aktual di DB (akumulasi per product_id lintas satuan)
       final requestedBaseByProduct = <String, int>{};
@@ -196,13 +194,13 @@ class CheckoutRepository {
 
       final dbProductsById = <String, Product>{};
       for (final entry in requestedBaseByProduct.entries) {
-        final dbProduct = await (_db.select(_db.products)
-              ..where(
-                (t) =>
-                    t.productId.equals(entry.key) &
-                    t.storeId.equals(request.storeId),
-              ))
-            .getSingleOrNull();
+        final dbProduct =
+            await (_db.select(_db.products)..where(
+                  (t) =>
+                      t.productId.equals(entry.key) &
+                      t.storeId.equals(request.storeId),
+                ))
+                .getSingleOrNull();
         if (dbProduct == null || dbProduct.isArchived) {
           throw const CheckoutValidationException(
             'Salah satu produk tidak ditemukan atau sudah diarsipkan.',
@@ -230,7 +228,9 @@ class CheckoutRepository {
       final trxId = generateUuidV4();
 
       // 3. Insert header transactions (COMPLETED)
-      await _db.into(_db.transactions).insert(
+      await _db
+          .into(_db.transactions)
+          .insert(
             TransactionsCompanion.insert(
               trxId: Value(trxId),
               storeId: store.storeId,
@@ -273,7 +273,9 @@ class CheckoutRepository {
         );
         final itemId = generateUuidV4();
 
-        await _db.into(_db.transactionItems).insert(
+        await _db
+            .into(_db.transactionItems)
+            .insert(
               TransactionItemsCompanion.insert(
                 itemId: Value(itemId),
                 trxId: trxId,
@@ -309,9 +311,9 @@ class CheckoutRepository {
         final newStock = oldStock - baseDeducted;
         stockTracker[dbProduct.productId] = newStock;
 
-        await (_db.update(_db.products)
-              ..where((t) => t.productId.equals(dbProduct.productId)))
-            .write(
+        await (_db.update(
+          _db.products,
+        )..where((t) => t.productId.equals(dbProduct.productId))).write(
           ProductsCompanion(
             stockQty: Value(newStock),
             syncStatus: Value(syncStatus),
@@ -320,7 +322,9 @@ class CheckoutRepository {
         );
 
         final logId = generateUuidV4();
-        await _db.into(_db.stockPriceLogs).insert(
+        await _db
+            .into(_db.stockPriceLogs)
+            .insert(
               StockPriceLogsCompanion.insert(
                 logId: Value(logId),
                 storeId: store.storeId,
@@ -340,7 +344,9 @@ class CheckoutRepository {
             );
 
         if (isPro) {
-          await _db.into(_db.syncQueue).insert(
+          await _db
+              .into(_db.syncQueue)
+              .insert(
                 SyncQueueCompanion.insert(
                   entityType: 'stock_price_logs',
                   entityId: logId,
@@ -369,13 +375,17 @@ class CheckoutRepository {
         final kasbonId = generateUuidV4();
         final cleanCustomer = request.customerName!.trim();
         final cleanPhone = request.customerPhone?.trim();
-        final phoneVal =
-            (cleanPhone == null || cleanPhone.isEmpty) ? null : cleanPhone;
+        final phoneVal = (cleanPhone == null || cleanPhone.isEmpty)
+            ? null
+            : cleanPhone;
         final cleanAddress = request.customerAddress?.trim();
-        final addressVal =
-            (cleanAddress == null || cleanAddress.isEmpty) ? null : cleanAddress;
+        final addressVal = (cleanAddress == null || cleanAddress.isEmpty)
+            ? null
+            : cleanAddress;
 
-        await _db.into(_db.kasbonRecords).insert(
+        await _db
+            .into(_db.kasbonRecords)
+            .insert(
               KasbonRecordsCompanion.insert(
                 kasbonId: Value(kasbonId),
                 storeId: store.storeId,
@@ -406,7 +416,9 @@ class CheckoutRepository {
         );
 
         if (isPro) {
-          await _db.into(_db.syncQueue).insert(
+          await _db
+              .into(_db.syncQueue)
+              .insert(
                 SyncQueueCompanion.insert(
                   entityType: 'kasbon_records',
                   entityId: kasbonId,
@@ -431,7 +443,9 @@ class CheckoutRepository {
 
       // 6. Jika Plan Pro -> masukkan transaksi ke outbox sync_queue
       if (isPro) {
-        await _db.into(_db.syncQueue).insert(
+        await _db
+            .into(_db.syncQueue)
+            .insert(
               SyncQueueCompanion.insert(
                 entityType: 'transactions',
                 entityId: trxId,
@@ -471,9 +485,9 @@ class CheckoutRepository {
             );
       }
 
-      final savedTrx = await (_db.select(_db.transactions)
-            ..where((t) => t.trxId.equals(trxId)))
-          .getSingle();
+      final savedTrx = await (_db.select(
+        _db.transactions,
+      )..where((t) => t.trxId.equals(trxId))).getSingle();
 
       return CheckoutReceipt(
         transaction: savedTrx,
@@ -490,9 +504,9 @@ class CheckoutRepository {
   Future<TransactionProfitSummary> calculateTransactionProfit(
     String trxId,
   ) async {
-    final trx = await (_db.select(_db.transactions)
-          ..where((t) => t.trxId.equals(trxId)))
-        .getSingle();
+    final trx = await (_db.select(
+      _db.transactions,
+    )..where((t) => t.trxId.equals(trxId))).getSingle();
     if (trx.status != TransactionStatus.completed) {
       return TransactionProfitSummary(
         trxId: trxId,
@@ -503,9 +517,9 @@ class CheckoutRepository {
       );
     }
 
-    final items = await (_db.select(_db.transactionItems)
-          ..where((t) => t.trxId.equals(trxId)))
-        .get();
+    final items = await (_db.select(
+      _db.transactionItems,
+    )..where((t) => t.trxId.equals(trxId))).get();
 
     var grossRevenue = 0;
     var itemDiscounts = 0;
@@ -544,7 +558,9 @@ class CheckoutRepository {
   }) async {
     final cleanName = name.trim();
     if (cleanName.length < 2) {
-      throw const CheckoutValidationException('Nama produk minimal 2 karakter.');
+      throw const CheckoutValidationException(
+        'Nama produk minimal 2 karakter.',
+      );
     }
     if (costPrice < 0 || sellPrice < 0 || stockQty < 0) {
       throw const CheckoutValidationException(
@@ -553,22 +569,25 @@ class CheckoutRepository {
     }
 
     final cleanBarcode = barcode?.trim();
-    final barcodeVal =
-        (cleanBarcode == null || cleanBarcode.isEmpty) ? null : cleanBarcode;
+    final barcodeVal = (cleanBarcode == null || cleanBarcode.isEmpty)
+        ? null
+        : cleanBarcode;
     final cleanCategory = category.trim().isEmpty ? 'Umum' : category.trim();
     final cleanBaseUnit = baseUnit.trim().isEmpty ? 'Pcs' : baseUnit.trim();
     final nowIso = _nowUtc().toIso8601String();
 
     return _db.transaction(() async {
-      final store = await (_db.select(_db.stores)
-            ..where((t) => t.storeId.equals(storeId)))
-          .getSingle();
+      final store = await (_db.select(
+        _db.stores,
+      )..where((t) => t.storeId.equals(storeId))).getSingle();
       final isPro = store.planType == PlanType.pro;
       final syncStatus = isPro ? SyncStatus.pending : SyncStatus.synced;
 
       if (barcodeVal != null) {
-        final existingByBarcode =
-            await _db.productDao.findByBarcode(storeId, barcodeVal);
+        final existingByBarcode = await _db.productDao.findByBarcode(
+          storeId,
+          barcodeVal,
+        );
         if (existingByBarcode != null) {
           throw CheckoutValidationException(
             'Barcode "$barcodeVal" sudah dipakai oleh "${existingByBarcode.name}".',
@@ -580,7 +599,9 @@ class CheckoutRepository {
       final unitId = generateUuidV4();
       final logId = generateUuidV4();
 
-      await _db.into(_db.products).insert(
+      await _db
+          .into(_db.products)
+          .insert(
             ProductsCompanion.insert(
               productId: Value(productId),
               storeId: storeId,
@@ -596,7 +617,9 @@ class CheckoutRepository {
             ),
           );
 
-      await _db.into(_db.productUnits).insert(
+      await _db
+          .into(_db.productUnits)
+          .insert(
             ProductUnitsCompanion.insert(
               unitId: Value(unitId),
               productId: productId,
@@ -608,7 +631,9 @@ class CheckoutRepository {
             ),
           );
 
-      await _db.into(_db.stockPriceLogs).insert(
+      await _db
+          .into(_db.stockPriceLogs)
+          .insert(
             StockPriceLogsCompanion.insert(
               logId: Value(logId),
               storeId: storeId,
@@ -626,7 +651,9 @@ class CheckoutRepository {
           );
 
       if (isPro) {
-        await _db.into(_db.syncQueue).insert(
+        await _db
+            .into(_db.syncQueue)
+            .insert(
               SyncQueueCompanion.insert(
                 entityType: 'products',
                 entityId: productId,
@@ -652,7 +679,9 @@ class CheckoutRepository {
             );
 
         if (stockQty > 0) {
-          await _db.into(_db.syncQueue).insert(
+          await _db
+              .into(_db.syncQueue)
+              .insert(
                 SyncQueueCompanion.insert(
                   entityType: 'stock_price_logs',
                   entityId: logId,
@@ -691,13 +720,14 @@ class CheckoutRepository {
     final dd = dateUtc.day.toString().padLeft(2, '0');
     final prefix = 'NATA-$cleanCode-$yy$mm$dd-';
 
-    final rows = await (_db.select(_db.transactions)
-          ..where(
-            (t) => t.storeId.equals(storeId) & t.invoiceNo.like('$prefix%'),
-          )
-          ..orderBy([(t) => OrderingTerm.desc(t.invoiceNo)])
-          ..limit(1))
-        .get();
+    final rows =
+        await (_db.select(_db.transactions)
+              ..where(
+                (t) => t.storeId.equals(storeId) & t.invoiceNo.like('$prefix%'),
+              )
+              ..orderBy([(t) => OrderingTerm.desc(t.invoiceNo)])
+              ..limit(1))
+            .get();
 
     var nextSeq = 1;
     if (rows.isNotEmpty) {

@@ -31,8 +31,8 @@ class InventoryFilterNotifier extends Notifier<InventoryFilter> {
 
 final inventoryFilterProvider =
     NotifierProvider<InventoryFilterNotifier, InventoryFilter>(
-  InventoryFilterNotifier.new,
-);
+      InventoryFilterNotifier.new,
+    );
 
 /// Riverpod 3.x [Notifier] untuk kata kunci pencarian pada Tab Barang.
 class InventorySearchQueryNotifier extends Notifier<String> {
@@ -46,45 +46,44 @@ class InventorySearchQueryNotifier extends Notifier<String> {
 
 final inventorySearchQueryProvider =
     NotifierProvider<InventorySearchQueryNotifier, String>(
-  InventorySearchQueryNotifier.new,
-);
+      InventorySearchQueryNotifier.new,
+    );
 
 /// Daftar produk terfilter untuk Tab Barang (`Semua`, `Stok Tipis`, `Expired` +
 /// pencarian nama/barcode).
-final filteredInventoryProvider = Provider<AsyncValue<List<ProductWithUnits>>>(
-  (ref) {
-    final catalogAsync = ref.watch(storeCatalogProvider);
-    final filter = ref.watch(inventoryFilterProvider);
-    final query = ref.watch(inventorySearchQueryProvider).trim().toLowerCase();
-    final now = ref.watch(clockProvider)();
+final filteredInventoryProvider = Provider<AsyncValue<List<ProductWithUnits>>>((
+  ref,
+) {
+  final catalogAsync = ref.watch(storeCatalogProvider);
+  final filter = ref.watch(inventoryFilterProvider);
+  final query = ref.watch(inventorySearchQueryProvider).trim().toLowerCase();
+  final now = ref.watch(clockProvider)();
 
-    return catalogAsync.whenData((items) {
-      return items.where((item) {
-        final p = item.product;
+  return catalogAsync.whenData((items) {
+    return items.where((item) {
+      final p = item.product;
 
-        if (query.isNotEmpty) {
-          final matchesName = p.name.toLowerCase().contains(query);
-          final matchesBarcode =
-              (p.barcode ?? '').toLowerCase().contains(query);
-          final matchesCategory = p.category.toLowerCase().contains(query);
-          if (!matchesName && !matchesBarcode && !matchesCategory) {
-            return false;
-          }
+      if (query.isNotEmpty) {
+        final matchesName = p.name.toLowerCase().contains(query);
+        final matchesBarcode = (p.barcode ?? '').toLowerCase().contains(query);
+        final matchesCategory = p.category.toLowerCase().contains(query);
+        if (!matchesName && !matchesBarcode && !matchesCategory) {
+          return false;
         }
+      }
 
-        return switch (filter) {
-          InventoryFilter.all => true,
-          InventoryFilter.lowStock => p.stockQty <= p.minStock,
-          InventoryFilter.expired => () {
-              final status = InventoryRepository.evaluateExpiry(
-                p.expiredDate,
-                referenceDate: now,
-              );
-              return status == ExpiryStatus.expired ||
-                  status == ExpiryStatus.nearExpiry;
-            }(),
-        };
-      }).toList();
-    });
-  },
-);
+      return switch (filter) {
+        InventoryFilter.all => true,
+        InventoryFilter.lowStock => p.stockQty <= p.minStock,
+        InventoryFilter.expired => () {
+          final status = InventoryRepository.evaluateExpiry(
+            p.expiredDate,
+            referenceDate: now,
+          );
+          return status == ExpiryStatus.expired ||
+              status == ExpiryStatus.nearExpiry;
+        }(),
+      };
+    }).toList();
+  });
+});

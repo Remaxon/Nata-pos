@@ -44,8 +44,9 @@ class _PinLoginScreenState extends ConsumerState<PinLoginScreen> {
       _lockoutRemainingSeconds = 0;
       return;
     }
-    final remaining =
-        ref.read(authRepositoryProvider).getRemainingLockoutSeconds(user);
+    final remaining = ref
+        .read(authRepositoryProvider)
+        .getRemainingLockoutSeconds(user);
     _lockoutRemainingSeconds = remaining;
     if (remaining > 0) {
       _errorMessage =
@@ -140,10 +141,9 @@ class _PinLoginScreenState extends ConsumerState<PinLoginScreen> {
   Future<void> _verifyPin(User targetUser, String pin) async {
     setState(() => _verifying = true);
     try {
-      final result = await ref.read(sessionProvider.notifier).loginWithPin(
-            userId: targetUser.userId,
-            pin: pin,
-          );
+      final result = await ref
+          .read(sessionProvider.notifier)
+          .loginWithPin(userId: targetUser.userId, pin: pin);
       if (!mounted) return;
       if (!result.isSuccess) {
         setState(() {
@@ -181,8 +181,8 @@ class _PinLoginScreenState extends ConsumerState<PinLoginScreen> {
     }
 
     final repo = ref.read(authRepositoryProvider);
-    final question = await repo.getRecoveryQuestion() ??
-        kDefaultRecoveryQuestions.first;
+    final question =
+        await repo.getRecoveryQuestion() ?? kDefaultRecoveryQuestions.first;
     if (!mounted) return;
 
     final updated = await showNataModalBottomSheet<bool>(
@@ -298,8 +298,9 @@ class _PinLoginScreenState extends ConsumerState<PinLoginScreen> {
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
                               color: NataColors.primaryDark,
-                              borderRadius:
-                                  BorderRadius.circular(NataRadius.button),
+                              borderRadius: BorderRadius.circular(
+                                NataRadius.button,
+                              ),
                             ),
                             child: Row(
                               children: [
@@ -350,10 +351,12 @@ class _PinLoginScreenState extends ConsumerState<PinLoginScreen> {
                               ),
                               decoration: BoxDecoration(
                                 color: NataColors.primarySoft,
-                                border:
-                                    Border.all(color: NataColors.primaryBorder),
-                                borderRadius:
-                                    BorderRadius.circular(NataRadius.input),
+                                border: Border.all(
+                                  color: NataColors.primaryBorder,
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  NataRadius.input,
+                                ),
                               ),
                               child: Text(
                                 session.statusMessage!,
@@ -396,8 +399,9 @@ class _PinLoginScreenState extends ConsumerState<PinLoginScreen> {
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
                                 color: NataColors.warningBg,
-                                borderRadius:
-                                    BorderRadius.circular(NataRadius.button),
+                                borderRadius: BorderRadius.circular(
+                                  NataRadius.button,
+                                ),
                               ),
                               child: Text(
                                 'Belum ada akun Kasir aktif. Masuk sebagai Master untuk membuat akun Kasir di Tab Profil.',
@@ -439,36 +443,35 @@ class _PinLoginScreenState extends ConsumerState<PinLoginScreen> {
                           const SizedBox(height: 12),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-                            children: List.generate(
-                              NataConstants.pinLength,
-                              (index) {
-                                final filled = index < _enteredPin.length;
-                                return Container(
-                                  key: Key('pin_dot_$index'),
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                  ),
-                                  width: 16,
-                                  height: 16,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: isLocked
-                                        ? NataColors.dangerBg
-                                        : (filled
+                            children: List.generate(NataConstants.pinLength, (
+                              index,
+                            ) {
+                              final filled = index < _enteredPin.length;
+                              return Container(
+                                key: Key('pin_dot_$index'),
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                ),
+                                width: 16,
+                                height: 16,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: isLocked
+                                      ? NataColors.dangerBg
+                                      : (filled
                                             ? NataColors.primary
                                             : NataColors.surface),
-                                    border: Border.all(
-                                      color: isLocked
-                                          ? NataColors.danger
-                                          : (filled
+                                  border: Border.all(
+                                    color: isLocked
+                                        ? NataColors.danger
+                                        : (filled
                                               ? NataColors.primary
                                               : NataColors.textMuted),
-                                      width: 1.8,
-                                    ),
+                                    width: 1.8,
                                   ),
-                                );
-                              },
-                            ),
+                                ),
+                              );
+                            }),
                           ),
                           const SizedBox(height: 12),
 
@@ -482,8 +485,9 @@ class _PinLoginScreenState extends ConsumerState<PinLoginScreen> {
                               ),
                               decoration: BoxDecoration(
                                 color: NataColors.dangerBg,
-                                borderRadius:
-                                    BorderRadius.circular(NataRadius.input),
+                                borderRadius: BorderRadius.circular(
+                                  NataRadius.input,
+                                ),
                               ),
                               child: Row(
                                 children: [
@@ -512,7 +516,8 @@ class _PinLoginScreenState extends ConsumerState<PinLoginScreen> {
 
                           // Keypad Numerik Besar (>= 54dp per tombol)
                           _PinKeypad(
-                            enabled: !isLocked &&
+                            enabled:
+                                !isLocked &&
                                 !_verifying &&
                                 currentTarget != null,
                             onDigit: (d) => _onDigitTap(d, currentTarget),
@@ -536,10 +541,12 @@ class _PinLoginScreenState extends ConsumerState<PinLoginScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: NataColors.primarySoft,
-                              border:
-                                  Border.all(color: NataColors.primaryBorder),
-                              borderRadius:
-                                  BorderRadius.circular(NataRadius.pill),
+                              border: Border.all(
+                                color: NataColors.primaryBorder,
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                NataRadius.pill,
+                              ),
                             ),
                             child: Text(
                               isPro
@@ -630,8 +637,9 @@ class _AccountChipCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initial =
-        user.fullName.isNotEmpty ? user.fullName[0].toUpperCase() : 'U';
+    final initial = user.fullName.isNotEmpty
+        ? user.fullName[0].toUpperCase()
+        : 'U';
 
     return InkWell(
       key: Key('account_card_${user.userId}'),
@@ -653,12 +661,15 @@ class _AccountChipCard extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 18,
-              backgroundColor:
-                  selected ? NataColors.primary : NataColors.background,
+              backgroundColor: selected
+                  ? NataColors.primary
+                  : NataColors.background,
               child: Text(
                 initial,
                 style: NataTextStyles.title.copyWith(
-                  color: selected ? NataColors.surface : NataColors.textSecondary,
+                  color: selected
+                      ? NataColors.surface
+                      : NataColors.textSecondary,
                 ),
               ),
             ),
@@ -814,10 +825,7 @@ class _KeypadButton extends StatelessWidget {
         child: SizedBox(
           height: 56,
           child: Center(
-            child: Opacity(
-              opacity: enabled ? 1.0 : 0.45,
-              child: child,
-            ),
+            child: Opacity(opacity: enabled ? 1.0 : 0.45, child: child),
           ),
         ),
       ),
@@ -917,9 +925,7 @@ class _ForgotMasterPinSheetBodyState extends State<_ForgotMasterPinSheetBody> {
         ],
         TextField(
           controller: _answerController,
-          decoration: const InputDecoration(
-            labelText: 'Jawaban Pemulihan *',
-          ),
+          decoration: const InputDecoration(labelText: 'Jawaban Pemulihan *'),
         ),
         const SizedBox(height: 12),
         TextField(

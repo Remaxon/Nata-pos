@@ -36,11 +36,8 @@ class SyncRunResult {
 ///   mutasi stok (`operation == 'DELTA'`) agar 2+ perangkat offline tidak saling
 ///   menimpa stok.
 class OutboxSyncWorker {
-  OutboxSyncWorker(
-    this._db,
-    this._gateway, {
-    DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+  OutboxSyncWorker(this._db, this._gateway, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
   final CloudSyncGateway _gateway;
@@ -98,12 +95,12 @@ class OutboxSyncWorker {
   Future<SyncRunResult> processPendingQueue({
     bool ignoreBackoff = false,
   }) async {
-    final entries = await (_db.select(_db.syncQueue)
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.createdAt),
-            (t) => OrderingTerm.asc(t.queueId),
-          ]))
-        .get();
+    final entries =
+        await (_db.select(_db.syncQueue)..orderBy([
+              (t) => OrderingTerm.asc(t.createdAt),
+              (t) => OrderingTerm.asc(t.queueId),
+            ]))
+            .get();
 
     if (entries.isEmpty) {
       return const SyncRunResult(
@@ -145,9 +142,9 @@ class OutboxSyncWorker {
       }
 
       // Tandai sedang SYNCING
-      await (_db.update(_db.syncQueue)
-            ..where((t) => t.queueId.equals(entry.queueId)))
-          .write(
+      await (_db.update(
+        _db.syncQueue,
+      )..where((t) => t.queueId.equals(entry.queueId))).write(
         const SyncQueueCompanion(status: Value(SyncQueueStatus.syncing)),
       );
 
@@ -156,9 +153,9 @@ class OutboxSyncWorker {
         await _dispatchEntry(entry, remainingEntries: remainingEntries);
 
         // Sukses -> hapus dari outbox & tandai entitas lokal SYNCED
-        await (_db.delete(_db.syncQueue)
-              ..where((t) => t.queueId.equals(entry.queueId)))
-            .go();
+        await (_db.delete(
+          _db.syncQueue,
+        )..where((t) => t.queueId.equals(entry.queueId))).go();
         await _markLocalEntitySynced(entry.entityType, entry.entityId);
         _nextRetryAtByQueueId.remove(entry.queueId);
         processedCount++;
@@ -167,9 +164,9 @@ class OutboxSyncWorker {
         final delay = computeBackoff(nextRetry);
         final errText = e.toString();
 
-        await (_db.update(_db.syncQueue)
-              ..where((t) => t.queueId.equals(entry.queueId)))
-            .write(
+        await (_db.update(
+          _db.syncQueue,
+        )..where((t) => t.queueId.equals(entry.queueId))).write(
           SyncQueueCompanion(
             retryCount: Value(nextRetry),
             lastError: Value(errText),
@@ -215,16 +212,15 @@ class OutboxSyncWorker {
     );
     if (cloudQty == null) return null;
 
-    await (_db.update(_db.products)
-          ..where(
-            (t) => t.productId.equals(productId) & t.storeId.equals(storeId),
-          ))
+    await (_db.update(_db.products)..where(
+          (t) => t.productId.equals(productId) & t.storeId.equals(storeId),
+        ))
         .write(
-      ProductsCompanion(
-        stockQty: Value(cloudQty),
-        syncStatus: const Value(SyncStatus.synced),
-      ),
-    );
+          ProductsCompanion(
+            stockQty: Value(cloudQty),
+            syncStatus: const Value(SyncStatus.synced),
+          ),
+        );
     return cloudQty;
   }
 
@@ -269,9 +265,9 @@ class OutboxSyncWorker {
       });
 
       if (cloudStock != null && !hasMoreDeltaForProduct) {
-        await (_db.update(_db.products)
-              ..where((t) => t.productId.equals(productId)))
-            .write(
+        await (_db.update(
+          _db.products,
+        )..where((t) => t.productId.equals(productId))).write(
           ProductsCompanion(
             stockQty: Value(cloudStock),
             syncStatus: const Value(SyncStatus.synced),
@@ -302,10 +298,7 @@ class OutboxSyncWorker {
         );
         return;
       default:
-        await _gateway.upsertRows(
-          table: entry.entityType,
-          rows: [payload],
-        );
+        await _gateway.upsertRows(table: entry.entityType, rows: [payload]);
     }
   }
 
@@ -313,9 +306,9 @@ class OutboxSyncWorker {
     String trxId,
     Map<String, dynamic> fallbackPayload,
   ) async {
-    final localTrx = await (_db.select(_db.transactions)
-          ..where((t) => t.trxId.equals(trxId)))
-        .getSingleOrNull();
+    final localTrx = await (_db.select(
+      _db.transactions,
+    )..where((t) => t.trxId.equals(trxId))).getSingleOrNull();
 
     if (localTrx != null) {
       await _gateway.upsertRows(
@@ -344,9 +337,9 @@ class OutboxSyncWorker {
         onConflict: 'trx_id',
       );
 
-      final localItems = await (_db.select(_db.transactionItems)
-            ..where((t) => t.trxId.equals(trxId)))
-          .get();
+      final localItems = await (_db.select(
+        _db.transactionItems,
+      )..where((t) => t.trxId.equals(trxId))).get();
       if (localItems.isNotEmpty) {
         await _gateway.upsertRows(
           table: 'transaction_items',
@@ -385,9 +378,9 @@ class OutboxSyncWorker {
     String productId,
     Map<String, dynamic> fallbackPayload,
   ) async {
-    final localProduct = await (_db.select(_db.products)
-          ..where((t) => t.productId.equals(productId)))
-        .getSingleOrNull();
+    final localProduct = await (_db.select(
+      _db.products,
+    )..where((t) => t.productId.equals(productId))).getSingleOrNull();
 
     if (localProduct != null) {
       await _gateway.upsertRows(
@@ -414,9 +407,9 @@ class OutboxSyncWorker {
         onConflict: 'product_id',
       );
 
-      final localUnits = await (_db.select(_db.productUnits)
-            ..where((t) => t.productId.equals(productId)))
-          .get();
+      final localUnits = await (_db.select(
+        _db.productUnits,
+      )..where((t) => t.productId.equals(productId))).get();
       if (localUnits.isNotEmpty) {
         await _gateway.upsertRows(
           table: 'product_units',
@@ -450,9 +443,9 @@ class OutboxSyncWorker {
     String kasbonId,
     Map<String, dynamic> fallbackPayload,
   ) async {
-    final local = await (_db.select(_db.kasbonRecords)
-          ..where((t) => t.kasbonId.equals(kasbonId)))
-        .getSingleOrNull();
+    final local = await (_db.select(
+      _db.kasbonRecords,
+    )..where((t) => t.kasbonId.equals(kasbonId))).getSingleOrNull();
 
     if (local != null) {
       await _gateway.upsertRows(
@@ -484,38 +477,43 @@ class OutboxSyncWorker {
     );
   }
 
-  Future<void> _markLocalEntitySynced(String entityType, String entityId) async {
+  Future<void> _markLocalEntitySynced(
+    String entityType,
+    String entityId,
+  ) async {
     switch (entityType) {
       case 'products':
-        await (_db.update(_db.products)
-              ..where((t) => t.productId.equals(entityId)))
-            .write(const ProductsCompanion(syncStatus: Value(SyncStatus.synced)));
+        await (_db.update(
+          _db.products,
+        )..where((t) => t.productId.equals(entityId))).write(
+          const ProductsCompanion(syncStatus: Value(SyncStatus.synced)),
+        );
         return;
       case 'transactions':
-        await (_db.update(_db.transactions)
-              ..where((t) => t.trxId.equals(entityId)))
-            .write(
+        await (_db.update(
+          _db.transactions,
+        )..where((t) => t.trxId.equals(entityId))).write(
           const TransactionsCompanion(syncStatus: Value(SyncStatus.synced)),
         );
         return;
       case 'kasbon_records':
-        await (_db.update(_db.kasbonRecords)
-              ..where((t) => t.kasbonId.equals(entityId)))
-            .write(
+        await (_db.update(
+          _db.kasbonRecords,
+        )..where((t) => t.kasbonId.equals(entityId))).write(
           const KasbonRecordsCompanion(syncStatus: Value(SyncStatus.synced)),
         );
         return;
       case 'kasbon_payments':
-        await (_db.update(_db.kasbonPayments)
-              ..where((t) => t.paymentId.equals(entityId)))
-            .write(
+        await (_db.update(
+          _db.kasbonPayments,
+        )..where((t) => t.paymentId.equals(entityId))).write(
           const KasbonPaymentsCompanion(syncStatus: Value(SyncStatus.synced)),
         );
         return;
       case 'stock_price_logs':
-        await (_db.update(_db.stockPriceLogs)
-              ..where((t) => t.logId.equals(entityId)))
-            .write(
+        await (_db.update(
+          _db.stockPriceLogs,
+        )..where((t) => t.logId.equals(entityId))).write(
           const StockPriceLogsCompanion(syncStatus: Value(SyncStatus.synced)),
         );
         return;

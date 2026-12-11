@@ -121,10 +121,7 @@ class _BackupAndPlanScreenState extends ConsumerState<BackupAndPlanScreen> {
 
       if (!mounted) return;
       setState(() => _importing = false);
-      await _showRestoreConfirmationSheet(
-        rawJson: rawJson,
-        summary: summary,
-      );
+      await _showRestoreConfirmationSheet(rawJson: rawJson, summary: summary);
     } on BackupException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -148,14 +145,14 @@ class _BackupAndPlanScreenState extends ConsumerState<BackupAndPlanScreen> {
   }) async {
     final restored = await showNataModalBottomSheet<BackupRestoreResult>(
       context: context,
-      builder: (_) => _RestoreConfirmationSheetBody(
-        rawJson: rawJson,
-        summary: summary,
-      ),
+      builder: (_) =>
+          _RestoreConfirmationSheetBody(rawJson: rawJson, summary: summary),
     );
 
     if (restored != null && mounted) {
-      ref.read(sessionProvider.notifier).setAuthenticatedSession(
+      ref
+          .read(sessionProvider.notifier)
+          .setAuthenticatedSession(
             store: restored.store,
             user: restored.masterUser,
           );
@@ -198,8 +195,7 @@ class _BackupAndPlanScreenState extends ConsumerState<BackupAndPlanScreen> {
 
     if (upgraded == true && mounted) {
       setState(() {
-        _statusMsg =
-            'Selamat! Toko berhasil di-upgrade ke Plan Pro dan seluruh data lokal telah diunggah ke Supabase Cloud.';
+        _statusMsg = 'Selamat! Toko berhasil di-upgrade ke Plan Pro dan seluruh data lokal telah diunggah ke Supabase Cloud.';
         _statusIsError = false;
       });
     }
@@ -228,9 +224,10 @@ class _BackupAndPlanScreenState extends ConsumerState<BackupAndPlanScreen> {
       ref.invalidate(kasbonListProvider);
       ref.invalidate(activityLogsProvider);
       ref.invalidate(monthlyProfitLossProvider);
-      ref.read(sessionProvider.notifier).resetToOnboarding(
-            statusMessage:
-                'Data toko lokal telah direset. Silakan siapkan toko baru Anda.',
+      ref
+          .read(sessionProvider.notifier)
+          .resetToOnboarding(
+            statusMessage: 'Data toko lokal telah direset. Silakan siapkan toko baru Anda.',
           );
       if (mounted) {
         Navigator.of(context).popUntil((route) => route.isFirst);
@@ -347,10 +344,9 @@ class _BackupAndPlanScreenState extends ConsumerState<BackupAndPlanScreen> {
                       const SizedBox(height: 12),
                       FilledButton.icon(
                         key: const Key('manual_sync_now_button'),
-                        onPressed:
-                            syncState.kind == CloudSyncStatusKind.syncing
-                                ? null
-                                : _handleManualSync,
+                        onPressed: syncState.kind == CloudSyncStatusKind.syncing
+                            ? null
+                            : _handleManualSync,
                         icon: syncState.kind == CloudSyncStatusKind.syncing
                             ? const SizedBox(
                                 width: 16,
@@ -443,8 +439,9 @@ class _BackupAndPlanScreenState extends ConsumerState<BackupAndPlanScreen> {
                     const SizedBox(height: 10),
                     OutlinedButton.icon(
                       key: const Key('import_backup_json_button'),
-                      onPressed:
-                          _importing ? null : _handlePickAndRestoreBackup,
+                      onPressed: _importing
+                          ? null
+                          : _handlePickAndRestoreBackup,
                       icon: const Icon(LucideIcons.upload, size: 18),
                       label: const Text('Impor & Pulihkan Backup JSON'),
                     ),
@@ -464,16 +461,18 @@ class _BackupAndPlanScreenState extends ConsumerState<BackupAndPlanScreen> {
                       : NataColors.successBg,
                   borderRadius: BorderRadius.circular(NataRadius.button),
                   border: Border.all(
-                    color:
-                        _statusIsError ? NataColors.danger : NataColors.success,
+                    color: _statusIsError
+                        ? NataColors.danger
+                        : NataColors.success,
                   ),
                 ),
                 child: Text(
                   _statusMsg!,
                   softWrap: true,
                   style: NataTextStyles.caption.copyWith(
-                    color:
-                        _statusIsError ? NataColors.danger : NataColors.success,
+                    color: _statusIsError
+                        ? NataColors.danger
+                        : NataColors.success,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -501,8 +500,10 @@ class _BackupAndPlanScreenState extends ConsumerState<BackupAndPlanScreen> {
                     Row(
                       children: [
                         Expanded(
-                          child:
-                              Text('Plan Free', style: NataTextStyles.headline),
+                          child: Text(
+                            'Plan Free',
+                            style: NataTextStyles.headline,
+                          ),
                         ),
                         if (!isPro)
                           Container(
@@ -512,8 +513,9 @@ class _BackupAndPlanScreenState extends ConsumerState<BackupAndPlanScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: NataColors.successBg,
-                              borderRadius:
-                                  BorderRadius.circular(NataRadius.pill),
+                              borderRadius: BorderRadius.circular(
+                                NataRadius.pill,
+                              ),
                             ),
                             child: Text(
                               'Aktif',
@@ -582,7 +584,9 @@ class _BackupAndPlanScreenState extends ConsumerState<BackupAndPlanScreen> {
                             border: offlineOnly
                                 ? Border.all(color: NataColors.border)
                                 : null,
-                            borderRadius: BorderRadius.circular(NataRadius.pill),
+                            borderRadius: BorderRadius.circular(
+                              NataRadius.pill,
+                            ),
                           ),
                           child: Text(
                             offlineOnly
@@ -857,9 +861,7 @@ class _RestoreConfirmationSheetBodyState
                   ),
                 )
               : const Icon(LucideIcons.upload, size: 18),
-          label: Text(
-            _restoring ? 'Memulihkan...' : 'Pulihkan Data Sekarang',
-          ),
+          label: Text(_restoring ? 'Memulihkan...' : 'Pulihkan Data Sekarang'),
         ),
       ],
     );
@@ -932,10 +934,7 @@ class _UpgradeToProSheetBodyState
               password: password,
               storeName: widget.storeName,
             )
-          : await auth.signInWithEmail(
-              email: email,
-              password: password,
-            );
+          : await auth.signInWithEmail(email: email, password: password);
 
       if (!authRes.isSuccess) {
         if (mounted) {
@@ -1023,22 +1022,16 @@ class _UpgradeToProSheetBodyState
         SegmentedButton<bool>(
           showSelectedIcon: false,
           segments: const [
-            ButtonSegment<bool>(
-              value: true,
-              label: Text('Daftar Akun Baru'),
-            ),
-            ButtonSegment<bool>(
-              value: false,
-              label: Text('Masuk Akun Lama'),
-            ),
+            ButtonSegment<bool>(value: true, label: Text('Daftar Akun Baru')),
+            ButtonSegment<bool>(value: false, label: Text('Masuk Akun Lama')),
           ],
           selected: {_isNewAccount},
           onSelectionChanged: _busy
               ? null
               : (sel) => setState(() {
-                    _isNewAccount = sel.first;
-                    _sheetError = null;
-                  }),
+                  _isNewAccount = sel.first;
+                  _sheetError = null;
+                }),
         ),
         const SizedBox(height: 12),
         TextField(
@@ -1144,9 +1137,7 @@ class _UpgradeToProSheetBodyState
             child: Text(
               _sheetInfo!,
               softWrap: true,
-              style: NataTextStyles.caption.copyWith(
-                color: NataColors.success,
-              ),
+              style: NataTextStyles.caption.copyWith(color: NataColors.success),
             ),
           ),
         ],
@@ -1204,7 +1195,9 @@ class _ResetStoreConfirmationSheetBodyState
     });
 
     try {
-      await ref.read(localBackupServiceProvider).resetLocalStore(
+      await ref
+          .read(localBackupServiceProvider)
+          .resetLocalStore(
             actorUserId: session.activeUserId!,
             actorRole: session.activeRole,
             masterPin: _pinController.text.trim(),
@@ -1295,10 +1288,7 @@ class _ResetStoreConfirmationSheetBodyState
 }
 
 class _PlanFeatureLine extends StatelessWidget {
-  const _PlanFeatureLine({
-    required this.text,
-    this.highlight = false,
-  });
+  const _PlanFeatureLine({required this.text, this.highlight = false});
 
   final String text;
   final bool highlight;
@@ -1316,11 +1306,7 @@ class _PlanFeatureLine extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              text,
-              softWrap: true,
-              style: NataTextStyles.body,
-            ),
+            child: Text(text, softWrap: true, style: NataTextStyles.body),
           ),
         ],
       ),

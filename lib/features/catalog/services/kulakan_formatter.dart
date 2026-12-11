@@ -5,10 +5,7 @@ import '../../../data/local/app_database.dart';
 
 /// Item baris pesanan kulakan untuk diformat ke pesan WhatsApp Supplier.
 class KulakanOrderEntry {
-  const KulakanOrderEntry({
-    required this.product,
-    required this.orderQty,
-  });
+  const KulakanOrderEntry({required this.product, required this.orderQty});
 
   final Product product;
   final int orderQty;
@@ -87,10 +84,7 @@ abstract final class KulakanFormatter {
       date: date,
     );
     await SharePlus.instance.share(
-      ShareParams(
-        text: text,
-        subject: 'Daftar Pesanan Kulakan — $storeName',
-      ),
+      ShareParams(text: text, subject: 'Daftar Pesanan Kulakan — $storeName'),
     );
     return text;
   }

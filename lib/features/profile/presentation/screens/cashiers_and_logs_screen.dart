@@ -216,8 +216,9 @@ class CashiersAndLogsScreen extends ConsumerWidget {
               ),
               error: (err, _) => Text('Gagal memuat kasir: $err'),
               data: (allUsers) {
-                final cashiers =
-                    allUsers.where((u) => u.role == UserRole.kasir).toList();
+                final cashiers = allUsers
+                    .where((u) => u.role == UserRole.kasir)
+                    .toList();
                 if (cashiers.isEmpty) {
                   return Card(
                     child: Padding(
@@ -252,8 +253,8 @@ class CashiersAndLogsScreen extends ConsumerWidget {
                                 child: Text(
                                   cashier.fullName.isNotEmpty
                                       ? cashier.fullName
-                                          .substring(0, 1)
-                                          .toUpperCase()
+                                            .substring(0, 1)
+                                            .toUpperCase()
                                       : 'K',
                                   style: NataTextStyles.title.copyWith(
                                     color: cashier.isActive
@@ -295,12 +296,13 @@ class CashiersAndLogsScreen extends ConsumerWidget {
                                             cashier.isActive
                                                 ? 'Aktif'
                                                 : 'Nonaktif',
-                                            style:
-                                                NataTextStyles.caption.copyWith(
-                                              color: cashier.isActive
-                                                  ? NataColors.success
-                                                  : NataColors.textSecondary,
-                                            ),
+                                            style: NataTextStyles.caption
+                                                .copyWith(
+                                                  color: cashier.isActive
+                                                      ? NataColors.success
+                                                      : NataColors
+                                                            .textSecondary,
+                                                ),
                                           ),
                                         ),
                                       ],
@@ -456,42 +458,42 @@ class _ActivityLogCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final log = entry.log;
-    final ({String title, Color bg, Color fg, IconData icon}) meta =
-        switch (log.actionType) {
+    final ({String title, Color bg, Color fg, IconData icon}) meta = switch (log
+        .actionType) {
       StockActionType.priceUpdate => (
-          title: 'Ubah harga ${entry.productName}',
-          bg: NataColors.warningBg,
-          fg: NataColors.warning,
-          icon: LucideIcons.tag,
-        ),
+        title: 'Ubah harga ${entry.productName}',
+        bg: NataColors.warningBg,
+        fg: NataColors.warning,
+        icon: LucideIcons.tag,
+      ),
       StockActionType.restock => (
-          title:
-              'Stok masuk ${entry.productName} (+${log.stockDelta} ${entry.baseUnit})',
-          bg: NataColors.successBg,
-          fg: NataColors.success,
-          icon: LucideIcons.packagePlus,
-        ),
+        title:
+            'Stok masuk ${entry.productName} (+${log.stockDelta} ${entry.baseUnit})',
+        bg: NataColors.successBg,
+        fg: NataColors.success,
+        icon: LucideIcons.packagePlus,
+      ),
       StockActionType.retur => (
-          title:
-              'Retur ${entry.productName} (${log.stockDelta} ${entry.baseUnit})',
-          bg: NataColors.dangerBg,
-          fg: NataColors.danger,
-          icon: LucideIcons.rotateCcw,
-        ),
+        title:
+            'Retur ${entry.productName} (${log.stockDelta} ${entry.baseUnit})',
+        bg: NataColors.dangerBg,
+        fg: NataColors.danger,
+        icon: LucideIcons.rotateCcw,
+      ),
       StockActionType.voidRestore => (
-          title:
-              'Void · Pulihkan ${entry.productName} (+${log.stockDelta} ${entry.baseUnit})',
-          bg: NataColors.dangerBg,
-          fg: NataColors.danger,
-          icon: LucideIcons.ban,
-        ),
+        title:
+            'Void · Pulihkan ${entry.productName} (+${log.stockDelta} ${entry.baseUnit})',
+        bg: NataColors.dangerBg,
+        fg: NataColors.danger,
+        icon: LucideIcons.ban,
+      ),
       _ => (
-          title:
-              'Penjualan ${entry.productName} (${log.stockDelta} ${entry.baseUnit})',
-          bg: NataColors.primarySoft,
-          fg: NataColors.primaryDark,
-          icon: LucideIcons.shoppingBag,
-        ),
+        title:
+            'Penjualan ${entry.productName} (${log.stockDelta} ${entry.baseUnit})',
+        bg: NataColors.primarySoft,
+        fg: NataColors.primaryDark,
+        icon: LucideIcons.shoppingBag,
+      ),
     };
 
     final changeSummary = log.actionType == StockActionType.priceUpdate
@@ -627,7 +629,9 @@ class _CashierFormSheetBodyState extends ConsumerState<_CashierFormSheetBody> {
 
     try {
       if (_isEdit) {
-        await ref.read(profileRepositoryProvider).updateCashierAccount(
+        await ref
+            .read(profileRepositoryProvider)
+            .updateCashierAccount(
               actorRole: widget.actorRole,
               cashierUserId: widget.existingCashier!.userId,
               fullName: name,
@@ -635,7 +639,9 @@ class _CashierFormSheetBodyState extends ConsumerState<_CashierFormSheetBody> {
               isActive: _isActive,
             );
       } else {
-        await ref.read(authRepositoryProvider).createCashierAccount(
+        await ref
+            .read(authRepositoryProvider)
+            .createCashierAccount(
               actorRole: widget.actorRole,
               storeId: widget.storeId,
               fullName: name,

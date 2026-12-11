@@ -47,10 +47,7 @@ class PinLoginResult {
     this.message = '',
   });
 
-  factory PinLoginResult.success({
-    required User user,
-    required Store store,
-  }) {
+  factory PinLoginResult.success({required User user, required Store store}) {
     return PinLoginResult._(
       isSuccess: true,
       user: user,
@@ -96,10 +93,8 @@ const List<String> kDefaultRecoveryQuestions = [
 
 /// Repository autentikasi, setup awal toko, lockout PIN 30 detik, dan kelola Kasir.
 class AuthRepository {
-  AuthRepository(
-    this._db, {
-    DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+  AuthRepository(this._db, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
   final DateTime Function() _clock;
@@ -115,10 +110,7 @@ class AuthRepository {
     final deviceId = await _db.authDao.getOrCreateDeviceId();
     final store = await _db.authDao.getPrimaryStore();
     if (store == null) {
-      return DeviceSessionCheck(
-        hasStoreSetup: false,
-        deviceId: deviceId,
-      );
+      return DeviceSessionCheck(hasStoreSetup: false, deviceId: deviceId);
     }
 
     final activeUsers = await _db.authDao.getUsersForStore(
@@ -175,7 +167,9 @@ class AuthRepository {
 
     return _db.transaction(() async {
       final storeId = generateUuidV4();
-      await _db.into(_db.stores).insert(
+      await _db
+          .into(_db.stores)
+          .insert(
             StoresCompanion.insert(
               storeId: Value(storeId),
               storeName: cleanStoreName,
@@ -196,7 +190,9 @@ class AuthRepository {
           );
 
       final masterSalt = PinHasher.generateSalt();
-      await _db.into(_db.users).insert(
+      await _db
+          .into(_db.users)
+          .insert(
             UsersCompanion.insert(
               userId: Value(generateUuidV4()),
               storeId: storeId,
@@ -214,7 +210,9 @@ class AuthRepository {
           initialCashierPin != null &&
           isValidPinFormat(initialCashierPin)) {
         final cashierSalt = PinHasher.generateSalt();
-        await _db.into(_db.users).insert(
+        await _db
+            .into(_db.users)
+            .insert(
               UsersCompanion.insert(
                 userId: Value(generateUuidV4()),
                 storeId: storeId,
@@ -243,9 +241,9 @@ class AuthRepository {
         PinHasher.hashPin(cleanAnswer, answerSalt),
       );
 
-      return (_db.select(_db.stores)
-            ..where((t) => t.storeId.equals(storeId)))
-          .getSingle();
+      return (_db.select(
+        _db.stores,
+      )..where((t) => t.storeId.equals(storeId))).getSingle();
     });
   }
 
@@ -254,31 +252,28 @@ class AuthRepository {
     final deviceId = await _db.authDao.getOrCreateDeviceId();
     final seed = await TokoAyukSeeder.seedIfEmpty(_db);
 
-    final existingQuestion =
-        await _db.authDao.getSetting(LocalSettingKeys.recoveryQuestion);
+    final existingQuestion = await _db.authDao.getSetting(
+      LocalSettingKeys.recoveryQuestion,
+    );
     if (existingQuestion == null) {
       final salt = PinHasher.generateSalt();
       await _db.authDao.setSetting(
         LocalSettingKeys.recoveryQuestion,
         kDefaultRecoveryQuestions.first,
       );
-      await _db.authDao.setSetting(
-        LocalSettingKeys.recoveryAnswerSalt,
-        salt,
-      );
+      await _db.authDao.setSetting(LocalSettingKeys.recoveryAnswerSalt, salt);
       await _db.authDao.setSetting(
         LocalSettingKeys.recoveryAnswerHash,
         PinHasher.hashPin('merdeka', salt),
       );
     }
 
-    await (_db.update(_db.users)
-          ..where((t) => t.storeId.equals(seed.storeId)))
+    await (_db.update(_db.users)..where((t) => t.storeId.equals(seed.storeId)))
         .write(UsersCompanion(deviceId: Value(deviceId)));
 
-    return (_db.select(_db.stores)
-          ..where((t) => t.storeId.equals(seed.storeId)))
-        .getSingle();
+    return (_db.select(
+      _db.stores,
+    )..where((t) => t.storeId.equals(seed.storeId))).getSingle();
   }
 
   /// Mengembalikan sisa detik lockout aktif pengguna (0 bila tidak terkunci).
@@ -333,7 +328,8 @@ class AuthRepository {
     if (!isValidPinFormat(pin)) {
       return PinLoginResult.failure(
         reason: PinLoginFailureReason.invalidPinFormat,
-        remainingAttempts: NataConstants.maxFailedPinAttempts -
+        remainingAttempts:
+            NataConstants.maxFailedPinAttempts -
             (user.failedAttempts % NataConstants.maxFailedPinAttempts),
         message: 'PIN harus terdiri dari 4 digit angka.',
       );
@@ -350,14 +346,15 @@ class AuthRepository {
         loginAtIso: nowIso,
       );
       final updatedUser = (await _db.authDao.getUserById(user.userId))!;
-      final store = await (_db.select(_db.stores)
-            ..where((t) => t.storeId.equals(user.storeId)))
-          .getSingle();
+      final store = await (_db.select(
+        _db.stores,
+      )..where((t) => t.storeId.equals(user.storeId))).getSingle();
       return PinLoginResult.success(user: updatedUser, store: store);
     }
 
     // Jika sebelumnya sudah lewat masa lockout, mulai hitungan dari 0 lagi.
-    final bool lockoutExpired = lockedUntilRaw != null &&
+    final bool lockoutExpired =
+        lockedUntilRaw != null &&
         lockedUntilRaw.isNotEmpty &&
         DateTime.tryParse(lockedUntilRaw)?.toUtc().isBefore(now) == true;
     final previousAttempts = lockoutExpired ? 0 : user.failedAttempts;
@@ -392,7 +389,8 @@ class AuthRepository {
     return PinLoginResult.failure(
       reason: PinLoginFailureReason.wrongPin,
       remainingAttempts: remaining,
-      message: 'PIN salah. Sisa percobaan: $remaining dari ${NataConstants.maxFailedPinAttempts}.',
+      message:
+          'PIN salah. Sisa percobaan: $remaining dari ${NataConstants.maxFailedPinAttempts}.',
     );
   }
 
@@ -411,10 +409,12 @@ class AuthRepository {
       throw ArgumentError('PIN baru wajib tepat 4 digit angka.');
     }
 
-    final expectedHash =
-        await _db.authDao.getSetting(LocalSettingKeys.recoveryAnswerHash);
-    final salt =
-        await _db.authDao.getSetting(LocalSettingKeys.recoveryAnswerSalt);
+    final expectedHash = await _db.authDao.getSetting(
+      LocalSettingKeys.recoveryAnswerHash,
+    );
+    final salt = await _db.authDao.getSetting(
+      LocalSettingKeys.recoveryAnswerSalt,
+    );
     if (expectedHash == null || salt == null) return false;
 
     final normalizedAnswer = recoveryAnswer.trim().toLowerCase();
@@ -461,7 +461,9 @@ class AuthRepository {
     final nowIso = _nowUtc().toIso8601String();
     final userId = generateUuidV4();
 
-    await _db.into(_db.users).insert(
+    await _db
+        .into(_db.users)
+        .insert(
           UsersCompanion.insert(
             userId: Value(userId),
             storeId: storeId,
@@ -483,7 +485,10 @@ class AuthRepository {
     required String cashierUserId,
     required bool isActive,
   }) async {
-    RbacGuard.assertMasterAccess(actorRole, action: 'mengubah status akun Kasir');
+    RbacGuard.assertMasterAccess(
+      actorRole,
+      action: 'mengubah status akun Kasir',
+    );
     await _db.authDao.setCashierActive(
       userId: cashierUserId,
       isActive: isActive,

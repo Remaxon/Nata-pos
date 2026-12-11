@@ -52,10 +52,8 @@ class ActivityLogEntry {
 /// Repository Eksklusif Role Master untuk Profil Toko, PIN Master, Template Struk,
 /// Manajemen Kasir (edit/nonaktif tanpa hapus riwayat), dan Log Aktivitas.
 class ProfileRepository {
-  ProfileRepository(
-    this._db, {
-    DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+  ProfileRepository(this._db, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
   final DateTime Function() _clock;
@@ -87,20 +85,22 @@ class ProfileRepository {
       );
     }
 
-    final existing = await (_db.select(_db.stores)
-          ..where((t) => t.storeId.equals(storeId)))
-        .getSingleOrNull();
+    final existing = await (_db.select(
+      _db.stores,
+    )..where((t) => t.storeId.equals(storeId))).getSingleOrNull();
     if (existing == null) {
       throw const ProfileActionException('Data toko tidak ditemukan.');
     }
 
     final resolvedLogo = clearLogo ? null : (logoPath ?? existing.logoPath);
-    final resolvedQris =
-        clearQris ? null : (qrisImagePath ?? existing.qrisImagePath);
+    final resolvedQris = clearQris
+        ? null
+        : (qrisImagePath ?? existing.qrisImagePath);
     final nowIso = _nowUtc().toIso8601String();
 
-    await (_db.update(_db.stores)..where((t) => t.storeId.equals(storeId)))
-        .write(
+    await (_db.update(
+      _db.stores,
+    )..where((t) => t.storeId.equals(storeId))).write(
       StoresCompanion(
         storeName: Value(cleanName),
         address: Value(address.trim()),
@@ -112,8 +112,9 @@ class ProfileRepository {
       ),
     );
 
-    return (_db.select(_db.stores)..where((t) => t.storeId.equals(storeId)))
-        .getSingle();
+    return (_db.select(
+      _db.stores,
+    )..where((t) => t.storeId.equals(storeId))).getSingle();
   }
 
   /// Mengubah PIN Master 4 digit setelah memverifikasi PIN Master saat ini.
@@ -159,10 +160,7 @@ class ProfileRepository {
     required String receiptFooter,
     required bool showLogoOnReceipt,
   }) async {
-    RbacGuard.assertMasterAccess(
-      actorRole,
-      action: 'mengubah template struk',
-    );
+    RbacGuard.assertMasterAccess(actorRole, action: 'mengubah template struk');
 
     if (paperSize != NataConstants.paperSize58mm &&
         paperSize != NataConstants.paperSize80mm) {
@@ -172,8 +170,9 @@ class ProfileRepository {
     }
 
     final nowIso = _nowUtc().toIso8601String();
-    await (_db.update(_db.stores)..where((t) => t.storeId.equals(storeId)))
-        .write(
+    await (_db.update(
+      _db.stores,
+    )..where((t) => t.storeId.equals(storeId))).write(
       StoresCompanion(
         paperSize: Value(paperSize),
         receiptHeader: Value(receiptHeader.trim()),
@@ -191,8 +190,9 @@ class ProfileRepository {
       showLogoOnReceipt ? '1' : '0',
     );
 
-    return (_db.select(_db.stores)..where((t) => t.storeId.equals(storeId)))
-        .getSingle();
+    return (_db.select(
+      _db.stores,
+    )..where((t) => t.storeId.equals(storeId))).getSingle();
   }
 
   /// Membaca preferensi toggle Tampilkan Logo Toko pada struk thermal.
@@ -239,24 +239,24 @@ class ProfileRepository {
       nextHash = PinHasher.hashPin(cleanPin, nextSalt);
     }
 
-    await (_db.update(_db.users)
-          ..where(
-            (t) =>
-                t.userId.equals(cashierUserId) & t.role.equals(UserRole.kasir),
-          ))
+    await (_db.update(_db.users)..where(
+          (t) => t.userId.equals(cashierUserId) & t.role.equals(UserRole.kasir),
+        ))
         .write(
-      UsersCompanion(
-        fullName: Value(cleanName),
-        isActive: Value(isActive ?? existing.isActive),
-        pinHash: nextHash != null ? Value(nextHash) : const Value.absent(),
-        pinSalt: nextSalt != null ? Value(nextSalt) : const Value.absent(),
-        failedAttempts:
-            nextHash != null ? const Value(0) : const Value.absent(),
-        lockedUntil:
-            nextHash != null ? const Value(null) : const Value.absent(),
-        updatedAt: Value(nowIso),
-      ),
-    );
+          UsersCompanion(
+            fullName: Value(cleanName),
+            isActive: Value(isActive ?? existing.isActive),
+            pinHash: nextHash != null ? Value(nextHash) : const Value.absent(),
+            pinSalt: nextSalt != null ? Value(nextSalt) : const Value.absent(),
+            failedAttempts: nextHash != null
+                ? const Value(0)
+                : const Value.absent(),
+            lockedUntil: nextHash != null
+                ? const Value(null)
+                : const Value.absent(),
+            updatedAt: Value(nowIso),
+          ),
+        );
 
     return (await _db.authDao.getUserById(cashierUserId))!;
   }
@@ -268,19 +268,19 @@ class ProfileRepository {
   }) async {
     RbacGuard.assertMasterAccess(actorRole, action: 'memeriksa riwayat Kasir');
 
-    final trxs = await (_db.select(_db.transactions)
-          ..where(
-            (t) =>
-                t.cashierId.equals(cashierUserId) |
-                t.voidByUserId.equals(cashierUserId),
-          ))
-        .get();
-    final payments = await (_db.select(_db.kasbonPayments)
-          ..where((t) => t.receivedByUserId.equals(cashierUserId)))
-        .get();
-    final logs = await (_db.select(_db.stockPriceLogs)
-          ..where((t) => t.actorUserId.equals(cashierUserId)))
-        .get();
+    final trxs =
+        await (_db.select(_db.transactions)..where(
+              (t) =>
+                  t.cashierId.equals(cashierUserId) |
+                  t.voidByUserId.equals(cashierUserId),
+            ))
+            .get();
+    final payments = await (_db.select(
+      _db.kasbonPayments,
+    )..where((t) => t.receivedByUserId.equals(cashierUserId))).get();
+    final logs = await (_db.select(
+      _db.stockPriceLogs,
+    )..where((t) => t.actorUserId.equals(cashierUserId))).get();
 
     return CashierHistorySummary(
       transactionCount: trxs.length,
@@ -319,11 +319,9 @@ class ProfileRepository {
       );
     }
 
-    await (_db.delete(_db.users)
-          ..where(
-            (t) =>
-                t.userId.equals(cashierUserId) & t.role.equals(UserRole.kasir),
-          ))
+    await (_db.delete(_db.users)..where(
+          (t) => t.userId.equals(cashierUserId) & t.role.equals(UserRole.kasir),
+        ))
         .go();
   }
 
@@ -351,14 +349,14 @@ class ProfileRepository {
     if (logs.isEmpty) return const [];
 
     final productIds = logs.map((l) => l.productId).toSet().toList();
-    final products = await (_db.select(_db.products)
-          ..where((t) => t.productId.isIn(productIds)))
-        .get();
+    final products = await (_db.select(
+      _db.products,
+    )..where((t) => t.productId.isIn(productIds))).get();
     final productById = {for (final p in products) p.productId: p};
 
-    final users = await (_db.select(_db.users)
-          ..where((t) => t.storeId.equals(storeId)))
-        .get();
+    final users = await (_db.select(
+      _db.users,
+    )..where((t) => t.storeId.equals(storeId))).get();
     final userNameById = {for (final u in users) u.userId: u.fullName};
 
     return logs.map((log) {

@@ -45,9 +45,7 @@ class _PackageSelectionScreenState
             width: double.infinity,
             decoration: const BoxDecoration(
               color: NataColors.primary,
-              borderRadius: BorderRadius.vertical(
-                bottom: Radius.circular(24),
-              ),
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
             ),
             child: SafeArea(
               bottom: false,
@@ -148,7 +146,9 @@ class _PackageSelectionScreenState
                             ? 'Sinkronisasi Multi-HP & Cloud · Segera hadir di versi berikutnya'
                             : 'Wajib daftar akun toko · Auto backup Cloud',
                         badgeLabel: offlineOnly ? 'SEGERA HADIR' : 'MULTI-HP',
-                        icon: offlineOnly ? LucideIcons.lock : LucideIcons.cloud,
+                        icon: offlineOnly
+                            ? LucideIcons.lock
+                            : LucideIcons.cloud,
                         iconBg: offlineOnly
                             ? NataColors.background
                             : NataColors.primaryDark,
@@ -173,8 +173,8 @@ class _PackageSelectionScreenState
                         onPressed: offlineOnly
                             ? null
                             : () => ref
-                                .read(sessionProvider.notifier)
-                                .goToCloudSetup(),
+                                  .read(sessionProvider.notifier)
+                                  .goToCloudSetup(),
                       ),
                       if (showDemoMode) ...[
                         const SizedBox(height: 16),
@@ -317,8 +317,9 @@ class _PackageCard extends StatelessWidget {
                                     ? NataColors.border
                                     : NataColors.primaryBorder,
                               ),
-                              borderRadius:
-                                  BorderRadius.circular(NataRadius.pill),
+                              borderRadius: BorderRadius.circular(
+                                NataRadius.pill,
+                              ),
                             ),
                             child: Text(
                               badgeLabel!,
@@ -358,7 +359,9 @@ class _PackageCard extends StatelessWidget {
                     child: Icon(
                       LucideIcons.circleCheck,
                       size: 16,
-                      color: isMuted ? NataColors.textMuted : NataColors.primary,
+                      color: isMuted
+                          ? NataColors.textMuted
+                          : NataColors.primary,
                     ),
                   ),
                   const SizedBox(width: 10),

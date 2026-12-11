@@ -19,10 +19,7 @@ import 'barcode_single_scan_screen.dart';
 /// - Stok Awal/Saat Ini, Min. Stok, Expired Date
 /// - Aksi Arsipkan Produk (soft-delete `is_archived = true` dengan konfirmasi)
 class ProductFormScreen extends ConsumerStatefulWidget {
-  const ProductFormScreen({
-    super.key,
-    this.existing,
-  });
+  const ProductFormScreen({super.key, this.existing});
 
   final ProductWithUnits? existing;
 
@@ -36,9 +33,9 @@ class _EditableExtraUnit {
     String unitName = '',
     String conversionQty = '',
     String unitPrice = '',
-  })  : nameController = TextEditingController(text: unitName),
-        conversionController = TextEditingController(text: conversionQty),
-        priceController = TextEditingController(text: unitPrice);
+  }) : nameController = TextEditingController(text: unitName),
+       conversionController = TextEditingController(text: conversionQty),
+       priceController = TextEditingController(text: unitPrice);
 
   final String? unitId;
   final TextEditingController nameController;
@@ -84,24 +81,28 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     final product = widget.existing?.product;
     final storeDefaultMin =
         ref.read(sessionProvider).store?.minStockDefault ??
-            NataConstants.defaultMinStock;
+        NataConstants.defaultMinStock;
 
     _nameController = TextEditingController(text: product?.name ?? '');
     _barcodeController = TextEditingController(text: product?.barcode ?? '');
-    _baseUnitController =
-        TextEditingController(text: product?.baseUnit ?? 'Pcs');
-    _costController =
-        TextEditingController(text: product != null ? '${product.costPrice}' : '');
-    _sellController =
-        TextEditingController(text: product != null ? '${product.sellPrice}' : '');
+    _baseUnitController = TextEditingController(
+      text: product?.baseUnit ?? 'Pcs',
+    );
+    _costController = TextEditingController(
+      text: product != null ? '${product.costPrice}' : '',
+    );
+    _sellController = TextEditingController(
+      text: product != null ? '${product.sellPrice}' : '',
+    );
     _stockController = TextEditingController(
       text: product != null ? '${product.stockQty}' : '0',
     );
     _minStockController = TextEditingController(
       text: product != null ? '${product.minStock}' : '$storeDefaultMin',
     );
-    _expiredController =
-        TextEditingController(text: product?.expiredDate ?? '');
+    _expiredController = TextEditingController(
+      text: product?.expiredDate ?? '',
+    );
     _category = product?.category ?? 'Sembako';
 
     if (widget.existing != null) {
@@ -148,7 +149,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
   Future<void> _pickExpiredDate() async {
     final now = DateTime.now();
-    final initial = DateTime.tryParse(_expiredController.text.trim()) ??
+    final initial =
+        DateTime.tryParse(_expiredController.text.trim()) ??
         now.add(const Duration(days: 180));
     final picked = await showDatePicker(
       context: context,
@@ -215,7 +217,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     });
 
     try {
-      await ref.read(inventoryRepositoryProvider).saveProduct(
+      await ref
+          .read(inventoryRepositoryProvider)
+          .saveProduct(
             SaveProductInput(
               storeId: session.storeId!,
               actorUserId: session.activeUserId!,
@@ -266,9 +270,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           ),
           FilledButton(
             key: const Key('confirm_archive_product_button'),
-            style: FilledButton.styleFrom(
-              backgroundColor: NataColors.danger,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: NataColors.danger),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Arsipkan'),
           ),
@@ -279,10 +281,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
     setState(() => _saving = true);
     try {
-      await ref.read(inventoryRepositoryProvider).archiveProduct(
-            storeId: storeId,
-            productId: product.productId,
-          );
+      await ref
+          .read(inventoryRepositoryProvider)
+          .archiveProduct(storeId: storeId, productId: product.productId);
       ref.invalidate(storeCatalogProvider);
       ref.invalidate(productSearchResultsProvider);
       if (mounted) Navigator.of(context).pop(true);
@@ -297,9 +298,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
     return Scaffold(
       backgroundColor: NataColors.background,
-      appBar: AppBar(
-        title: Text(_isEdit ? 'Edit Barang' : 'Tambah Barang'),
-      ),
+      appBar: AppBar(title: Text(_isEdit ? 'Edit Barang' : 'Tambah Barang')),
       body: SafeArea(
         top: false,
         child: Form(
@@ -339,7 +338,10 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text('Informasi Produk', style: NataTextStyles.title),
+                            Text(
+                              'Informasi Produk',
+                              style: NataTextStyles.title,
+                            ),
                             const SizedBox(height: 12),
                             TextFormField(
                               key: const Key('product_form_name'),
@@ -349,7 +351,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                                 labelText: 'Nama Barang *',
                                 hintText: 'Contoh: Minyak Goreng 2L',
                               ),
-                              validator: (v) => (v == null || v.trim().length < 2)
+                              validator: (v) =>
+                                  (v == null || v.trim().length < 2)
                                   ? 'Nama barang minimal 2 karakter'
                                   : null,
                             ),
@@ -416,7 +419,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                                       labelText: 'Satuan Dasar *',
                                       hintText: 'Pcs / Botol / Karung',
                                     ),
-                                    validator: (v) => (v == null || v.trim().isEmpty)
+                                    validator: (v) =>
+                                        (v == null || v.trim().isEmpty)
                                         ? 'Wajib diisi'
                                         : null,
                                   ),
@@ -437,7 +441,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                                     decoration: const InputDecoration(
                                       labelText: 'Harga Beli / HPP (Rp) *',
                                     ),
-                                    validator: (v) => int.tryParse(v ?? '') == null
+                                    validator: (v) =>
+                                        int.tryParse(v ?? '') == null
                                         ? 'Isi angka valid'
                                         : null,
                                   ),
@@ -454,7 +459,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                                     decoration: const InputDecoration(
                                       labelText: 'Harga Jual (Rp) *',
                                     ),
-                                    validator: (v) => int.tryParse(v ?? '') == null
+                                    validator: (v) =>
+                                        int.tryParse(v ?? '') == null
                                         ? 'Isi angka valid'
                                         : null,
                                   ),
@@ -545,8 +551,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                                       ),
                                       IconButton(
                                         tooltip: 'Hapus satuan',
-                                        onPressed: () =>
-                                            _removeExtraUnitRow(i),
+                                        onPressed: () => _removeExtraUnitRow(i),
                                         icon: const Icon(
                                           LucideIcons.trash2,
                                           size: 18,
@@ -610,10 +615,12 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                                       FilteringTextInputFormatter.digitsOnly,
                                     ],
                                     decoration: InputDecoration(
-                                      labelText:
-                                          _isEdit ? 'Stok Saat Ini *' : 'Stok Awal *',
+                                      labelText: _isEdit
+                                          ? 'Stok Saat Ini *'
+                                          : 'Stok Awal *',
                                     ),
-                                    validator: (v) => int.tryParse(v ?? '') == null
+                                    validator: (v) =>
+                                        int.tryParse(v ?? '') == null
                                         ? 'Angka valid'
                                         : null,
                                   ),
@@ -630,7 +637,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                                     decoration: const InputDecoration(
                                       labelText: 'Min. Stok *',
                                     ),
-                                    validator: (v) => int.tryParse(v ?? '') == null
+                                    validator: (v) =>
+                                        int.tryParse(v ?? '') == null
                                         ? 'Angka valid'
                                         : null,
                                   ),

@@ -58,8 +58,9 @@ class AdaptiveShellScreen extends ConsumerWidget {
       );
     }
 
-    final safeTab =
-        allowedTabs.contains(activeTab) ? activeTab : allowedTabs.first;
+    final safeTab = allowedTabs.contains(activeTab)
+        ? activeTab
+        : allowedTabs.first;
     final selectedIndex = allowedTabs.indexOf(safeTab);
     final content = _buildTabContent(safeTab, session);
     final statusBarTop = MediaQuery.paddingOf(context).top;
@@ -80,10 +81,7 @@ class AdaptiveShellScreen extends ConsumerWidget {
                   minWidth: 80,
                   leading: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
-                    child: NataAppLogo(
-                      size: 44,
-                      borderRadius: 12,
-                    ),
+                    child: NataAppLogo(size: 44, borderRadius: 12),
                   ),
                   onDestinationSelected: (index) => ref
                       .read(navigationTabProvider.notifier)

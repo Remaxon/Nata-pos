@@ -148,7 +148,8 @@ class _TransactionDetailSheetBodyState
     final actorId = session.activeUserId;
     if (actorId == null || !RbacGuard.canVoidTransaction(session.activeRole)) {
       setState(() {
-        _voidError = 'Akses ditolak: hanya Master yang dapat membatalkan transaksi.';
+        _voidError =
+            'Akses ditolak: hanya Master yang dapat membatalkan transaksi.';
       });
       return;
     }
@@ -188,7 +189,9 @@ class _TransactionDetailSheetBodyState
     });
 
     try {
-      await ref.read(transactionRepositoryProvider).voidTransaction(
+      await ref
+          .read(transactionRepositoryProvider)
+          .voidTransaction(
             trxId: detail.transaction.trxId,
             actorUserId: actorId,
             actorRole: session.activeRole,
@@ -296,10 +299,12 @@ class _TransactionDetailSheetBodyState
             ),
             _StatusBadge(
               label: isVoided ? 'VOID' : 'SELESAI',
-              backgroundColor:
-                  isVoided ? NataColors.dangerBg : NataColors.successBg,
-              foregroundColor:
-                  isVoided ? NataColors.danger : NataColors.success,
+              backgroundColor: isVoided
+                  ? NataColors.dangerBg
+                  : NataColors.successBg,
+              foregroundColor: isVoided
+                  ? NataColors.danger
+                  : NataColors.success,
             ),
             const SizedBox(width: 4),
             IconButton(
@@ -659,7 +664,8 @@ class _TransactionDetailSheetBodyState
                   },
                   decoration: const InputDecoration(
                     labelText: 'Alasan Pembatalan (Wajib, min. 5 karakter) *',
-                    hintText: 'Contoh: Pelanggan batal membeli / salah input metode',
+                    hintText:
+                        'Contoh: Pelanggan batal membeli / salah input metode',
                     fillColor: NataColors.surface,
                   ),
                 ),
@@ -694,7 +700,9 @@ class _TransactionDetailSheetBodyState
                         )
                       : const Icon(LucideIcons.ban, size: 18),
                   label: Text(
-                    _voiding ? 'Memproses Void...' : 'Konfirmasi Void Transaksi',
+                    _voiding
+                        ? 'Memproses Void...'
+                        : 'Konfirmasi Void Transaksi',
                   ),
                 ),
               ],
@@ -781,13 +789,11 @@ class _DetailInfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final valueStyle = (isTabular
-            ? NataTextStyles.bodyTabular
-            : NataTextStyles.body)
-        .copyWith(
-      fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
-      color: valueColor ?? NataColors.textPrimary,
-    );
+    final valueStyle =
+        (isTabular ? NataTextStyles.bodyTabular : NataTextStyles.body).copyWith(
+          fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
+          color: valueColor ?? NataColors.textPrimary,
+        );
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
@@ -799,7 +805,9 @@ class _DetailInfoRow extends StatelessWidget {
             child: Text(
               label,
               style: NataTextStyles.body.copyWith(
-                color: isBold ? NataColors.textPrimary : NataColors.textSecondary,
+                color: isBold
+                    ? NataColors.textPrimary
+                    : NataColors.textSecondary,
                 fontWeight: isBold ? FontWeight.w700 : FontWeight.w500,
               ),
             ),

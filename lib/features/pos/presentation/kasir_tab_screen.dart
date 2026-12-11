@@ -96,9 +96,7 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
           ),
           FilledButton(
             key: const Key('confirm_reset_cart_button'),
-            style: FilledButton.styleFrom(
-              backgroundColor: NataColors.danger,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: NataColors.danger),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Reset Keranjang'),
           ),
@@ -124,11 +122,14 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
       final selection = await showUnitPickerSheet(
         context: context,
         item: item,
-        alreadyUsedBaseUnits:
-            cart.baseUnitsInCartForProduct(item.product.productId),
+        alreadyUsedBaseUnits: cart.baseUnitsInCartForProduct(
+          item.product.productId,
+        ),
       );
       if (selection == null) return;
-      final res = ref.read(cartProvider.notifier).addItem(
+      final res = ref
+          .read(cartProvider.notifier)
+          .addItem(
             product: item.product,
             unit: selection.unit,
             qty: selection.qty,
@@ -141,11 +142,9 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
 
     final baseUnit = item.baseUnitEntry;
     if (baseUnit == null) return;
-    final res = ref.read(cartProvider.notifier).addItem(
-          product: item.product,
-          unit: baseUnit,
-          qty: 1,
-        );
+    final res = ref
+        .read(cartProvider.notifier)
+        .addItem(product: item.product, unit: baseUnit, qty: 1);
     if (!res.isSuccess && res.errorMessage != null) {
       _showSnack(res.errorMessage!, isError: true);
     }
@@ -153,9 +152,7 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
 
   Future<void> _openScanner() async {
     await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => const ContinuousScanScreen(),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const ContinuousScanScreen()),
     );
   }
 
@@ -174,11 +171,9 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
     if (!mounted || created == null) return;
     final baseUnit = created.baseUnitEntry;
     if (baseUnit != null) {
-      ref.read(cartProvider.notifier).addItem(
-            product: created.product,
-            unit: baseUnit,
-            qty: 1,
-          );
+      ref
+          .read(cartProvider.notifier)
+          .addItem(product: created.product, unit: baseUnit, qty: 1);
       _clearSearch();
       _showSnack('${created.product.name} ditambahkan ke keranjang.');
     }
@@ -211,8 +206,8 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
     final visibleGridItems = selectedCategory == 'Semua'
         ? allItems
         : allItems
-            .where((item) => item.product.category == selectedCategory)
-            .toList();
+              .where((item) => item.product.category == selectedCategory)
+              .toList();
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: NataColors.statusBarLight,
@@ -261,10 +256,10 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
                                           '${session.activeUserName ?? '-'} (${isMaster ? 'Master' : 'Kasir'})',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style:
-                                              NataTextStyles.caption.copyWith(
-                                            color: NataColors.primarySoft,
-                                          ),
+                                          style: NataTextStyles.caption
+                                              .copyWith(
+                                                color: NataColors.primarySoft,
+                                              ),
                                         ),
                                         const SyncStatusBadge(),
                                       ],
@@ -330,8 +325,7 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
                                       .read(productSearchQueryProvider.notifier)
                                       .updateQuery(value),
                                   decoration: InputDecoration(
-                                    hintText:
-                                        'Cari produk, barcode, atau kategori...',
+                                    hintText: 'Cari produk, barcode, atau kategori...',
                                     prefixIcon: const Icon(
                                       LucideIcons.search,
                                       size: 20,
@@ -383,8 +377,9 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
                                 final active = category == selectedCategory;
                                 return InkWell(
                                   key: Key('category_chip_$category'),
-                                  borderRadius:
-                                      BorderRadius.circular(NataRadius.pill),
+                                  borderRadius: BorderRadius.circular(
+                                    NataRadius.pill,
+                                  ),
                                   onTap: () => ref
                                       .read(
                                         productCategoryFilterProvider.notifier,
@@ -511,11 +506,11 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
                                       ),
                                       gridDelegate:
                                           SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: crossAxisCount,
-                                        crossAxisSpacing: 12,
-                                        mainAxisSpacing: 12,
-                                        childAspectRatio: 0.92,
-                                      ),
+                                            crossAxisCount: crossAxisCount,
+                                            crossAxisSpacing: 12,
+                                            mainAxisSpacing: 12,
+                                            childAspectRatio: 0.92,
+                                          ),
                                       itemCount: visibleGridItems.length,
                                       itemBuilder: (context, index) {
                                         final item = visibleGridItems[index];
@@ -543,12 +538,14 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
                               child: Material(
                                 elevation: 2,
                                 color: NataColors.primary,
-                                borderRadius:
-                                    BorderRadius.circular(NataRadius.card),
+                                borderRadius: BorderRadius.circular(
+                                  NataRadius.card,
+                                ),
                                 child: InkWell(
                                   key: const Key('floating_checkout_bar'),
-                                  borderRadius:
-                                      BorderRadius.circular(NataRadius.card),
+                                  borderRadius: BorderRadius.circular(
+                                    NataRadius.card,
+                                  ),
                                   onTap: _openCheckout,
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
@@ -567,17 +564,19 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
                                                 '${cart.totalQty} Item · Total',
                                                 style: NataTextStyles.caption
                                                     .copyWith(
-                                                  color: NataColors.primarySoft,
-                                                ),
+                                                      color: NataColors
+                                                          .primarySoft,
+                                                    ),
                                               ),
                                               Text(
                                                 formatRupiah(cart.totalAmount),
                                                 style: NataTextStyles.headline
                                                     .copyWith(
-                                                  color: NataColors.surface,
-                                                  fontFeatures: NataTextStyles
-                                                      .tabularFigures,
-                                                ),
+                                                      color: NataColors.surface,
+                                                      fontFeatures:
+                                                          NataTextStyles
+                                                              .tabularFigures,
+                                                    ),
                                               ),
                                             ],
                                           ),
@@ -595,11 +594,11 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
                                           ),
                                           child: Text(
                                             'Checkout >',
-                                            style:
-                                                NataTextStyles.title.copyWith(
-                                              fontSize: 14,
-                                              color: NataColors.primaryDark,
-                                            ),
+                                            style: NataTextStyles.title
+                                                .copyWith(
+                                                  fontSize: 14,
+                                                  color: NataColors.primaryDark,
+                                                ),
                                           ),
                                         ),
                                       ],
@@ -996,8 +995,9 @@ class _TabletCartPanel extends ConsumerWidget {
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
                           color: NataColors.background,
-                          borderRadius:
-                              BorderRadius.circular(NataRadius.button),
+                          borderRadius: BorderRadius.circular(
+                            NataRadius.button,
+                          ),
                           border: Border.all(color: NataColors.border),
                         ),
                         child: Row(
@@ -1010,8 +1010,9 @@ class _TabletCartPanel extends ConsumerWidget {
                                     item.product.name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: NataTextStyles.title
-                                        .copyWith(fontSize: 13.5),
+                                    style: NataTextStyles.title.copyWith(
+                                      fontSize: 13.5,
+                                    ),
                                   ),
                                   Text(
                                     '${item.unit.unitName} · ${formatRupiah(item.lineSubtotal)}',
@@ -1039,7 +1040,8 @@ class _TabletCartPanel extends ConsumerWidget {
                                 final res = ref
                                     .read(cartProvider.notifier)
                                     .updateItemQty(item.key, item.qty + 1);
-                                if (!res.isSuccess && res.errorMessage != null) {
+                                if (!res.isSuccess &&
+                                    res.errorMessage != null) {
                                   onQtyError(res.errorMessage!);
                                 }
                               },

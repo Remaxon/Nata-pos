@@ -37,11 +37,7 @@ abstract final class RbacGuard {
         AppTab.profil,
       ];
     }
-    return const [
-      AppTab.kasir,
-      AppTab.barang,
-      AppTab.transaksi,
-    ];
+    return const [AppTab.kasir, AppTab.barang, AppTab.transaksi];
   }
 
   static bool canAccessTab(String role, AppTab tab) {

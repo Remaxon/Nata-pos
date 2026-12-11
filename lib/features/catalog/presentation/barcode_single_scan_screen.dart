@@ -113,79 +113,83 @@ class _BarcodeSingleScanScreenState extends State<BarcodeSingleScanScreen> {
                   ),
                 ),
               ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      IconButton(
-                        tooltip: 'Batal',
-                        style: IconButton.styleFrom(
-                          backgroundColor: NataColors.textPrimary,
-                          foregroundColor: NataColors.surface,
-                        ),
-                        icon: const Icon(LucideIcons.arrowLeft, size: 20),
-                        onPressed: () => Navigator.of(context).pop(),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          IconButton(
+                            tooltip: 'Batal',
+                            style: IconButton.styleFrom(
+                              backgroundColor: NataColors.textPrimary,
+                              foregroundColor: NataColors.surface,
+                            ),
+                            icon: const Icon(LucideIcons.arrowLeft, size: 20),
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: NataColors.primary,
+                              borderRadius: BorderRadius.circular(
+                                NataRadius.pill,
+                              ),
+                            ),
+                            child: Text(
+                              'Scan Barcode Produk',
+                              style: NataTextStyles.caption.copyWith(
+                                color: NataColors.surface,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: _torchOn
+                                ? 'Matikan Senter'
+                                : 'Nyalakan Senter',
+                            style: IconButton.styleFrom(
+                              backgroundColor: _torchOn
+                                  ? NataColors.primary
+                                  : NataColors.textPrimary,
+                              foregroundColor: NataColors.surface,
+                            ),
+                            icon: Icon(
+                              _torchOn ? LucideIcons.zapOff : LucideIcons.zap,
+                              size: 20,
+                            ),
+                            onPressed: () async {
+                              await _controller.toggleTorch();
+                              if (mounted) setState(() => _torchOn = !_torchOn);
+                            },
+                          ),
+                        ],
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
+                          horizontal: 16,
+                          vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: NataColors.primary,
+                          color: NataColors.textPrimary,
                           borderRadius: BorderRadius.circular(NataRadius.pill),
                         ),
                         child: Text(
-                          'Scan Barcode Produk',
+                          'Arahkan ke barcode untuk mengisi kode otomatis',
                           style: NataTextStyles.caption.copyWith(
                             color: NataColors.surface,
                           ),
                         ),
                       ),
-                      IconButton(
-                        tooltip: _torchOn ? 'Matikan Senter' : 'Nyalakan Senter',
-                        style: IconButton.styleFrom(
-                          backgroundColor: _torchOn
-                              ? NataColors.primary
-                              : NataColors.textPrimary,
-                          foregroundColor: NataColors.surface,
-                        ),
-                        icon: Icon(
-                          _torchOn ? LucideIcons.zapOff : LucideIcons.zap,
-                          size: 20,
-                        ),
-                        onPressed: () async {
-                          await _controller.toggleTorch();
-                          if (mounted) setState(() => _torchOn = !_torchOn);
-                        },
-                      ),
                     ],
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: NataColors.textPrimary,
-                      borderRadius: BorderRadius.circular(NataRadius.pill),
-                    ),
-                    child: Text(
-                      'Arahkan ke barcode untuk mengisi kode otomatis',
-                      style: NataTextStyles.caption.copyWith(
-                        color: NataColors.surface,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
             ],
           );
         },

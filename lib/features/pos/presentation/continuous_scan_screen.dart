@@ -23,10 +23,7 @@ import 'widgets/quick_add_product_sheet.dart';
 /// - Panel bawah menampilkan detail item + qty `+/-` dengan `SafeArea(top: false)`.
 /// - Jika barcode belum terdaftar -> tampil kartu **"Tambah Produk Ini"**.
 class ContinuousScanScreen extends ConsumerStatefulWidget {
-  const ContinuousScanScreen({
-    super.key,
-    this.enableCamera = true,
-  });
+  const ContinuousScanScreen({super.key, this.enableCamera = true});
 
   /// Dapat dimatikan saat widget testing tanpa kamera fisik.
   final bool enableCamera;
@@ -82,18 +79,17 @@ class _ContinuousScanScreenState extends ConsumerState<ContinuousScanScreen> {
       return;
     }
 
-    final productWithUnits =
-        await productDao.getProductWithUnits(found.productId);
+    final productWithUnits = await productDao.getProductWithUnits(
+      found.productId,
+    );
     if (!mounted || productWithUnits == null) return;
 
     final baseUnit = productWithUnits.baseUnitEntry;
     if (baseUnit == null) return;
 
-    final result = ref.read(cartProvider.notifier).addItem(
-          product: productWithUnits.product,
-          unit: baseUnit,
-          qty: 1,
-        );
+    final result = ref
+        .read(cartProvider.notifier)
+        .addItem(product: productWithUnits.product, unit: baseUnit, qty: 1);
 
     if (result.isSuccess) {
       unawaited(ScannerSound.playSuccessBeep());
@@ -125,11 +121,9 @@ class _ContinuousScanScreenState extends ConsumerState<ContinuousScanScreen> {
     if (!mounted || created == null) return;
     final baseUnit = created.baseUnitEntry;
     if (baseUnit != null) {
-      ref.read(cartProvider.notifier).addItem(
-            product: created.product,
-            unit: baseUnit,
-            qty: 1,
-          );
+      ref
+          .read(cartProvider.notifier)
+          .addItem(product: created.product, unit: baseUnit, qty: 1);
       setState(() {
         _unknownBarcode = null;
         _lastScannedFeedback =
@@ -292,8 +286,10 @@ class _ContinuousScanScreenState extends ConsumerState<ContinuousScanScreen> {
                                   backgroundColor: NataColors.textPrimary,
                                   foregroundColor: NataColors.surface,
                                 ),
-                                icon:
-                                    const Icon(LucideIcons.arrowLeft, size: 20),
+                                icon: const Icon(
+                                  LucideIcons.arrowLeft,
+                                  size: 20,
+                                ),
                                 onPressed: () => Navigator.of(context).pop(),
                               ),
                               Container(
@@ -303,8 +299,9 @@ class _ContinuousScanScreenState extends ConsumerState<ContinuousScanScreen> {
                                 ),
                                 decoration: BoxDecoration(
                                   color: NataColors.primary,
-                                  borderRadius:
-                                      BorderRadius.circular(NataRadius.pill),
+                                  borderRadius: BorderRadius.circular(
+                                    NataRadius.pill,
+                                  ),
                                 ),
                                 child: Text(
                                   'Scan Aktif',
@@ -355,8 +352,9 @@ class _ContinuousScanScreenState extends ConsumerState<ContinuousScanScreen> {
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
                                 color: NataColors.surface,
-                                borderRadius:
-                                    BorderRadius.circular(NataRadius.button),
+                                borderRadius: BorderRadius.circular(
+                                  NataRadius.button,
+                                ),
                                 border: Border.all(color: NataColors.warning),
                               ),
                               child: Row(
@@ -371,7 +369,9 @@ class _ContinuousScanScreenState extends ConsumerState<ContinuousScanScreen> {
                                   ),
                                   const SizedBox(width: 8),
                                   FilledButton(
-                                    key: const Key('add_unknown_barcode_button'),
+                                    key: const Key(
+                                      'add_unknown_barcode_button',
+                                    ),
                                     onPressed: _handleAddUnknownProduct,
                                     child: const Text('Tambah Produk Ini'),
                                   ),
@@ -388,8 +388,9 @@ class _ContinuousScanScreenState extends ConsumerState<ContinuousScanScreen> {
                                 color: _lastFeedbackIsError
                                     ? NataColors.dangerBg
                                     : NataColors.successBg,
-                                borderRadius:
-                                    BorderRadius.circular(NataRadius.pill),
+                                borderRadius: BorderRadius.circular(
+                                  NataRadius.pill,
+                                ),
                               ),
                               child: Text(
                                 _lastScannedFeedback!,
@@ -425,9 +426,7 @@ class _ContinuousScanScreenState extends ConsumerState<ContinuousScanScreen> {
               width: double.infinity,
               decoration: const BoxDecoration(
                 color: NataColors.surface,
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(20),
-                ),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
               ),
               child: SafeArea(
                 top: false,

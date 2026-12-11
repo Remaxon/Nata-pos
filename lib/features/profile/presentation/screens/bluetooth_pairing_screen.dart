@@ -72,8 +72,7 @@ class _BluetoothPairingScreenState
     if (!mounted) return;
     if (!granted) {
       setState(() {
-        _statusMessage =
-            'Izin Perangkat Terdekat (Bluetooth) belum diberikan. Ketuk "Buka Pengaturan" jika dialog izin tidak muncul.';
+        _statusMessage = 'Izin Perangkat Terdekat (Bluetooth) belum diberikan. Ketuk "Buka Pengaturan" jika dialog izin tidak muncul.';
         _statusIsError = true;
       });
     } else {
@@ -95,8 +94,9 @@ class _BluetoothPairingScreenState
       _connecting = true;
       _statusMessage = null;
     });
-    final res =
-        await ref.read(bluetoothDeviceServiceProvider).connectAndSave(device);
+    final res = await ref
+        .read(bluetoothDeviceServiceProvider)
+        .connectAndSave(device);
     if (!mounted) return;
     setState(() {
       _connecting = false;
@@ -134,12 +134,10 @@ class _BluetoothPairingScreenState
       _statusMessage = null;
     });
 
-    final showLogo =
-        ref.read(receiptShowLogoProvider).value ?? false;
-    final res = await ref.read(bluetoothDeviceServiceProvider).sendTestPrint(
-          store: store,
-          showLogo: showLogo,
-        );
+    final showLogo = ref.read(receiptShowLogoProvider).value ?? false;
+    final res = await ref
+        .read(bluetoothDeviceServiceProvider)
+        .sendTestPrint(store: store, showLogo: showLogo);
 
     if (!mounted) return;
     setState(() {
@@ -220,8 +218,8 @@ class _BluetoothPairingScreenState
                                 _connected
                                     ? 'Terhubung · ${_savedPrinter?.macAddress ?? '-'}'
                                     : (_savedPrinter != null
-                                        ? 'Tersimpan (${_savedPrinter!.macAddress}) · Belum terhubung'
-                                        : 'Pilih printer thermal 58mm/80mm dari daftar di bawah.'),
+                                          ? 'Tersimpan (${_savedPrinter!.macAddress}) · Belum terhubung'
+                                          : 'Pilih printer thermal 58mm/80mm dari daftar di bawah.'),
                                 softWrap: true,
                                 style: NataTextStyles.caption,
                               ),
@@ -506,10 +504,12 @@ class _BluetoothPairingScreenState
                       style: NataTextStyles.caption,
                     ),
                     trailing: FilledButton(
-                      onPressed:
-                          _connecting ? null : () => _connectDevice(device),
+                      onPressed: _connecting
+                          ? null
+                          : () => _connectDevice(device),
                       child: Text(
-                        _connected && _savedPrinter?.macAddress == device.macAddress
+                        _connected &&
+                                _savedPrinter?.macAddress == device.macAddress
                             ? 'Terhubung'
                             : 'Hubungkan',
                       ),
@@ -526,10 +526,7 @@ class _BluetoothPairingScreenState
 }
 
 class _StatusPill extends StatelessWidget {
-  const _StatusPill({
-    required this.label,
-    required this.isOk,
-  });
+  const _StatusPill({required this.label, required this.isOk});
 
   final String label;
   final bool isOk;

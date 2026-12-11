@@ -10,10 +10,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// ```
 abstract final class SupabaseConfig {
   static const String url = String.fromEnvironment('SUPABASE_URL');
-  static const String _publishableKeyEnv =
-      String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
-  static const String _anonKeyEnv =
-      String.fromEnvironment('SUPABASE_ANON_KEY');
+  static const String _publishableKeyEnv = String.fromEnvironment(
+    'SUPABASE_PUBLISHABLE_KEY',
+  );
+  static const String _anonKeyEnv = String.fromEnvironment('SUPABASE_ANON_KEY');
   static String get publishableKey =>
       _publishableKeyEnv.isNotEmpty ? _publishableKeyEnv : _anonKeyEnv;
 
@@ -32,10 +32,7 @@ abstract final class SupabaseConfig {
   /// Pada mode Plan Free offline tanpa kredensial, fungsi ini tidak melempar error.
   static Future<void> initializeIfConfigured() async {
     if (_initialized || !isConfigured) return;
-    await Supabase.initialize(
-      url: url,
-      publishableKey: publishableKey,
-    );
+    await Supabase.initialize(url: url, publishableKey: publishableKey);
     _initialized = true;
   }
 }

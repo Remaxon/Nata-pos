@@ -27,14 +27,7 @@ List<({String label, int value})> buildQuickCashAmounts(int totalAmount) {
     return const [(label: 'Uang Pas', value: 0)];
   }
 
-  const baseDenominations = <int>[
-    2000,
-    5000,
-    10000,
-    20000,
-    50000,
-    100000,
-  ];
+  const baseDenominations = <int>[2000, 5000, 10000, 20000, 50000, 100000];
 
   final suggestions = <int>[];
   if (totalAmount < 50000) {
@@ -61,9 +54,7 @@ List<({String label, int value})> buildQuickCashAmounts(int totalAmount) {
 /// - HP (`< 600dp`): Bottom sheet vertikal via [showNataModalBottomSheet].
 /// - Tablet (`>= 600dp`): Dialog 2 kolom lebar agar seluruh rincian item,
 ///   metode bayar, & tombol proses langsung terlihat utuh tanpa scroll utama.
-Future<CheckoutReceipt?> showCheckoutSheet({
-  required BuildContext context,
-}) {
+Future<CheckoutReceipt?> showCheckoutSheet({required BuildContext context}) {
   final isTablet =
       MediaQuery.sizeOf(context).width >= NataConstants.tabletBreakpoint;
   if (!isTablet) {
@@ -93,10 +84,7 @@ Future<CheckoutReceipt?> showCheckoutSheet({
           side: const BorderSide(color: NataColors.border, width: 1),
         ),
         child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: 880,
-            maxHeight: dialogHeight,
-          ),
+          constraints: BoxConstraints(maxWidth: 880, maxHeight: dialogHeight),
           child: const Padding(
             padding: EdgeInsets.fromLTRB(20, 14, 20, 16),
             child: _CheckoutSheetBody(isTabletDialog: true),
@@ -148,8 +136,9 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
 
   void _syncInputsAfterCartChange({bool updatePaidToTotal = false}) {
     final nextCart = ref.read(cartProvider);
-    final nextDiscountText =
-        nextCart.orderDiscount > 0 ? '${nextCart.orderDiscount}' : '';
+    final nextDiscountText = nextCart.orderDiscount > 0
+        ? '${nextCart.orderDiscount}'
+        : '';
     if (_orderDiscountController.text.trim() != nextDiscountText) {
       _orderDiscountController.text = nextDiscountText;
     }
@@ -167,7 +156,8 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
       _errorMsg = res.isSuccess ? null : res.errorMessage;
       if (res.isSuccess) {
         final newTotal = ref.read(cartProvider).totalAmount;
-        final currentPaid = int.tryParse(_paidAmountController.text.trim()) ?? 0;
+        final currentPaid =
+            int.tryParse(_paidAmountController.text.trim()) ?? 0;
         if (currentPaid < newTotal) {
           _paidAmountController.text = '$newTotal';
         }
@@ -180,9 +170,8 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
       context: context,
       builder: (_) => _ItemDiscountDialog(
         item: item,
-        onApply: (parsed) => ref
-            .read(cartProvider.notifier)
-            .setItemDiscount(item.key, parsed),
+        onApply: (parsed) =>
+            ref.read(cartProvider.notifier).setItemDiscount(item.key, parsed),
       ),
     );
     if (applied == true && mounted) {
@@ -199,8 +188,9 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
     if (session.storeId == null || session.activeUserId == null) return;
 
     final rawDiscount = _orderDiscountController.text.trim();
-    final parsedDiscount =
-        rawDiscount.isEmpty ? 0 : (int.tryParse(rawDiscount) ?? -1);
+    final parsedDiscount = rawDiscount.isEmpty
+        ? 0
+        : (int.tryParse(rawDiscount) ?? -1);
     if (parsedDiscount < 0 || parsedDiscount > cart.subtotal) {
       setState(() {
         _errorMsg =
@@ -219,7 +209,9 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
     });
 
     try {
-      final receipt = await ref.read(checkoutRepositoryProvider).processCheckout(
+      final receipt = await ref
+          .read(checkoutRepositoryProvider)
+          .processCheckout(
             CheckoutRequest(
               storeId: session.storeId!,
               cashierId: session.activeUserId!,
@@ -261,10 +253,7 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
     return Row(
       children: [
         Expanded(
-          child: Text(
-            'Keranjang & Checkout',
-            style: NataTextStyles.headline,
-          ),
+          child: Text('Keranjang & Checkout', style: NataTextStyles.headline),
         ),
         IconButton(
           tooltip: 'Tutup',
@@ -568,8 +557,7 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
                     ),
                     onPressed: () {
                       setState(() {
-                        _paidAmountController.text =
-                            '${quickAmounts[i].value}';
+                        _paidAmountController.text = '${quickAmounts[i].value}';
                         _errorMsg = null;
                       });
                     },
@@ -590,9 +578,7 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             onChanged: (_) => setState(() => _errorMsg = null),
-            decoration: const InputDecoration(
-              labelText: 'Uang Diterima (Rp)',
-            ),
+            decoration: const InputDecoration(labelText: 'Uang Diterima (Rp)'),
           ),
           const SizedBox(height: 8),
           Container(
@@ -886,7 +872,8 @@ class _QrisStaticPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasLocalFile = qrisImagePath != null &&
+    final hasLocalFile =
+        qrisImagePath != null &&
         qrisImagePath!.trim().isNotEmpty &&
         File(qrisImagePath!).existsSync();
 
@@ -976,10 +963,7 @@ class _QrisStaticPanel extends StatelessWidget {
 
 /// Dialog Diskon Item dengan lifecycle `TextEditingController` aman di `State.dispose()`.
 class _ItemDiscountDialog extends StatefulWidget {
-  const _ItemDiscountDialog({
-    required this.item,
-    required this.onApply,
-  });
+  const _ItemDiscountDialog({required this.item, required this.onApply});
 
   final CartItem item;
   final CartMutationResult Function(int discount) onApply;
