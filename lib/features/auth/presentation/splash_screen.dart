@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/nata_app_logo.dart';
 import '../providers/session_provider.dart';
 
 /// Layar 01 — Splash Screen (Biru Solid #1D63ED, ZERO Gradient) + cek sesi
@@ -59,25 +60,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(
-                        width: 72,
-                        height: 72,
-                        decoration: BoxDecoration(
-                          color: NataColors.primaryDark,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: NataColors.primaryBorder,
-                            width: 1.5,
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          'N',
-                          style: NataTextStyles.displayTotal.copyWith(
-                            fontSize: 34,
-                            color: NataColors.surface,
-                          ),
-                        ),
+                      const NataAppLogo(
+                        size: 76,
+                        borderRadius: 20,
+                        showBorder: true,
                       ),
                       const SizedBox(height: 16),
                       Text(

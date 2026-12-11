@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/nata_app_logo.dart';
 import '../../../core/widgets/nata_bottom_sheet.dart';
 import '../../../data/local/app_database.dart';
 import '../../../data/local/database_provider.dart';
@@ -271,21 +272,10 @@ class _PinLoginScreenState extends ConsumerState<PinLoginScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
                     child: Column(
                       children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: NataColors.primaryDark,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            'N',
-                            style: NataTextStyles.headline.copyWith(
-                              fontSize: 22,
-                              color: NataColors.surface,
-                            ),
-                          ),
+                        const NataAppLogo(
+                          size: 52,
+                          borderRadius: 14,
+                          showBorder: true,
                         ),
                         const SizedBox(height: 8),
                         Text(
