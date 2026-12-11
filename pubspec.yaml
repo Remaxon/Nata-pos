@@ -79,6 +79,7 @@ flutter:
 
   assets:
     - assets/google_fonts/
+    - assets/branding/nata_app_logo.png
 
   fonts:
     - family: PlusJakartaSans

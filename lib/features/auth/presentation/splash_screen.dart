@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/nata_app_logo.dart';
 import '../providers/session_provider.dart';
 
 /// Layar 01 — Splash Screen (Biru Solid #1D63ED, ZERO Gradient) + cek sesi
@@ -50,50 +51,46 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                     ),
                   ),
                   alignment: Alignment.center,
-                  child: Container(
-                    width: 164,
-                    height: 164,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: NataColors.primaryBorder.withValues(alpha: 0.65),
-                        width: 1.5,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const NataAppLogo(
+                        size: 76,
+                        borderRadius: 20,
+                        showBorder: true,
                       ),
-                    ),
-                    alignment: Alignment.center,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 72,
-                          height: 72,
-                          decoration: BoxDecoration(
-                            color: NataColors.primaryDark,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: NataColors.primaryBorder,
-                              width: 1.5,
-                            ),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            'N',
-                            style: NataTextStyles.displayTotal.copyWith(
-                              fontSize: 34,
-                              color: NataColors.surface,
-                            ),
-                          ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'NATA',
+                        style: NataTextStyles.displayTotal.copyWith(
+                          fontSize: 28,
+                          letterSpacing: 1.5,
+                          color: NataColors.surface,
                         ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'NATA',
-                          style: NataTextStyles.displayTotal.copyWith(
-                            fontSize: 28,
-                            letterSpacing: 1.5,
-                            color: NataColors.surface,
-                          ),
-                        ),
-                      ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Kasir Pintar & Manajemen Stok UMKM',
+                textAlign: TextAlign.center,
+                style: NataTextStyles.body.copyWith(
+                  color: NataColors.surface,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const Spacer(),
+              SizedBox(
+                width: 140,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(NataRadius.pill),
+                  child: const LinearProgressIndicator(
+                    minHeight: 5,
+                    backgroundColor: NataColors.primaryDark,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      NataColors.surface,
                     ),
                   ),
                 ),

@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/nata_app_logo.dart';
 import '../../../data/local/database_provider.dart';
 import '../providers/session_provider.dart';
 
@@ -57,21 +58,10 @@ class _PackageSelectionScreenState
                   children: [
                     Row(
                       children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: NataColors.primaryDark,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            'N',
-                            style: NataTextStyles.headline.copyWith(
-                              fontSize: 22,
-                              color: NataColors.surface,
-                            ),
-                          ),
+                        const NataAppLogo(
+                          size: 48,
+                          borderRadius: 14,
+                          showBorder: true,
                         ),
                         const SizedBox(width: 14),
                         Expanded(
