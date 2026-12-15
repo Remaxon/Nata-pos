@@ -8,6 +8,7 @@ import '../../../core/utils/unit_converter.dart';
 import '../../../data/local/app_database.dart';
 import '../../../data/local/daos/product_dao.dart';
 import '../../../data/local/tables/pos_tables.dart';
+import '../services/bulk_product_import_service.dart';
 
 /// Pengecualian validasi input pada modul Stok & Harga.
 class InventoryValidationException implements Exception {
@@ -90,6 +91,17 @@ class KulakanRestockItem {
 
   final String productId;
   final int qtyToAdd;
+}
+
+/// Hasil akhir penyimpanan massal impor barang Excel/CSV dalam 1 transaksi ACID.
+class BulkImportCommitResult {
+  const BulkImportCommitResult({
+    required this.importedCount,
+    required this.skippedDuplicateCount,
+  });
+
+  final int importedCount;
+  final int skippedDuplicateCount;
 }
 
 /// Repository Manajemen Barang, Multi-Satuan, Stok Masuk, Retur, Daftar Kulakan,
@@ -615,6 +627,145 @@ class InventoryRepository {
       }
 
       return updatedCount;
+    });
+  }
+
+  /// Menyimpan daftar barang baru hasil impor massal Excel/CSV dalam **1 transaksi ACID**.
+  ///
+  /// - Memverifikasi ulang duplikasi barcode & nama aktif di dalam transaksi
+  ///   (selalu lewati duplikat tanpa menimpa data lama).
+  /// - Mencatat audit log `RESTOCK` (`BR-02`) atas nama Master maupun Kasir
+  ///   untuk setiap barang dengan `stockQty > 0`.
+  /// - Mengantrekan `sync_queue` bila toko berada pada Plan Pro.
+  Future<BulkImportCommitResult> importProductsBatch({
+    required String storeId,
+    required String actorUserId,
+    required String actorRole,
+    required List<BulkImportProductDraft> drafts,
+  }) async {
+    if (drafts.isEmpty) {
+      throw const InventoryValidationException(
+        'Tidak ada baris barang valid untuk diimpor.',
+      );
+    }
+
+    return _db.transaction(() async {
+      final store = await (_db.select(
+        _db.stores,
+      )..where((t) => t.storeId.equals(storeId))).getSingle();
+      final isPro = store.planType == PlanType.pro;
+      final syncStatus = isPro ? SyncStatus.pending : SyncStatus.synced;
+      final nowIso = _nowUtc().toIso8601String();
+
+      final activeProducts = await _db.productDao.getActiveProducts(storeId);
+      final existingNames = <String>{
+        for (final p in activeProducts)
+          p.name.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase(),
+      };
+      final existingBarcodes = <String>{
+        for (final p in activeProducts)
+          if (p.barcode != null && p.barcode!.trim().isNotEmpty)
+            p.barcode!.trim(),
+      };
+
+      var importedCount = 0;
+      var skippedDuplicateCount = 0;
+
+      for (final draft in drafts) {
+        final cleanName = draft.name.trim().replaceAll(RegExp(r'\s+'), ' ');
+        final normalizedName = cleanName.toLowerCase();
+        final rawBarcode = draft.barcode?.trim();
+        final cleanBarcode = (rawBarcode == null || rawBarcode.isEmpty)
+            ? null
+            : rawBarcode;
+        final cleanBaseUnit = draft.baseUnit.trim().isEmpty
+            ? 'Pcs'
+            : draft.baseUnit.trim();
+        final cleanCategory = draft.category.trim().isEmpty
+            ? 'Umum'
+            : draft.category.trim();
+        final rawExpired = draft.expiredDate?.trim();
+        final cleanExpired = (rawExpired == null || rawExpired.isEmpty)
+            ? null
+            : rawExpired;
+
+        if (cleanName.length < 2 ||
+            draft.costPrice < 0 ||
+            draft.sellPrice < 0 ||
+            draft.stockQty < 0 ||
+            draft.minStock < 0) {
+          throw InventoryValidationException(
+            'Baris #${draft.rowNumber} ("$cleanName") tidak valid.',
+          );
+        }
+
+        if (existingNames.contains(normalizedName) ||
+            (cleanBarcode != null && existingBarcodes.contains(cleanBarcode))) {
+          skippedDuplicateCount++;
+          continue;
+        }
+
+        final productId = generateUuidV4();
+        await _db
+            .into(_db.products)
+            .insert(
+              ProductsCompanion.insert(
+                productId: Value(productId),
+                storeId: storeId,
+                barcode: Value(cleanBarcode),
+                name: cleanName,
+                category: Value(cleanCategory),
+                baseUnit: Value(cleanBaseUnit),
+                costPrice: draft.costPrice,
+                sellPrice: draft.sellPrice,
+                stockQty: Value(draft.stockQty),
+                minStock: Value(draft.minStock),
+                expiredDate: Value(cleanExpired),
+                syncStatus: Value(syncStatus),
+                updatedAt: Value(nowIso),
+              ),
+            );
+
+        await _replaceUnits(
+          productId: productId,
+          baseUnitName: cleanBaseUnit,
+          baseSellPrice: draft.sellPrice,
+          extraUnits: const [],
+          nowIso: nowIso,
+        );
+
+        if (draft.stockQty > 0) {
+          await _insertAuditLog(
+            storeId: storeId,
+            productId: productId,
+            actorUserId: actorUserId,
+            actorRole: actorRole,
+            actionType: StockActionType.restock,
+            stockDelta: draft.stockQty,
+            oldValue: 0,
+            newValue: draft.stockQty,
+            note: 'Impor massal barang "$cleanName"',
+            nowIso: nowIso,
+            syncStatus: syncStatus,
+            enqueueDelta: isPro,
+          );
+        }
+
+        if (isPro) {
+          await _enqueueProductUpsert(productId, storeId, nowIso);
+        }
+
+        existingNames.add(normalizedName);
+        if (cleanBarcode != null) {
+          existingBarcodes.add(cleanBarcode);
+        }
+        importedCount++;
+      }
+
+      return BulkImportCommitResult(
+        importedCount: importedCount,
+        skippedDuplicateCount: skippedDuplicateCount,
+      );
     });
   }
 

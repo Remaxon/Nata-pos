@@ -8,9 +8,11 @@ import '../../../core/theme/app_theme.dart';
 import '../../../data/local/daos/product_dao.dart';
 import '../../../data/local/database_provider.dart';
 import '../../auth/providers/session_provider.dart';
+import '../../cloud/providers/cloud_sync_provider.dart';
 import '../data/inventory_repository.dart';
 import '../providers/product_search_provider.dart';
 import 'barcode_single_scan_screen.dart';
+import 'bulk_product_import_screen.dart';
 
 /// Layar 15 — Form Tambah & Edit Barang:
 /// - Barcode opsional + tombol Scan untuk isi kode
@@ -59,6 +61,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   ];
 
   final _formKey = GlobalKey<FormState>();
+  final _scrollController = ScrollController();
+  final _nameFocusNode = FocusNode();
   late final TextEditingController _nameController;
   late final TextEditingController _barcodeController;
   late final TextEditingController _baseUnitController;
@@ -72,6 +76,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   late String _category;
   bool _saving = false;
   String? _errorMsg;
+  int _savedInSessionCount = 0;
+  String? _lastSavedProductName;
 
   bool get _isEdit => widget.existing != null;
 
@@ -123,6 +129,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
   @override
   void dispose() {
+    _scrollController.dispose();
+    _nameFocusNode.dispose();
     _nameController.dispose();
     _barcodeController.dispose();
     _baseUnitController.dispose();
@@ -183,7 +191,61 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     });
   }
 
-  Future<void> _save() async {
+  void _resetFormForNextProduct(String savedName) {
+    final oldExtras = List<_EditableExtraUnit>.from(_extraUnits);
+    final keptCategory = _category;
+    final keptBaseUnit = _baseUnitController.text.trim().isEmpty
+        ? 'Pcs'
+        : _baseUnitController.text.trim();
+    final keptMinStock = _minStockController.text.trim();
+
+    // Bersihkan status validasi form dulu, lalu pulihkan nilai yang ingin dipertahankan
+    // agar FormState.reset() tidak mengembalikan controller ke teks awal initState.
+    _formKey.currentState?.reset();
+
+    setState(() {
+      _savedInSessionCount++;
+      _lastSavedProductName = savedName;
+      _errorMsg = null;
+      _category = keptCategory;
+      _nameController.clear();
+      _barcodeController.clear();
+      _baseUnitController.text = keptBaseUnit;
+      _costController.clear();
+      _sellController.clear();
+      _stockController.text = '0';
+      _minStockController.text = keptMinStock;
+      _expiredController.clear();
+      _extraUnits.clear();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final u in oldExtras) {
+        u.dispose();
+      }
+      if (!mounted) return;
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          0,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+        );
+      }
+      _nameFocusNode.requestFocus();
+    });
+  }
+
+  Future<void> _openBulkImport() async {
+    final imported = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => const BulkProductImportScreen(),
+      ),
+    );
+    if (imported == true && mounted) {
+      Navigator.of(context).pop(true);
+    }
+  }
+
+  Future<void> _save({bool stayOnForm = false}) async {
     if (!_formKey.currentState!.validate() || _saving) return;
     final session = ref.read(sessionProvider);
     if (session.storeId == null || session.activeUserId == null) return;
@@ -217,6 +279,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     });
 
     try {
+      final savedName = _nameController.text.trim();
       await ref
           .read(inventoryRepositoryProvider)
           .saveProduct(
@@ -240,8 +303,14 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
       ref.invalidate(storeCatalogProvider);
       ref.invalidate(productSearchResultsProvider);
+      await ref.read(cloudSyncProvider.notifier).refreshStatus();
 
-      if (mounted) Navigator.of(context).pop(true);
+      if (!mounted) return;
+      if (stayOnForm && !_isEdit) {
+        _resetFormForNextProduct(savedName);
+      } else {
+        Navigator.of(context).pop(true);
+      }
     } on InventoryValidationException catch (e) {
       if (mounted) setState(() => _errorMsg = e.message);
     } catch (e) {
@@ -296,27 +365,82 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   Widget build(BuildContext context) {
     final categories = <String>{..._defaultCategories, _category}.toList();
 
-    return Scaffold(
-      backgroundColor: NataColors.background,
-      appBar: AppBar(title: Text(_isEdit ? 'Edit Barang' : 'Tambah Barang')),
-      body: SafeArea(
-        top: false,
-        child: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              16,
-              16,
-              16,
-              MediaQuery.viewInsetsOf(context).bottom + 24,
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (_errorMsg != null) ...[
+    return PopScope<bool>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (Navigator.of(context).canPop()) {
+          Navigator.of(context).pop(_savedInSessionCount > 0);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: NataColors.background,
+        appBar: AppBar(
+          title: Text(_isEdit ? 'Edit Barang' : 'Tambah Barang'),
+          actions: [
+            if (!_isEdit)
+              TextButton.icon(
+                key: const Key('product_form_import_excel_button'),
+                style: TextButton.styleFrom(
+                  foregroundColor: NataColors.surface,
+                ),
+                onPressed: _saving ? null : _openBulkImport,
+                icon: const Icon(LucideIcons.fileSpreadsheet, size: 18),
+                label: const Text('Import'),
+              ),
+          ],
+        ),
+        body: SafeArea(
+          top: false,
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              controller: _scrollController,
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                MediaQuery.viewInsetsOf(context).bottom + 24,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 640),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (_savedInSessionCount > 0) ...[
+                        Container(
+                          key: const Key('product_form_session_saved_banner'),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: NataColors.successBg,
+                            border: Border.all(color: NataColors.success),
+                            borderRadius: BorderRadius.circular(
+                              NataRadius.button,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                LucideIcons.circleCheck,
+                                size: 18,
+                                color: NataColors.success,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  '$_savedInSessionCount barang tersimpan di sesi ini · Terakhir: ${_lastSavedProductName ?? '-'}',
+                                  style: NataTextStyles.caption.copyWith(
+                                    color: NataColors.success,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      if (_errorMsg != null) ...[
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
@@ -345,6 +469,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                             const SizedBox(height: 12),
                             TextFormField(
                               key: const Key('product_form_name'),
+                              focusNode: _nameFocusNode,
                               controller: _nameController,
                               textCapitalization: TextCapitalization.words,
                               decoration: const InputDecoration(
@@ -707,13 +832,37 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    FilledButton.icon(
-                      key: const Key('product_form_save_button'),
-                      onPressed: _saving ? null : _save,
-                      icon: const Icon(LucideIcons.check, size: 18),
-                      label: Text(_saving ? 'Menyimpan...' : 'Simpan Barang'),
-                    ),
-                    if (_isEdit) ...[
+                    if (!_isEdit) ...[
+                      FilledButton.icon(
+                        key: const Key('product_form_save_and_add_more_button'),
+                        onPressed: _saving
+                            ? null
+                            : () => _save(stayOnForm: true),
+                        icon: const Icon(LucideIcons.plus, size: 18),
+                        label: Text(
+                          _saving ? 'Menyimpan...' : 'Simpan & Tambah Lagi',
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      OutlinedButton.icon(
+                        key: const Key('product_form_save_button'),
+                        onPressed: _saving
+                            ? null
+                            : () => _save(stayOnForm: false),
+                        icon: const Icon(LucideIcons.check, size: 18),
+                        label: Text(
+                          _saving ? 'Menyimpan...' : 'Simpan & Selesai',
+                        ),
+                      ),
+                    ] else ...[
+                      FilledButton.icon(
+                        key: const Key('product_form_save_button'),
+                        onPressed: _saving
+                            ? null
+                            : () => _save(stayOnForm: false),
+                        icon: const Icon(LucideIcons.check, size: 18),
+                        label: Text(_saving ? 'Menyimpan...' : 'Simpan Barang'),
+                      ),
                       const SizedBox(height: 10),
                       OutlinedButton.icon(
                         key: const Key('product_form_archive_button'),
@@ -733,6 +882,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

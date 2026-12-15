@@ -239,6 +239,7 @@ class _ReceiptTemplateScreenState extends ConsumerState<ReceiptTemplateScreen> {
                 scrollDirection: Axis.horizontal,
                 child: Text(
                   previewLines.join('\n'),
+                  textScaler: TextScaler.noScaling,
                   style: NataTextStyles.receiptMono.copyWith(
                     fontSize: _paperSize == NataConstants.paperSize80mm
                         ? 11

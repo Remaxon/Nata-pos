@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/nata_skeleton.dart';
 import '../../../data/local/daos/product_dao.dart';
 import '../../auth/providers/session_provider.dart';
 import '../../catalog/providers/product_search_provider.dart';
@@ -203,11 +204,18 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
       for (final item in allItems) item.product.category,
     }.toList();
 
-    final visibleGridItems = selectedCategory == 'Semua'
+    final categoryItems = selectedCategory == 'Semua'
         ? allItems
         : allItems
               .where((item) => item.product.category == selectedCategory)
               .toList();
+
+    // Quick button / Grid Kasir hanya menampilkan barang yang masih punya stok (> 0).
+    // Pengaturan barang stok 0 tetap utuh di Tab Barang & tetap muncul di Search Bar
+    // dengan badge "Habis", dan otomatis muncul kembali di sini begitu stok > 0.
+    final visibleGridItems = categoryItems
+        .where((item) => item.product.stockQty > 0)
+        .toList();
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: NataColors.statusBarLight,
@@ -441,10 +449,9 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
                               // Grid Produk Kasir
                               Expanded(
                                 child: catalogAsync.when(
-                                  loading: () => const Center(
-                                    child: CircularProgressIndicator(
-                                      color: NataColors.primary,
-                                    ),
+                                  loading: () => KasirGridSkeleton(
+                                    crossAxisCount:
+                                        constraints.maxWidth >= 960 ? 3 : 2,
                                   ),
                                   error: (error, _) => Center(
                                     child: Text(
@@ -456,6 +463,8 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
                                   ),
                                   data: (_) {
                                     if (visibleGridItems.isEmpty) {
+                                      final allOutOfStockInCategory =
+                                          categoryItems.isNotEmpty;
                                       return Center(
                                         child: Padding(
                                           padding: const EdgeInsets.all(24),
@@ -471,22 +480,38 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
                                               Text(
                                                 allItems.isEmpty
                                                     ? 'Belum ada barang di toko Anda'
-                                                    : 'Belum ada produk di kategori $selectedCategory',
+                                                    : (allOutOfStockInCategory
+                                                          ? (selectedCategory ==
+                                                                    'Semua'
+                                                                ? 'Semua barang sedang habis stok'
+                                                                : 'Semua barang di kategori $selectedCategory sedang habis stok')
+                                                          : 'Belum ada produk di kategori $selectedCategory'),
                                                 style: NataTextStyles.title,
                                                 textAlign: TextAlign.center,
                                               ),
-                                              const SizedBox(height: 12),
-                                              FilledButton.icon(
-                                                onPressed: () =>
-                                                    _openQuickAddFromSearch(''),
-                                                icon: const Icon(
-                                                  LucideIcons.plus,
-                                                  size: 18,
+                                              if (allOutOfStockInCategory) ...[
+                                                const SizedBox(height: 6),
+                                                Text(
+                                                  'Pengaturan barang tetap tersimpan di Tab Barang. Isi stok agar otomatis muncul kembali di sini.',
+                                                  style: NataTextStyles.caption,
+                                                  textAlign: TextAlign.center,
                                                 ),
-                                                label: const Text(
-                                                  'Tambah Barang Pertama',
+                                              ] else ...[
+                                                const SizedBox(height: 12),
+                                                FilledButton.icon(
+                                                  onPressed: () =>
+                                                      _openQuickAddFromSearch(
+                                                        '',
+                                                      ),
+                                                  icon: const Icon(
+                                                    LucideIcons.plus,
+                                                    size: 18,
+                                                  ),
+                                                  label: const Text(
+                                                    'Tambah Barang Pertama',
+                                                  ),
                                                 ),
-                                              ),
+                                              ],
                                             ],
                                           ),
                                         ),
@@ -495,6 +520,13 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
 
                                     final crossAxisCount =
                                         constraints.maxWidth >= 960 ? 3 : 2;
+                                    final textScale =
+                                        MediaQuery.textScalerOf(
+                                          context,
+                                        ).scale(14.0) /
+                                        14.0;
+                                    final tileMainAxisExtent =
+                                        (184.0 * textScale).clamp(180.0, 232.0);
                                     return GridView.builder(
                                       padding: EdgeInsets.fromLTRB(
                                         16,
@@ -509,7 +541,7 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
                                             crossAxisCount: crossAxisCount,
                                             crossAxisSpacing: 12,
                                             mainAxisSpacing: 12,
-                                            childAspectRatio: 0.92,
+                                            mainAxisExtent: tileMainAxisExtent,
                                           ),
                                       itemCount: visibleGridItems.length,
                                       itemBuilder: (context, index) {
@@ -726,6 +758,7 @@ class _FtsAutocompletePanel extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final item = items[index];
                     final p = item.product;
+                    final isOutOfStock = p.stockQty <= 0;
                     return InkWell(
                       onTap: () => onSelect(item),
                       child: Padding(
@@ -739,13 +772,47 @@ class _FtsAutocompletePanel extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    p.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: NataTextStyles.title.copyWith(
-                                      fontSize: 14,
-                                    ),
+                                  Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          p.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: NataTextStyles.title.copyWith(
+                                            fontSize: 14,
+                                            color: isOutOfStock
+                                                ? NataColors.textSecondary
+                                                : NataColors.textPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                      if (isOutOfStock) ...[
+                                        const SizedBox(width: 6),
+                                        Container(
+                                          key: Key(
+                                            'search_out_of_stock_badge_${p.name}',
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 7,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: NataColors.dangerBg,
+                                            borderRadius: BorderRadius.circular(
+                                              NataRadius.pill,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'Habis',
+                                            style: NataTextStyles.caption
+                                                .copyWith(
+                                                  color: NataColors.danger,
+                                                ),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
                                   ),
                                   Text(
                                     '${p.barcode ?? 'Non-barcode'} · Stok: ${p.stockQty} ${p.baseUnit}',
@@ -759,21 +826,29 @@ class _FtsAutocompletePanel extends StatelessWidget {
                             const SizedBox(width: 8),
                             Text(
                               formatRupiah(p.sellPrice),
-                              style: NataTextStyles.price,
+                              style: NataTextStyles.price.copyWith(
+                                color: isOutOfStock
+                                    ? NataColors.textMuted
+                                    : NataColors.textPrimary,
+                              ),
                             ),
                             const SizedBox(width: 8),
                             Container(
                               width: 34,
                               height: 34,
                               decoration: BoxDecoration(
-                                color: NataColors.primary,
+                                color: isOutOfStock
+                                    ? NataColors.border
+                                    : NataColors.primary,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               alignment: Alignment.center,
-                              child: const Icon(
+                              child: Icon(
                                 LucideIcons.plus,
                                 size: 16,
-                                color: NataColors.surface,
+                                color: isOutOfStock
+                                    ? NataColors.textMuted
+                                    : NataColors.surface,
                               ),
                             ),
                           ],

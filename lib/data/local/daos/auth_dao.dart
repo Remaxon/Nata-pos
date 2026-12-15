@@ -16,6 +16,7 @@ abstract final class LocalSettingKeys {
   static const String printerName = 'printer_name';
   static const String printerMac = 'printer_mac';
   static const String lastSyncAt = 'last_sync_at';
+  static const String uiTextScale = 'ui_text_scale';
 }
 
 /// DAO autentikasi, pengecekan sesi toko/perangkat, pengguna, dan lockout PIN.

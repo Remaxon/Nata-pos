@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/providers/ui_preferences_provider.dart';
 import '../../../core/services/app_error_logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/local/database_provider.dart';
@@ -60,6 +61,7 @@ class ProfilTabScreen extends ConsumerWidget {
 
     final store = session.store;
     final offlineOnly = ref.watch(offlineOnlyProvider);
+    final textScalePref = ref.watch(uiTextScaleProvider);
     final isPro = !offlineOnly && store?.planType == PlanType.pro;
     final hasLogoFile =
         store?.logoPath != null &&
@@ -288,6 +290,104 @@ class ProfilTabScreen extends ConsumerWidget {
                         ref.read(sessionProvider.notifier).switchShift(),
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // Pengaturan Ukuran Teks Lokal Perangkat (Normal / Besar)
+            Card(
+              key: const Key('profile_text_scale_card'),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: NataColors.primarySoft,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            LucideIcons.type,
+                            color: NataColors.primary,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Ukuran Teks Aplikasi',
+                                style: NataTextStyles.body.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Berlaku lokal di perangkat ini · Pratinjau struk tetap presisi',
+                                style: NataTextStyles.caption,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    SegmentedButton<UiTextScalePreference>(
+                      key: const Key('profile_text_scale_segmented'),
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment<UiTextScalePreference>(
+                          value: UiTextScalePreference.normal,
+                          label: Text(UiTextScalePreference.normal.label),
+                        ),
+                        ButtonSegment<UiTextScalePreference>(
+                          value: UiTextScalePreference.large,
+                          label: Text(UiTextScalePreference.large.label),
+                        ),
+                      ],
+                      selected: {textScalePref},
+                      onSelectionChanged: (selection) {
+                        ref
+                            .read(uiTextScaleProvider.notifier)
+                            .setPreference(selection.first);
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: NataColors.background,
+                        borderRadius: BorderRadius.circular(NataRadius.input),
+                        border: Border.all(color: NataColors.border),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Contoh: Minyak Goreng 2L',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: NataTextStyles.title,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text('Rp 34.000', style: NataTextStyles.price),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 12),

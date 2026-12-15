@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/constants/app_constants.dart';
+import 'core/providers/ui_preferences_provider.dart';
 import 'core/services/app_error_logger.dart';
 import 'core/theme/app_theme.dart';
 import 'data/local/database_provider.dart';
@@ -31,16 +32,27 @@ Future<void> main() async {
   runApp(const ProviderScope(child: NataApp()));
 }
 
-class NataApp extends StatelessWidget {
+class NataApp extends ConsumerWidget {
   const NataApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textScalePref = ref.watch(uiTextScaleProvider);
+
     return MaterialApp(
       title: NataConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       navigatorObservers: [NataErrorBreadcrumbObserver()],
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        return MediaQuery(
+          data: media.copyWith(
+            textScaler: textScalePref.resolveTextScaler(media.textScaler),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       home: const AuthFlowGate(),
     );
   }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/nata_filter_chip.dart';
+import '../../../core/widgets/nata_skeleton.dart';
 import '../../auth/domain/rbac_guard.dart';
 import '../../auth/providers/session_provider.dart';
 import '../../cloud/presentation/widgets/sync_status_badge.dart';
@@ -163,7 +164,7 @@ class _TransactionHistorySubTab extends ConsumerWidget {
         // Daftar Transaksi
         Expanded(
           child: historyAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const TransactionListSkeleton(),
             error: (err, _) => Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -490,7 +491,7 @@ class _BukuKasbonSubTab extends ConsumerWidget {
     final kasbonAsync = ref.watch(kasbonListProvider);
 
     return kasbonAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const TransactionListSkeleton(),
       error: (err, _) => Center(
         child: Padding(
           padding: const EdgeInsets.all(24),

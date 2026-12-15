@@ -4,11 +4,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/nata_skeleton.dart';
 import '../../../data/local/daos/product_dao.dart';
 import '../../cloud/presentation/widgets/sync_status_badge.dart';
 import '../data/inventory_repository.dart';
 import '../providers/inventory_provider.dart';
 import '../providers/product_search_provider.dart';
+import 'bulk_product_import_screen.dart';
 import 'kulakan_screen.dart';
 import 'product_form_screen.dart';
 import 'widgets/stock_adjustment_sheet.dart';
@@ -38,6 +40,14 @@ class _BarangTabScreenState extends ConsumerState<BarangTabScreen> {
     await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => ProductFormScreen(existing: existing),
+      ),
+    );
+  }
+
+  Future<void> _openBulkImport() async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => const BulkProductImportScreen(),
       ),
     );
   }
@@ -108,52 +118,78 @@ class _BarangTabScreenState extends ConsumerState<BarangTabScreen> {
                               children: [
                                 Text(
                                   'Stok & Harga',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: NataTextStyles.headline.copyWith(
                                     color: NataColors.surface,
                                   ),
                                 ),
                                 const SizedBox(height: 3),
-                                Row(
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 4,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
-                                    Flexible(
-                                      child: Text(
-                                        'Stok, satuan, & kulakan',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: NataTextStyles.caption.copyWith(
-                                          color: NataColors.primarySoft,
-                                        ),
+                                    Text(
+                                      'Stok & kulakan',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: NataTextStyles.caption.copyWith(
+                                        color: NataColors.primarySoft,
                                       ),
                                     ),
-                                    const SizedBox(width: 6),
                                     const SyncStatusBadge(),
                                   ],
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          OutlinedButton.icon(
-                            key: const Key('barang_retur_button'),
-                            style: OutlinedButton.styleFrom(
-                              backgroundColor: NataColors.primaryDark,
-                              foregroundColor: NataColors.surface,
-                              side: const BorderSide(
-                                color: NataColors.primaryBorder,
+                          const SizedBox(width: 6),
+                          Tooltip(
+                            message: 'Import Excel / CSV',
+                            child: OutlinedButton(
+                              key: const Key('barang_import_excel_button'),
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: NataColors.primaryDark,
+                                foregroundColor: NataColors.surface,
+                                side: const BorderSide(
+                                  color: NataColors.primaryBorder,
+                                ),
+                                minimumSize: const Size(48, 48),
+                                padding: EdgeInsets.zero,
                               ),
-                              minimumSize: const Size(48, 48),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
+                              onPressed: _openBulkImport,
+                              child: const Icon(
+                                LucideIcons.fileSpreadsheet,
+                                size: 18,
                               ),
                             ),
-                            onPressed: () => _openStockSheet(
-                              allItems,
-                              mode: StockAdjustmentMode.stockReturn,
-                            ),
-                            icon: const Icon(LucideIcons.rotateCcw, size: 16),
-                            label: const Text('Retur'),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 6),
+                          Tooltip(
+                            message: 'Retur Barang',
+                            child: OutlinedButton(
+                              key: const Key('barang_retur_button'),
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: NataColors.primaryDark,
+                                foregroundColor: NataColors.surface,
+                                side: const BorderSide(
+                                  color: NataColors.primaryBorder,
+                                ),
+                                minimumSize: const Size(48, 48),
+                                padding: EdgeInsets.zero,
+                              ),
+                              onPressed: () => _openStockSheet(
+                                allItems,
+                                mode: StockAdjustmentMode.stockReturn,
+                              ),
+                              child: const Icon(
+                                LucideIcons.rotateCcw,
+                                size: 18,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
                           FilledButton.icon(
                             key: const Key('barang_add_button'),
                             style: FilledButton.styleFrom(
@@ -161,7 +197,7 @@ class _BarangTabScreenState extends ConsumerState<BarangTabScreen> {
                               foregroundColor: NataColors.primaryDark,
                               minimumSize: const Size(48, 48),
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
+                                horizontal: 10,
                               ),
                             ),
                             onPressed: () => _openProductForm(),
@@ -264,9 +300,7 @@ class _BarangTabScreenState extends ConsumerState<BarangTabScreen> {
             // Daftar Produk & Banner Merah Alert Stok Menipis
             Expanded(
               child: filteredAsync.when(
-                loading: () => const Center(
-                  child: CircularProgressIndicator(color: NataColors.primary),
-                ),
+                loading: () => const InventoryListSkeleton(),
                 error: (err, _) => Center(
                   child: Text(
                     'Gagal memuat barang: $err',
@@ -412,6 +446,15 @@ class _BarangTabScreenState extends ConsumerState<BarangTabScreen> {
                                   onPressed: () => _openProductForm(),
                                   icon: const Icon(LucideIcons.plus, size: 18),
                                   label: const Text('Tambah Barang Baru'),
+                                ),
+                                const SizedBox(height: 8),
+                                OutlinedButton.icon(
+                                  onPressed: _openBulkImport,
+                                  icon: const Icon(
+                                    LucideIcons.fileSpreadsheet,
+                                    size: 18,
+                                  ),
+                                  label: const Text('Import dari Excel / CSV'),
                                 ),
                               ],
                             ),
@@ -579,26 +622,34 @@ class _InventoryProductCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
+                    flex: 5,
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
                       ),
                       onPressed: onStockIn,
                       icon: const Icon(LucideIcons.packagePlus, size: 15),
-                      label: const Text('Stok Masuk'),
+                      label: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('Stok Masuk', maxLines: 1),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
+                    flex: 4,
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: NataColors.danger,
                         side: const BorderSide(color: NataColors.danger),
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
                       ),
                       onPressed: onReturn,
                       icon: const Icon(LucideIcons.rotateCcw, size: 15),
-                      label: const Text('Retur'),
+                      label: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('Retur', maxLines: 1),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
