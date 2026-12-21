@@ -358,6 +358,8 @@ class LocalBackupService {
               LocalSettingKeys.recoveryAnswerSalt,
               LocalSettingKeys.receiptShowLogo,
               LocalSettingKeys.lastSyncAt,
+              LocalSettingKeys.onboardingTourSeenMaster,
+              LocalSettingKeys.onboardingTourSeenKasir,
             ]),
           ))
           .go();

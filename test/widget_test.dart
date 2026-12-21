@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nata_pos/data/local/app_database.dart';
 import 'package:nata_pos/data/local/database_provider.dart';
+import 'package:nata_pos/features/onboarding_tour/providers/onboarding_tour_provider.dart';
 import 'package:nata_pos/main.dart';
 
 void main() {
@@ -23,6 +24,7 @@ void main() {
           overrides: [
             appDatabaseProvider.overrideWithValue(testDb),
             splashDelayProvider.overrideWithValue(Duration.zero),
+            enableAutoOnboardingTourProvider.overrideWithValue(false),
           ],
           child: const NataApp(),
         ),

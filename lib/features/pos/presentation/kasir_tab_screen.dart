@@ -10,6 +10,8 @@ import '../../../data/local/daos/product_dao.dart';
 import '../../auth/providers/session_provider.dart';
 import '../../catalog/providers/product_search_provider.dart';
 import '../../cloud/presentation/widgets/sync_status_badge.dart';
+import '../../onboarding_tour/domain/tour_models.dart';
+import '../../onboarding_tour/providers/onboarding_tour_provider.dart';
 import '../domain/cart_models.dart';
 import '../providers/cart_provider.dart';
 import 'continuous_scan_screen.dart';
@@ -193,6 +195,7 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
     final selectedCategory = ref.watch(productCategoryFilterProvider);
     final catalogAsync = ref.watch(storeCatalogProvider);
     final searchAsync = ref.watch(productSearchResultsProvider);
+    final tourAnchors = ref.watch(tourTargetRegistryProvider);
     final isMaster = session.isMaster;
 
     final allItems = catalogAsync.value ?? const <ProductWithUnits>[];
@@ -301,29 +304,38 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
                                 const SizedBox(width: 8),
                               ],
                               // Tombol Ganti Shift di pojok kanan atas layar Kasir
-                              FilledButton.icon(
-                                key: const Key('ganti_shift_button'),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: NataColors.surface,
-                                  foregroundColor: NataColors.primaryDark,
-                                  minimumSize: const Size(48, 48),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
+                              KeyedSubtree(
+                                key: tourAnchors.keyFor(
+                                  TourTargetId.kasirGantiShift,
+                                ),
+                                child: FilledButton.icon(
+                                  key: const Key('ganti_shift_button'),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: NataColors.surface,
+                                    foregroundColor: NataColors.primaryDark,
+                                    minimumSize: const Size(48, 48),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                    ),
                                   ),
+                                  onPressed: _confirmSwitchShift,
+                                  icon: const Icon(
+                                    LucideIcons.arrowLeftRight,
+                                    size: 16,
+                                  ),
+                                  label: const Text('Ganti Shift'),
                                 ),
-                                onPressed: _confirmSwitchShift,
-                                icon: const Icon(
-                                  LucideIcons.arrowLeftRight,
-                                  size: 16,
-                                ),
-                                label: const Text('Ganti Shift'),
                               ),
                             ],
                           ),
                           const SizedBox(height: 12),
 
                           // Search Bar FTS5 + Tombol Scan Barcode Berkelanjutan
-                          Row(
+                          KeyedSubtree(
+                            key: tourAnchors.keyFor(
+                              TourTargetId.kasirSearchAndScan,
+                            ),
+                            child: Row(
                             children: [
                               Expanded(
                                 child: TextField(
@@ -369,6 +381,7 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
                                 ),
                               ),
                             ],
+                          ),
                           ),
                           const SizedBox(height: 10),
 
@@ -468,51 +481,66 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
                                       return Center(
                                         child: Padding(
                                           padding: const EdgeInsets.all(24),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              const Icon(
-                                                LucideIcons.packageOpen,
-                                                size: 40,
-                                                color: NataColors.textMuted,
-                                              ),
-                                              const SizedBox(height: 10),
-                                              Text(
-                                                allItems.isEmpty
-                                                    ? 'Belum ada barang di toko Anda'
-                                                    : (allOutOfStockInCategory
-                                                          ? (selectedCategory ==
-                                                                    'Semua'
-                                                                ? 'Semua barang sedang habis stok'
-                                                                : 'Semua barang di kategori $selectedCategory sedang habis stok')
-                                                          : 'Belum ada produk di kategori $selectedCategory'),
-                                                style: NataTextStyles.title,
-                                                textAlign: TextAlign.center,
-                                              ),
-                                              if (allOutOfStockInCategory) ...[
-                                                const SizedBox(height: 6),
+                                          child: KeyedSubtree(
+                                            key: allOutOfStockInCategory
+                                                ? tourAnchors.keyFor(
+                                                    TourTargetId
+                                                        .kasirProductArea,
+                                                  )
+                                                : null,
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Icon(
+                                                  LucideIcons.packageOpen,
+                                                  size: 40,
+                                                  color: NataColors.textMuted,
+                                                ),
+                                                const SizedBox(height: 10),
                                                 Text(
-                                                  'Pengaturan barang tetap tersimpan di Tab Barang. Isi stok agar otomatis muncul kembali di sini.',
-                                                  style: NataTextStyles.caption,
+                                                  allItems.isEmpty
+                                                      ? 'Belum ada barang di toko Anda'
+                                                      : (allOutOfStockInCategory
+                                                            ? (selectedCategory ==
+                                                                      'Semua'
+                                                                  ? 'Semua barang sedang habis stok'
+                                                                  : 'Semua barang di kategori $selectedCategory sedang habis stok')
+                                                            : 'Belum ada produk di kategori $selectedCategory'),
+                                                  style: NataTextStyles.title,
                                                   textAlign: TextAlign.center,
                                                 ),
-                                              ] else ...[
-                                                const SizedBox(height: 12),
-                                                FilledButton.icon(
-                                                  onPressed: () =>
-                                                      _openQuickAddFromSearch(
-                                                        '',
+                                                if (allOutOfStockInCategory) ...[
+                                                  const SizedBox(height: 6),
+                                                  Text(
+                                                    'Pengaturan barang tetap tersimpan di Tab Barang. Isi stok agar otomatis muncul kembali di sini.',
+                                                    style:
+                                                        NataTextStyles.caption,
+                                                    textAlign: TextAlign.center,
+                                                  ),
+                                                ] else ...[
+                                                  const SizedBox(height: 12),
+                                                  KeyedSubtree(
+                                                    key: tourAnchors.keyFor(
+                                                      TourTargetId
+                                                          .kasirProductArea,
+                                                    ),
+                                                    child: FilledButton.icon(
+                                                      onPressed: () =>
+                                                          _openQuickAddFromSearch(
+                                                            '',
+                                                          ),
+                                                      icon: const Icon(
+                                                        LucideIcons.plus,
+                                                        size: 18,
                                                       ),
-                                                  icon: const Icon(
-                                                    LucideIcons.plus,
-                                                    size: 18,
+                                                      label: const Text(
+                                                        'Tambah Barang Pertama',
+                                                      ),
+                                                    ),
                                                   ),
-                                                  label: const Text(
-                                                    'Tambah Barang Pertama',
-                                                  ),
-                                                ),
+                                                ],
                                               ],
-                                            ],
+                                            ),
                                           ),
                                         ),
                                       );
@@ -546,13 +574,22 @@ class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
                                       itemCount: visibleGridItems.length,
                                       itemBuilder: (context, index) {
                                         final item = visibleGridItems[index];
-                                        return _KasirProductTile(
+                                        final tile = _KasirProductTile(
                                           item: item,
                                           qtyInCart: cart.totalQtyForProduct(
                                             item.product.productId,
                                           ),
                                           onTap: () => _handleProductTap(item),
                                         );
+                                        if (index == 0) {
+                                          return KeyedSubtree(
+                                            key: tourAnchors.keyFor(
+                                              TourTargetId.kasirProductArea,
+                                            ),
+                                            child: tile,
+                                          );
+                                        }
+                                        return tile;
                                       },
                                     );
                                   },

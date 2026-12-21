@@ -7,6 +7,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/nata_skeleton.dart';
 import '../../../data/local/daos/product_dao.dart';
 import '../../cloud/presentation/widgets/sync_status_badge.dart';
+import '../../onboarding_tour/domain/tour_models.dart';
+import '../../onboarding_tour/providers/onboarding_tour_provider.dart';
 import '../data/inventory_repository.dart';
 import '../providers/inventory_provider.dart';
 import '../providers/product_search_provider.dart';
@@ -87,6 +89,7 @@ class _BarangTabScreenState extends ConsumerState<BarangTabScreen> {
     final filteredAsync = ref.watch(filteredInventoryProvider);
     final activeFilter = ref.watch(inventoryFilterProvider);
     final searchQuery = ref.watch(inventorySearchQueryProvider);
+    final tourAnchors = ref.watch(tourTargetRegistryProvider);
 
     final allItems = allCatalogAsync.value ?? const <ProductWithUnits>[];
     final lowStockCount = allItems
@@ -145,23 +148,28 @@ class _BarangTabScreenState extends ConsumerState<BarangTabScreen> {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          Tooltip(
-                            message: 'Import Excel / CSV',
-                            child: OutlinedButton(
-                              key: const Key('barang_import_excel_button'),
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: NataColors.primaryDark,
-                                foregroundColor: NataColors.surface,
-                                side: const BorderSide(
-                                  color: NataColors.primaryBorder,
+                          KeyedSubtree(
+                            key: tourAnchors.keyFor(
+                              TourTargetId.barangImportButton,
+                            ),
+                            child: Tooltip(
+                              message: 'Import Excel / CSV',
+                              child: OutlinedButton(
+                                key: const Key('barang_import_excel_button'),
+                                style: OutlinedButton.styleFrom(
+                                  backgroundColor: NataColors.primaryDark,
+                                  foregroundColor: NataColors.surface,
+                                  side: const BorderSide(
+                                    color: NataColors.primaryBorder,
+                                  ),
+                                  minimumSize: const Size(48, 48),
+                                  padding: EdgeInsets.zero,
                                 ),
-                                minimumSize: const Size(48, 48),
-                                padding: EdgeInsets.zero,
-                              ),
-                              onPressed: _openBulkImport,
-                              child: const Icon(
-                                LucideIcons.fileSpreadsheet,
-                                size: 18,
+                                onPressed: _openBulkImport,
+                                child: const Icon(
+                                  LucideIcons.fileSpreadsheet,
+                                  size: 18,
+                                ),
                               ),
                             ),
                           ),
@@ -190,19 +198,24 @@ class _BarangTabScreenState extends ConsumerState<BarangTabScreen> {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          FilledButton.icon(
-                            key: const Key('barang_add_button'),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: NataColors.surface,
-                              foregroundColor: NataColors.primaryDark,
-                              minimumSize: const Size(48, 48),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                              ),
+                          KeyedSubtree(
+                            key: tourAnchors.keyFor(
+                              TourTargetId.barangAddButton,
                             ),
-                            onPressed: () => _openProductForm(),
-                            icon: const Icon(LucideIcons.plus, size: 16),
-                            label: const Text('Barang'),
+                            child: FilledButton.icon(
+                              key: const Key('barang_add_button'),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: NataColors.surface,
+                                foregroundColor: NataColors.primaryDark,
+                                minimumSize: const Size(48, 48),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                ),
+                              ),
+                              onPressed: () => _openProductForm(),
+                              icon: const Icon(LucideIcons.plus, size: 16),
+                              label: const Text('Barang'),
+                            ),
                           ),
                         ],
                       ),

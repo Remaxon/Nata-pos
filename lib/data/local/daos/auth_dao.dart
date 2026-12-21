@@ -17,6 +17,8 @@ abstract final class LocalSettingKeys {
   static const String printerMac = 'printer_mac';
   static const String lastSyncAt = 'last_sync_at';
   static const String uiTextScale = 'ui_text_scale';
+  static const String onboardingTourSeenMaster = 'onboarding_tour_seen_master';
+  static const String onboardingTourSeenKasir = 'onboarding_tour_seen_kasir';
 }
 
 /// DAO autentikasi, pengecekan sesi toko/perangkat, pengguna, dan lockout PIN.

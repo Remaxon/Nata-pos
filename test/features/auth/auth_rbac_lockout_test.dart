@@ -11,6 +11,7 @@ import 'package:nata_pos/features/auth/data/auth_repository.dart';
 import 'package:nata_pos/features/auth/domain/rbac_guard.dart';
 import 'package:nata_pos/features/auth/providers/session_provider.dart';
 import 'package:nata_pos/features/navigation/providers/navigation_provider.dart';
+import 'package:nata_pos/features/onboarding_tour/providers/onboarding_tour_provider.dart';
 import 'package:nata_pos/main.dart';
 
 void main() {
@@ -299,6 +300,7 @@ void main() {
             overrides: [
               appDatabaseProvider.overrideWithValue(db),
               splashDelayProvider.overrideWithValue(Duration.zero),
+              enableAutoOnboardingTourProvider.overrideWithValue(false),
             ],
             child: const NataApp(),
           ),
@@ -361,6 +363,7 @@ void main() {
             overrides: [
               appDatabaseProvider.overrideWithValue(db),
               splashDelayProvider.overrideWithValue(Duration.zero),
+              enableAutoOnboardingTourProvider.overrideWithValue(false),
             ],
             child: const NataApp(),
           ),

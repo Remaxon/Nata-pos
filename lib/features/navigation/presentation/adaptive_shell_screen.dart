@@ -9,6 +9,8 @@ import '../../../core/widgets/nata_app_logo.dart';
 import '../../auth/domain/rbac_guard.dart';
 import '../../auth/providers/session_provider.dart';
 import '../../catalog/presentation/barang_tab_screen.dart';
+import '../../onboarding_tour/presentation/onboarding_tour_overlay.dart';
+import '../../onboarding_tour/providers/onboarding_tour_provider.dart';
 import '../../pos/presentation/kasir_tab_screen.dart';
 import '../../profile/presentation/profil_tab_screen.dart';
 import '../../transactions/presentation/transaksi_tab_screen.dart';
@@ -31,6 +33,13 @@ class AdaptiveShellScreen extends ConsumerWidget {
     };
   }
 
+  static Widget _buildTabIcon(AppTab tab, TourTargetRegistry anchors) {
+    final icon = Icon(_iconForTab(tab), size: 22);
+    final anchorKey = anchors.keyForTab(tab);
+    if (anchorKey == null) return icon;
+    return KeyedSubtree(key: anchorKey, child: icon);
+  }
+
   Widget _buildTabContent(AppTab tab, SessionState session) {
     // Proteksi ganda di level router/widget: Kasir tidak boleh merender Profil.
     if (tab == AppTab.profil && !session.canAccessProfile) {
@@ -49,6 +58,7 @@ class AdaptiveShellScreen extends ConsumerWidget {
     final session = ref.watch(sessionProvider);
     final allowedTabs = ref.watch(allowedTabsProvider);
     final activeTab = ref.watch(navigationTabProvider);
+    final tourAnchors = ref.watch(tourTargetRegistryProvider);
 
     if (allowedTabs.isEmpty) {
       return const Scaffold(
@@ -89,7 +99,7 @@ class AdaptiveShellScreen extends ConsumerWidget {
                   destinations: allowedTabs
                       .map(
                         (tab) => NavigationRailDestination(
-                          icon: Icon(_iconForTab(tab), size: 22),
+                          icon: _buildTabIcon(tab, tourAnchors),
                           label: Text(tab.label),
                         ),
                       )
@@ -121,7 +131,7 @@ class AdaptiveShellScreen extends ConsumerWidget {
               items: allowedTabs
                   .map(
                     (tab) => BottomNavigationBarItem(
-                      icon: Icon(_iconForTab(tab), size: 22),
+                      icon: _buildTabIcon(tab, tourAnchors),
                       label: tab.label,
                     ),
                   )
@@ -132,37 +142,27 @@ class AdaptiveShellScreen extends ConsumerWidget {
       },
     );
 
-    final isProfilTab = safeTab == AppTab.profil;
-    final statusBarStyle = isProfilTab
-        ? const SystemUiOverlayStyle(
-            statusBarColor: Colors.transparent,
-            statusBarIconBrightness: Brightness.dark,
-            statusBarBrightness: Brightness.light,
-          )
-        : NataColors.statusBarLight;
-    final statusBarFillColor = isProfilTab
-        ? NataColors.surface
-        : NataColors.primary;
-
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: statusBarStyle,
-      child: Column(
-        children: [
-          if (statusBarTop > 0)
-            Container(
-              key: const Key('adaptive_status_bar_fill'),
-              width: double.infinity,
-              height: statusBarTop,
-              color: statusBarFillColor,
+    return OnboardingTourOverlay(
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: NataColors.statusBarLight,
+        child: Column(
+          children: [
+            if (statusBarTop > 0)
+              Container(
+                key: const Key('adaptive_status_bar_fill'),
+                width: double.infinity,
+                height: statusBarTop,
+                color: NataColors.primary,
+              ),
+            Expanded(
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: shellScaffold,
+              ),
             ),
-          Expanded(
-            child: MediaQuery.removePadding(
-              context: context,
-              removeTop: true,
-              child: shellScaffold,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

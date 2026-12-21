@@ -9,6 +9,8 @@ import '../../../core/widgets/nata_skeleton.dart';
 import '../../auth/domain/rbac_guard.dart';
 import '../../auth/providers/session_provider.dart';
 import '../../cloud/presentation/widgets/sync_status_badge.dart';
+import '../../onboarding_tour/domain/tour_models.dart';
+import '../../onboarding_tour/providers/onboarding_tour_provider.dart';
 import '../../pos/services/receipt_formatter.dart';
 import '../data/transaction_repository.dart';
 import '../providers/transactions_provider.dart';
@@ -36,6 +38,7 @@ class _TransaksiTabScreenState extends ConsumerState<TransaksiTabScreen> {
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(sessionProvider);
+    final tourAnchors = ref.watch(tourTargetRegistryProvider);
     final canVoid = RbacGuard.canVoidTransaction(session.activeRole);
 
     return Scaffold(
@@ -61,20 +64,23 @@ class _TransaksiTabScreenState extends ConsumerState<TransaksiTabScreen> {
             // Sub-tab Switcher (SegmentedButton Biru Solid kontras WCAG)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-              child: SegmentedButton<int>(
-                key: const Key('transaksi_subtab_segmented'),
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment<int>(
-                    value: 0,
-                    label: Text('Riwayat Transaksi'),
-                  ),
-                  ButtonSegment<int>(value: 1, label: Text('Buku Kasbon')),
-                ],
-                selected: {_selectedSubTab},
-                onSelectionChanged: (selection) {
-                  setState(() => _selectedSubTab = selection.first);
-                },
+              child: KeyedSubtree(
+                key: tourAnchors.keyFor(TourTargetId.transaksiSubtabSwitch),
+                child: SegmentedButton<int>(
+                  key: const Key('transaksi_subtab_segmented'),
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment<int>(
+                      value: 0,
+                      label: Text('Riwayat Transaksi'),
+                    ),
+                    ButtonSegment<int>(value: 1, label: Text('Buku Kasbon')),
+                  ],
+                  selected: {_selectedSubTab},
+                  onSelectionChanged: (selection) {
+                    setState(() => _selectedSubTab = selection.first);
+                  },
+                ),
               ),
             ),
             Expanded(

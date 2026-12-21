@@ -13,6 +13,7 @@ import 'package:nata_pos/data/local/database_provider.dart';
 import 'package:nata_pos/data/local/seed/toko_ayuk_seeder.dart';
 import 'package:nata_pos/features/auth/providers/session_provider.dart';
 import 'package:nata_pos/features/navigation/presentation/adaptive_shell_screen.dart';
+import 'package:nata_pos/features/onboarding_tour/providers/onboarding_tour_provider.dart';
 import 'package:nata_pos/features/pos/data/checkout_repository.dart';
 import 'package:nata_pos/features/pos/domain/barcode_debouncer.dart';
 import 'package:nata_pos/features/pos/domain/cart_models.dart';
@@ -596,7 +597,10 @@ void main() {
             .single;
 
         final container = ProviderContainer(
-          overrides: [appDatabaseProvider.overrideWithValue(db)],
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            enableAutoOnboardingTourProvider.overrideWithValue(false),
+          ],
         );
         addTearDown(container.dispose);
         container.read(sessionProvider.notifier).setAuthenticatedSession(
@@ -675,7 +679,10 @@ void main() {
             .single;
 
         final container = ProviderContainer(
-          overrides: [appDatabaseProvider.overrideWithValue(db)],
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            enableAutoOnboardingTourProvider.overrideWithValue(false),
+          ],
         );
         addTearDown(container.dispose);
         container.read(sessionProvider.notifier).setAuthenticatedSession(
@@ -798,7 +805,10 @@ void main() {
         final master = (await db.authDao.getUserById(seed.masterUserId))!;
 
         final container = ProviderContainer(
-          overrides: [appDatabaseProvider.overrideWithValue(db)],
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            enableAutoOnboardingTourProvider.overrideWithValue(false),
+          ],
         );
         addTearDown(container.dispose);
         container
@@ -850,7 +860,10 @@ void main() {
             .single;
 
         final container = ProviderContainer(
-          overrides: [appDatabaseProvider.overrideWithValue(db)],
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            enableAutoOnboardingTourProvider.overrideWithValue(false),
+          ],
         );
         addTearDown(container.dispose);
         container
