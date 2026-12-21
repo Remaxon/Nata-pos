@@ -1,0 +1,30 @@
+{
+  "part": 7,
+  "part_title": "Plan Pro Cloud: Supabase Auth, Outbox Sync Worker & Atomic Stock Delta",
+  "sandbox_file": "part7_cloud_sync_pro.dart",
+  "starter_header": "// ============================================================================\n// PART 7 — PLAN PRO CLOUD: OUTBOX SYNC WORKER & ATOMIC STOCK DELTA SUPABASE\n// Acuan asli: outbox_sync_worker.dart, docs/supabase_migration.sql\n// ============================================================================",
+  "scenes": [
+    {
+      "id": "p7_s1",
+      "prefix": "nata-p7-1",
+      "title": "OutboxSyncWorker — Exponential Backoff (5s, 15s, 60s, 5m) & Urutan FK FIFO",
+      "source_ref": "lib/features/cloud/services/outbox_sync_worker.dart:46-82, 113-184",
+      "code": "// Scene 7.1 — Exponential Backoff & Prioritas Dependensi FK (FIFO)\nstatic const List<Duration> backoffSchedule = [\n  Duration(seconds: 5),\n  Duration(seconds: 15),\n  Duration(seconds: 60),\n  Duration(minutes: 5),\n];\n\nstatic Duration computeBackoff(int retryCount) {\n  if (retryCount <= 1) return backoffSchedule[0];\n  final idx = (retryCount - 1).clamp(0, backoffSchedule.length - 1);\n  return backoffSchedule[idx];\n}\n\nstatic int _entityDependencyOrder(String entityType) {\n  return switch (entityType) {\n    'stores' => 0,\n    'users' => 1,\n    'products' => 2,\n    'product_units' => 3,\n    'transactions' => 4,\n    'transaction_items' => 5,\n    'kasbon_records' => 6,\n    'kasbon_payments' => 7,\n    'stock_price_logs' => 8,\n    _ => 9,\n  };\n}"
+    },
+    {
+      "id": "p7_s2",
+      "prefix": "nata-p7-2",
+      "title": "Dispatch Mutasi Stok via RPC apply_stock_delta (Anti Lost-Update)",
+      "source_ref": "lib/features/cloud/services/outbox_sync_worker.dart:227-260",
+      "code": "// Scene 7.2 — Kirim Mutasi Stok sebagai DELTA, Bukan Timpa Angka Akhir\nFuture<void> _dispatchEntry(SyncQueueEntry entry) async {\n  final payload = jsonDecode(entry.payloadJson) as Map<String, dynamic>;\n\n  if (entry.operation == SyncOperation.delta &&\n      entry.entityType == 'stock_price_logs') {\n    final cloudStock = await _gateway.applyStockDelta(\n      logId: payload['log_id'] as String,\n      storeId: payload['store_id'] as String,\n      productId: payload['product_id'] as String,\n      actorUserId: payload['actor_user_id'] as String,\n      actorRole: payload['actor_role'] as String,\n      actionType: payload['action_type'] as String,\n      stockDelta: (payload['stock_delta'] as num).toInt(),\n      oldValue: (payload['old_value'] as num).toInt(),\n      newValue: (payload['new_value'] as num).toInt(),\n      note: payload['note'] as String? ?? '',\n      createdAt: payload['created_at'] as String,\n    );\n    // Rekonsiliasi stok lokal dengan hasil stok atomik dari Cloud\n    await _syncLocalStockAfterDelta(payload['product_id'], cloudStock);\n  }\n}"
+    },
+    {
+      "id": "p7_s3",
+      "prefix": "nata-p7-3",
+      "sandbox_file": "part7_apply_stock_delta.sql",
+      "title": "PostgreSQL RPC apply_stock_delta — Idempoten (ON CONFLICT DO NOTHING) + RLS",
+      "source_ref": "docs/supabase_migration.sql:379-425",
+      "code": "-- Scene 7.3 — Fungsi RPC Atomik & Idempoten di Supabase PostgreSQL\nCREATE OR REPLACE FUNCTION public.apply_stock_delta(\n  p_log_id UUID, p_store_id UUID, p_product_id UUID,\n  p_actor_user_id UUID, p_actor_role TEXT, p_action_type TEXT,\n  p_stock_delta INT, p_old_value INT, p_new_value INT,\n  p_note TEXT, p_created_at TIMESTAMPTZ\n) RETURNS INT LANGUAGE plpgsql SECURITY DEFINER AS $$\nDECLARE v_updated_stock INT;\nBEGIN\n  IF auth.uid() IS NOT NULL AND NOT public.is_store_member(p_store_id) THEN\n    RAISE EXCEPTION 'Akses ditolak untuk toko %', p_store_id;\n  END IF;\n\n  -- Idempoten: retry pengiriman dengan log_id sama tidak akan potong stok 2x\n  INSERT INTO public.stock_price_logs (\n    log_id, store_id, product_id, actor_user_id, actor_role,\n    action_type, stock_delta, old_value, new_value, note, created_at, sync_status\n  ) VALUES (\n    p_log_id, p_store_id, p_product_id, p_actor_user_id, p_actor_role,\n    p_action_type, p_stock_delta, p_old_value, p_new_value, p_note, p_created_at, 'SYNCED'\n  ) ON CONFLICT (log_id) DO NOTHING;\n\n  IF FOUND AND p_stock_delta <> 0 THEN\n    UPDATE public.products\n    SET stock_qty = stock_qty + p_stock_delta, updated_at = NOW()\n    WHERE product_id = p_product_id AND store_id = p_store_id\n    RETURNING stock_qty INTO v_updated_stock;\n  END IF;\n  RETURN v_updated_stock;\nEND; $$;"
+    }
+  ]
+}

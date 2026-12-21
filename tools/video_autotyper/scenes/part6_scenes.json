@@ -1,0 +1,29 @@
+{
+  "part": 6,
+  "part_title": "Modul Profil Master: Laporan Laba/Rugi Akrual, Template Struk, Bluetooth & Backup JSON",
+  "sandbox_file": "part6_profil_laporan_backup.dart",
+  "starter_header": "// ============================================================================\n// PART 6 — PROFIL MASTER: LAPORAN LABA/RUGI AKRUAL & BACKUP LOKAL JSON\n// Acuan asli: profit_loss_report_service.dart, local_backup_service.dart\n// ============================================================================",
+  "scenes": [
+    {
+      "id": "p6_s1",
+      "prefix": "nata-p6-1",
+      "title": "Kalkulasi Laporan Laba/Rugi Akrual (COMPLETED Saja + HPP Snapshot)",
+      "source_ref": "lib/features/profile/services/profit_loss_report_service.dart:174-275",
+      "code": "// Scene 6.1 — Laba/Rugi Bulanan Basis Akrual (Khusus Role Master)\nRbacGuard.assertMasterAccess(\n  actorRole,\n  action: 'mengakses Laporan Laba/Rugi Bulanan',\n);\n\nvar grossRevenue = 0;\nvar totalDiscount = 0;\nvar totalHpp = 0;\n\nfor (final trx in monthTrxs) {\n  // Hanya transaksi COMPLETED yang masuk perhitungan laba; VOID diabaikan\n  if (trx.status != TransactionStatus.completed) continue;\n\n  final items = itemsByTrx[trx.trxId] ?? const [];\n  for (final item in items) {\n    grossRevenue += item.qty * item.sellPriceSnapshot;\n    totalDiscount += item.itemDiscount;\n    // Memakai cost_price_snapshot agar perubahan harga modal baru tak merusak histori\n    totalHpp += item.qty * item.costPriceSnapshot;\n  }\n  totalDiscount += trx.discountAmount;\n}\n\nfinal netProfit = grossRevenue - totalDiscount - totalHpp;"
+    },
+    {
+      "id": "p6_s2",
+      "prefix": "nata-p6-2",
+      "title": "Pemisahan Baris Piutang Belum Tertagih dari Kasbon BELUM_LUNAS",
+      "source_ref": "lib/features/profile/services/profit_loss_report_service.dart:296-335",
+      "code": "// Scene 6.2 — Baris Terpisah: Piutang Belum Tertagih (Kasbon BELUM_LUNAS)\nfinal unpaidKasbonEntities = await (_db.select(_db.kasbonRecords)\n      ..where((t) =>\n          t.storeId.equals(storeId) &\n          t.status.equals(KasbonStatus.belumLunas))\n      ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))\n    .get();\n\nvar uncollectedReceivables = 0;\nfor (final kasbon in unpaidKasbonEntities) {\n  final remaining = kasbon.totalDebt - kasbon.paidDebt;\n  if (remaining > 0) {\n    uncollectedReceivables += remaining;\n  }\n}\n\n// Disajikan terpisah agar pemilik warung tahu bedanya Laba Akrual vs Uang Kas"
+    },
+    {
+      "id": "p6_s3",
+      "prefix": "nata-p6-3",
+      "title": "Ekspor Backup Lokal JSON 10 Tabel + Validasi Schema Version (Plan Free)",
+      "source_ref": "lib/features/profile/services/local_backup_service.dart:74-160",
+      "code": "// Scene 6.3 — Ekspor & Validasi Backup JSON Lokal (10 Tabel ERD)\nFuture<String> exportBackupJson({\n  required String storeId,\n  required String actorRole,\n}) async {\n  RbacGuard.assertMasterAccess(actorRole, action: 'mengekspor backup lokal');\n\n  final payload = {\n    'app': NataConstants.appName,\n    'format_version': 1,\n    'schema_version': _db.schemaVersion,\n    'exported_at': DateTime.now().toUtc().toIso8601String(),\n    'store_id': storeId,\n    'tables': {\n      'stores': stores.map((r) => r.toJson()).toList(),\n      'users': users.map((r) => r.toJson()).toList(),\n      'products': products.map((r) => r.toJson()).toList(),\n      'product_units': productUnits.map((r) => r.toJson()).toList(),\n      'transactions': transactions.map((r) => r.toJson()).toList(),\n      'transaction_items': transactionItems.map((r) => r.toJson()).toList(),\n      'kasbon_records': kasbonRecords.map((r) => r.toJson()).toList(),\n      'kasbon_payments': kasbonPayments.map((r) => r.toJson()).toList(),\n      'stock_price_logs': stockPriceLogs.map((r) => r.toJson()).toList(),\n    },\n  };\n  return const JsonEncoder.withIndent('  ').convert(payload);\n}"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "part": 5,
+  "part_title": "Modul Transaksi: Riwayat Read-Only/Master, Void Anti-Double & Buku Kasbon",
+  "sandbox_file": "part5_transaksi_void_kasbon.dart",
+  "starter_header": "// ============================================================================\n// PART 5 — MODUL TRANSAKSI: VOID MASTER, RESTORE STOK & CICILAN KASBON\n// Acuan asli: lib/features/transactions/data/transaction_repository.dart\n// ============================================================================",
+  "scenes": [
+    {
+      "id": "p5_s1",
+      "prefix": "nata-p5-1",
+      "title": "Void Transaksi — Guard Role Master, Alasan Min. 5 Char & Anti-Double-Void",
+      "source_ref": "lib/features/transactions/data/transaction_repository.dart:345-394",
+      "code": "// Scene 5.1 — Pembatalan Transaksi (No Hard-Delete, Khusus Role Master)\nFuture<void> voidTransaction({\n  required String trxId,\n  required String actorUserId,\n  required String actorRole,\n  required String reason,\n}) async {\n  RbacGuard.assertMasterAccess(actorRole, action: 'membatalkan (Void) transaksi');\n\n  final cleanReason = reason.trim();\n  if (cleanReason.length < NataConstants.minVoidReasonLength) {\n    throw const TransactionActionException('Alasan Void minimal 5 karakter.');\n  }\n\n  await _db.transaction(() async {\n    final trx = await _getTransactionOrThrow(trxId);\n    // Proteksi Anti-Double-Void agar stok tidak kembali 2 kali\n    if (trx.status != TransactionStatus.completed) {\n      throw const TransactionActionException('Transaksi sudah berstatus VOID.');\n    }\n\n    await (_db.update(_db.transactions)..where((t) => t.trxId.equals(trx.trxId)))\n        .write(TransactionsCompanion(\n      status: const Value(TransactionStatus.voided),\n      voidReason: Value(cleanReason),\n      voidByUserId: Value(actorUserId),\n      voidAt: Value(DateTime.now().toUtc().toIso8601String()),\n    ));\n  });\n}"
+    },
+    {
+      "id": "p5_s2",
+      "prefix": "nata-p5-2",
+      "title": "VOID_RESTORE Otomatis — Kembalikan Stok Item & Ubah Kasbon ke VOID",
+      "source_ref": "lib/features/transactions/data/transaction_repository.dart:396-486",
+      "code": "// Scene 5.2 — Kembalikan Stok Berdasarkan Snapshot Konversi & Void Kasbon\nfor (final item in items) {\n  final product = await _findProductById(item.productId);\n  if (product == null) continue;\n\n  final restoredBase = UnitConverter.toBaseUnits(\n    qty: item.qty,\n    conversionQty: item.conversionQtySnapshot,\n  );\n  final newStock = product.stockQty + restoredBase;\n\n  await _updateProductStock(product.productId, newStock);\n  await _db.into(_db.stockPriceLogs).insert(StockPriceLogsCompanion.insert(\n    storeId: trx.storeId,\n    productId: product.productId,\n    actorUserId: actorUserId,\n    actorRole: actorRole,\n    actionType: StockActionType.voidRestore,\n    stockDelta: Value(restoredBase),\n    oldValue: Value(product.stockQty),\n    newValue: Value(newStock),\n    note: Value('Void ${trx.invoiceNo}: $cleanReason'),\n  ));\n}\n\n// Jika transaksi dibayar pakai Kasbon -> ubah piutangnya menjadi VOID\nif (kasbon != null) {\n  await _markKasbonStatus(kasbon.kasbonId, KasbonStatus.voided);\n}"
+    },
+    {
+      "id": "p5_s3",
+      "prefix": "nata-p5-3",
+      "title": "Cicilan Kasbon ACID — Validasi Sisa Piutang & Auto-Status LUNAS",
+      "source_ref": "lib/features/transactions/data/transaction_repository.dart:597-670",
+      "code": "// Scene 5.3 — Catat Pembayaran Cicilan Kasbon dalam 1 Blok ACID (TC-06)\nFuture<void> recordKasbonPayment({\n  required String storeId,\n  required String kasbonId,\n  required int amount,\n  required String paymentMethod,\n  required String receivedByUserId,\n}) async {\n  if (amount <= 0) {\n    throw const TransactionActionException('Nominal cicilan harus > Rp0.');\n  }\n\n  await _db.transaction(() async {\n    final record = await _getKasbonOrThrow(storeId, kasbonId);\n    if (record.status != KasbonStatus.belumLunas) {\n      throw const TransactionActionException('Kasbon sudah LUNAS atau VOID.');\n    }\n\n    final remaining = record.totalDebt - record.paidDebt;\n    if (amount > remaining) {\n      throw const TransactionActionException('Cicilan melebihi sisa piutang.');\n    }\n\n    final nextPaid = record.paidDebt + amount;\n    final nextStatus = nextPaid >= record.totalDebt\n        ? KasbonStatus.lunas\n        : KasbonStatus.belumLunas;\n\n    await _insertKasbonPayment(kasbonId, amount, paymentMethod, receivedByUserId);\n    await _updateKasbonDebt(kasbonId, paidDebt: nextPaid, status: nextStatus);\n  });\n}"
+    }
+  ]
+}

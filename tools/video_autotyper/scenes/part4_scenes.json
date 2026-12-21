@@ -1,0 +1,29 @@
+{
+  "part": 4,
+  "part_title": "Modul Barang: Stok, Bulk Import Excel, Retur, Daftar Kulakan & Audit Log",
+  "sandbox_file": "part4_barang_kulakan_audit.dart",
+  "starter_header": "// ============================================================================\n// PART 4 — MODUL BARANG: EXPIRED, RETUR AUDIT BR-02, SOFT-DELETE & KULAKAN\n// Acuan asli: inventory_repository.dart, kulakan_formatter.dart\n// ============================================================================",
+  "scenes": [
+    {
+      "id": "p4_s1",
+      "prefix": "nata-p4-1",
+      "title": "Deteksi Status Kedaluwarsa & Rekomendasi Jumlah Kulakan Otomatis",
+      "source_ref": "lib/features/catalog/data/inventory_repository.dart:123-150",
+      "code": "// Scene 4.1 — Evaluasi Expired (<= 30 Hari) & Saran Kulakan Otomatis\nstatic ExpiryStatus evaluateExpiry(\n  String? expiredDateIso, {\n  DateTime? referenceDate,\n  int warningDays = 30,\n}) {\n  if (expiredDateIso == null || expiredDateIso.trim().isEmpty) {\n    return ExpiryStatus.none;\n  }\n  final parsed = DateTime.tryParse(expiredDateIso.trim());\n  if (parsed == null) return ExpiryStatus.none;\n\n  final now = referenceDate ?? DateTime.now();\n  final today = DateTime(now.year, now.month, now.day);\n  final expDay = DateTime(parsed.year, parsed.month, parsed.day);\n  final diffDays = expDay.difference(today).inDays;\n\n  if (diffDays <= 0) return ExpiryStatus.expired;\n  if (diffDays <= warningDays) return ExpiryStatus.nearExpiry;\n  return ExpiryStatus.safe;\n}\n\nstatic int suggestKulakanQty(Product product) {\n  final target = product.minStock > 0 ? product.minStock * 2 : 10;\n  final needed = target - product.stockQty;\n  return needed >= 5 ? needed : (needed > 0 ? needed : 5);\n}"
+    },
+    {
+      "id": "p4_s2",
+      "prefix": "nata-p4-2",
+      "title": "Retur Barang ACID + Audit Log Penuh (BR-02 untuk Master & Kasir)",
+      "source_ref": "lib/features/catalog/data/inventory_repository.dart:476-562",
+      "code": "// Scene 4.2 — Retur Barang + Wajib Audit Log stock_price_logs (BR-02)\nFuture<Product> recordStockReturn({\n  required String storeId,\n  required String productId,\n  required int qty,\n  required int conversionQty,\n  required ReturnReason reason,\n  required String actorUserId,\n  required String actorRole,\n}) async {\n  return _db.transaction(() async {\n    final product = await _getActiveProductOrThrow(storeId, productId);\n    final deductedBase = UnitConverter.toBaseUnits(\n      qty: qty,\n      conversionQty: conversionQty,\n    );\n    if (deductedBase > product.stockQty) {\n      throw const InventoryValidationException('Jumlah retur melebihi stok.');\n    }\n\n    final oldStock = product.stockQty;\n    final newStock = oldStock - deductedBase;\n    await _updateProductStock(product.productId, newStock);\n\n    await _insertAuditLog(\n      storeId: storeId,\n      productId: product.productId,\n      actorUserId: actorUserId,\n      actorRole: actorRole,\n      actionType: StockActionType.retur,\n      stockDelta: -deductedBase,\n      oldValue: oldStock,\n      newValue: newStock,\n      note: '[${reason.label}] Retur $qty (-$deductedBase ${product.baseUnit})',\n    );\n    return product.copyWith(stockQty: newStock);\n  });\n}"
+    },
+    {
+      "id": "p4_s3",
+      "prefix": "nata-p4-3",
+      "title": "Soft-Delete Produk (is_archived) & Format Pesan Kulakan WhatsApp Supplier",
+      "source_ref": "lib/features/catalog/data/inventory_repository.dart:775-802 & kulakan_formatter.dart:42-73",
+      "code": "// Scene 4.3 — Soft-Delete Produk (Utuh di Riwayat, Hilang dari FTS5)\nFuture<void> archiveProduct({required String storeId, required String productId}) async {\n  await _db.transaction(() async {\n    final nowIso = DateTime.now().toUtc().toIso8601String();\n    await (_db.update(_db.products)\n          ..where((t) => t.productId.equals(productId) & t.storeId.equals(storeId)))\n        .write(ProductsCompanion(\n      isArchived: const Value(true),\n      archivedAt: Value(nowIso),\n      updatedAt: Value(nowIso),\n    ));\n  });\n}\n\n// Format daftar belanja kulakan otomatis untuk dikirim ke WhatsApp Supplier\nstatic String formatSupplierOrder({\n  required String storeName,\n  required List<KulakanOrderEntry> entries,\n}) {\n  final totalCapital = entries.fold<int>(0, (sum, e) => sum + e.estimatedCapital);\n  final lines = <String>['*DAFTAR PESANAN KULAKAN — ${storeName.toUpperCase()}*'];\n  for (var i = 0; i < entries.length; i++) {\n    final e = entries[i];\n    lines.add('${i + 1}. ${e.product.name} — ${e.orderQty} ${e.product.baseUnit} '\n        '(Est. ${formatRupiah(e.estimatedCapital)})');\n  }\n  lines.add('Total Estimasi Modal: ${formatRupiah(totalCapital)}');\n  return lines.join('\\n');\n}"
+    }
+  ]
+}

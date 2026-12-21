@@ -1,0 +1,29 @@
+{
+  "part": 3,
+  "part_title": "Modul Kasir: FTS5, Multi-Satuan, Continuous Scan, Checkout ACID & Struk",
+  "sandbox_file": "part3_kasir_checkout_struk.dart",
+  "starter_header": "// ============================================================================\n// PART 3 — MODUL KASIR: CONTINUOUS SCAN, CHECKOUT ACID & ISOLASI STRUK\n// Acuan asli: barcode_debouncer.dart, checkout_repository.dart, receipt_output_service.dart\n// ============================================================================",
+  "scenes": [
+    {
+      "id": "p3_s1",
+      "prefix": "nata-p3-1",
+      "title": "BarcodeDebouncer — Anti-Dobel-Scan Barcode Sama, Instan untuk Barang Baru",
+      "source_ref": "lib/features/pos/domain/barcode_debouncer.dart:8-40",
+      "code": "// Scene 3.1 — Debouncer Continuous Scan (FR-05 / TC-02)\nclass BarcodeDebouncer {\n  BarcodeDebouncer({\n    this.debounceDuration = NataConstants.barcodeScanDebounce,\n    DateTime Function()? clock,\n  }) : _clock = clock ?? DateTime.now;\n\n  final Duration debounceDuration;\n  final DateTime Function() _clock;\n  String? _lastBarcode;\n  DateTime? _lastAcceptedAt;\n\n  bool shouldAccept(String rawBarcode) {\n    final normalized = rawBarcode.trim();\n    if (normalized.isEmpty) return false;\n\n    final now = _clock();\n    // Abaikan jika barcode SAMA dipindai ulang terlalu cepat\n    if (_lastBarcode == normalized && _lastAcceptedAt != null) {\n      if (now.difference(_lastAcceptedAt!) < debounceDuration) {\n        return false;\n      }\n    }\n    _lastBarcode = normalized;\n    _lastAcceptedAt = now;\n    return true;\n  }\n}"
+    },
+    {
+      "id": "p3_s2",
+      "prefix": "nata-p3-2",
+      "title": "ACID Checkout Transaction — Validasi Diskon, HPP Snapshot & Potong Stok",
+      "source_ref": "lib/features/pos/data/checkout_repository.dart:114-280",
+      "code": "// Scene 3.2 — Checkout Penuh dalam 1 Blok ACID db.transaction()\nFuture<void> executeAcidCheckout(CheckoutRequest req, int subtotal) async {\n  if (req.orderDiscount < 0 || req.orderDiscount > subtotal) {\n    throw const CheckoutValidationException('Diskon nota tidak valid.');\n  }\n\n  await _db.transaction(() async {\n    final trxId = generateUuidV4();\n    await _db.into(_db.transactions).insert(TransactionsCompanion.insert(\n      trxId: Value(trxId),\n      storeId: req.storeId,\n      invoiceNo: invoiceNo,\n      totalAmount: subtotal - req.orderDiscount,\n      paymentMethod: req.paymentMethod,\n      status: const Value(TransactionStatus.completed),\n    ));\n\n    for (final item in req.items) {\n      // Konversi ke satuan terkecil & kunci HPP Snapshot saat checkout\n      final baseDeducted = item.qty * item.unit.conversionQty;\n      final unitHppSnapshot = dbProduct.costPrice * item.unit.conversionQty;\n\n      await _db.into(_db.transactionItems).insert(TransactionItemsCompanion.insert(\n        trxId: trxId,\n        productNameSnapshot: dbProduct.name,\n        sellPriceSnapshot: item.unit.unitPrice,\n        costPriceSnapshot: unitHppSnapshot,\n        qty: item.qty,\n      ));\n\n      // Potong stok dasar + catat stock_price_logs (SALE)\n      await _deductStockAndLogSale(dbProduct, baseDeducted, req.cashierId);\n    }\n  });\n}"
+    },
+    {
+      "id": "p3_s3",
+      "prefix": "nata-p3-3",
+      "title": "ReceiptOutputService — Cetak Thermal Bluetooth Terpisah dari DB + Fallback WA",
+      "source_ref": "lib/features/pos/services/receipt_output_service.dart:87-140",
+      "code": "// Scene 3.3 — Kegagalan Printer Bluetooth TIDAK Pernah Membatalkan Transaksi\nFuture<PrintReceiptResult> printThermalBytes(List<int> escPosBytes) async {\n  try {\n    final enabled = await _printerAdapter.isBluetoothEnabled().timeout(printTimeout);\n    if (!enabled) {\n      return const PrintReceiptResult.failure(\n        'Bluetooth mati. Nyalakan Bluetooth atau kirim Nota WA.',\n      );\n    }\n\n    var connected = await _printerAdapter.isConnected().timeout(printTimeout);\n    if (!connected && savedPrinterMacLoader != null) {\n      final savedMac = await savedPrinterMacLoader!();\n      if (savedMac != null && savedMac.isNotEmpty) {\n        connected = await _printerAdapter.connect(savedMac).timeout(printTimeout);\n      }\n    }\n    if (!connected) {\n      return const PrintReceiptResult.failure(\n        'Printer tidak terhubung. Gunakan Coba Lagi atau Kirim Nota WA.',\n      );\n    }\n\n    final written = await _printerAdapter.writeBytes(escPosBytes).timeout(printTimeout);\n    return written\n        ? const PrintReceiptResult.success()\n        : const PrintReceiptResult.failure('Printer tidak merespons.');\n  } on TimeoutException {\n    return const PrintReceiptResult.failure('Koneksi printer timeout (5 detik).');\n  }\n}"
+    }
+  ]
+}

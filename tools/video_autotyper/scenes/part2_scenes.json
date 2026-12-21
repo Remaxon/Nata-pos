@@ -1,0 +1,29 @@
+{
+  "part": 2,
+  "part_title": "First-Time Setup, Login PIN 4 Digit (Salted Hash + Lockout), RBAC & Navigasi Adaptif",
+  "sandbox_file": "part2_auth_pin_rbac.dart",
+  "starter_header": "// ============================================================================\n// PART 2 — AUTENTIKASI PIN 4 DIGIT, LOCKOUT 30 DETIK & RBAC 2 ROLE\n// Acuan asli: pin_hasher.dart, auth_repository.dart, rbac_guard.dart\n// ============================================================================",
+  "scenes": [
+    {
+      "id": "p2_s1",
+      "prefix": "nata-p2-1",
+      "title": "PinHasher — Salted SHA-256 & Constant-Time Verification",
+      "source_ref": "lib/core/utils/pin_hasher.dart:7-32",
+      "code": "// Scene 2.1 — Hashing PIN 4 Digit dengan Salt Acak + Constant-Time Compare\nabstract final class PinHasher {\n  static final Random _secureRandom = Random.secure();\n\n  static String generateSalt() {\n    final bytes = List<int>.generate(16, (_) => _secureRandom.nextInt(256));\n    return bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();\n  }\n\n  static String hashPin(String pin, String salt) {\n    final payload = utf8.encode('$salt:$pin');\n    return sha256.convert(payload).toString();\n  }\n\n  static bool verifyPin(String pin, String salt, String expectedHash) {\n    final actual = hashPin(pin, salt);\n    if (actual.length != expectedHash.length) return false;\n    var diff = 0;\n    for (var i = 0; i < actual.length; i++) {\n      diff |= actual.codeUnitAt(i) ^ expectedHash.codeUnitAt(i);\n    }\n    return diff == 0;\n  }\n}"
+    },
+    {
+      "id": "p2_s2",
+      "prefix": "nata-p2-2",
+      "title": "Proteksi Anti-Bruteforce: Lockout 30 Detik Setelah 5x Salah PIN",
+      "source_ref": "lib/features/auth/data/auth_repository.dart:310-395",
+      "code": "// Scene 2.2 — Validasi Lockout 30 Detik setelah 5x Salah PIN\nFuture<PinLoginResult> checkLockoutAndVerifyPin(User user, String pin) async {\n  final now = DateTime.now().toUtc();\n  final lockedUntil = DateTime.tryParse(user.lockedUntil ?? '')?.toUtc();\n\n  if (lockedUntil != null && now.isBefore(lockedUntil)) {\n    final sisaDetik = (lockedUntil.difference(now).inMilliseconds / 1000).ceil();\n    return PinLoginResult.failure(\n      reason: PinLoginFailureReason.lockedOut,\n      message: 'Input dikunci. Coba lagi dalam $sisaDetik detik.',\n    );\n  }\n\n  if (PinHasher.verifyPin(pin, user.pinSalt, user.pinHash)) {\n    await _db.authDao.recordSuccessfulLogin(userId: user.userId);\n    return PinLoginResult.success(user: user);\n  }\n\n  final nextAttempts = user.failedAttempts + 1;\n  if (nextAttempts >= NataConstants.maxFailedPinAttempts) {\n    final lockUntil = now.add(const Duration(seconds: 30));\n    await _db.authDao.recordFailedPinAttempt(\n      userId: user.userId,\n      failedAttempts: nextAttempts,\n      lockedUntilIso: lockUntil.toIso8601String(),\n    );\n    return PinLoginResult.failure(\n      reason: PinLoginFailureReason.lockedOut,\n      message: 'PIN salah 5x berturut-turut. Input dikunci 30 detik.',\n    );\n  }\n\n  await _db.authDao.recordFailedPinAttempt(\n    userId: user.userId,\n    failedAttempts: nextAttempts,\n    lockedUntilIso: null,\n  );\n  return PinLoginResult.failure(reason: PinLoginFailureReason.wrongPin);\n}"
+    },
+    {
+      "id": "p2_s3",
+      "prefix": "nata-p2-3",
+      "title": "RbacGuard — Pemisahan 4 Tab Master vs 3 Tab Kasir & Guard Repository",
+      "source_ref": "lib/features/auth/domain/rbac_guard.dart:30-64",
+      "code": "// Scene 2.3 — RBAC 2 Role di UI sekaligus Lapisan Repository (BR-01)\nabstract final class RbacGuard {\n  static List<AppTab> allowedTabsForRole(String role) {\n    if (role == UserRole.master) {\n      return const [\n        AppTab.kasir,\n        AppTab.barang,\n        AppTab.transaksi,\n        AppTab.profil,\n      ];\n    }\n    // Role KASIR: Tab Profil disembunyikan total\n    return const [AppTab.kasir, AppTab.barang, AppTab.transaksi];\n  }\n\n  static bool canVoidTransaction(String role) => role == UserRole.master;\n  static bool canAccessProfitLossReport(String role) => role == UserRole.master;\n\n  static void assertMasterAccess(String role, {required String action}) {\n    if (role != UserRole.master) {\n      throw UnauthorizedRoleException(\n        'Akses ditolak: role $role tidak diizinkan untuk $action.',\n      );\n    }\n  }\n}"
+    }
+  ]
+}

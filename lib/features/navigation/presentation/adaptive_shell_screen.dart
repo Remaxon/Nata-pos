@@ -132,8 +132,20 @@ class AdaptiveShellScreen extends ConsumerWidget {
       },
     );
 
+    final isProfilTab = safeTab == AppTab.profil;
+    final statusBarStyle = isProfilTab
+        ? const SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.dark,
+            statusBarBrightness: Brightness.light,
+          )
+        : NataColors.statusBarLight;
+    final statusBarFillColor = isProfilTab
+        ? NataColors.surface
+        : NataColors.primary;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: NataColors.statusBarLight,
+      value: statusBarStyle,
       child: Column(
         children: [
           if (statusBarTop > 0)
@@ -141,7 +153,7 @@ class AdaptiveShellScreen extends ConsumerWidget {
               key: const Key('adaptive_status_bar_fill'),
               width: double.infinity,
               height: statusBarTop,
-              color: NataColors.primary,
+              color: statusBarFillColor,
             ),
           Expanded(
             child: MediaQuery.removePadding(

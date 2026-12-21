@@ -1,0 +1,4 @@
+# File hasil latihan/rekaman Auto-Typer diabaikan agar git status proyek tetap bersih
+*.dart
+*.sql
+*.tmp
