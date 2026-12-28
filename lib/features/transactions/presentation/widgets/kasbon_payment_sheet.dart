@@ -9,7 +9,9 @@ import '../../../../core/widgets/nata_bottom_sheet.dart';
 import '../../../../core/widgets/nata_filter_chip.dart';
 import '../../../../data/local/database_provider.dart';
 import '../../../auth/providers/session_provider.dart';
+import '../../../cloud/providers/cloud_sync_provider.dart';
 import '../../../pos/services/receipt_formatter.dart';
+import '../../../profile/providers/profile_providers.dart';
 import '../../data/transaction_repository.dart';
 import '../../providers/transactions_provider.dart';
 import '../../services/kasbon_receipt_formatter.dart';
@@ -123,6 +125,9 @@ class _KasbonPaymentSheetBodyState
           );
 
       ref.invalidate(kasbonListProvider);
+      ref.invalidate(transactionHistoryProvider);
+      ref.invalidate(monthlyProfitLossProvider);
+      await ref.read(cloudSyncProvider.notifier).refreshStatus();
 
       if (!mounted) return;
       final isNowLunas = updated.record.status == KasbonStatus.lunas;
@@ -205,6 +210,15 @@ class _KasbonPaymentSheetBodyState
             ? store!.receiptFooter.trim()
             : 'Terima kasih atas pembayaran Anda!',
       );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: NataColors.danger,
+            content: Text('Gagal membagikan bukti kasbon: $e'),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _sharing = false);
     }

@@ -720,18 +720,28 @@ class CheckoutRepository {
     final dd = dateUtc.day.toString().padLeft(2, '0');
     final prefix = 'NATA-$cleanCode-$yy$mm$dd-';
 
-    final rows =
-        await (_db.select(_db.transactions)
-              ..where(
-                (t) => t.storeId.equals(storeId) & t.invoiceNo.like('$prefix%'),
-              )
-              ..orderBy([(t) => OrderingTerm.desc(t.invoiceNo)])
-              ..limit(1))
-            .get();
+    // Urutkan berdasarkan panjang string lalu leksikografis agar urutan >9999
+    // (mis. 9999 -> 10000 -> 10001) tidak pernah bentrok UNIQUE constraint.
+    final rows = await _db
+        .customSelect(
+          '''
+          SELECT invoice_no
+          FROM transactions
+          WHERE store_id = ? AND invoice_no LIKE ?
+          ORDER BY LENGTH(invoice_no) DESC, invoice_no DESC
+          LIMIT 1
+          ''',
+          variables: [
+            Variable.withString(storeId),
+            Variable.withString('$prefix%'),
+          ],
+          readsFrom: {_db.transactions},
+        )
+        .get();
 
     var nextSeq = 1;
     if (rows.isNotEmpty) {
-      final lastInvoice = rows.first.invoiceNo;
+      final lastInvoice = rows.first.read<String>('invoice_no');
       final suffix = lastInvoice.substring(prefix.length);
       final parsed = int.tryParse(suffix);
       if (parsed != null && parsed >= 1) {

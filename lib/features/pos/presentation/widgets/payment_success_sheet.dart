@@ -73,6 +73,15 @@ class _PaymentSuccessBodyState extends ConsumerState<_PaymentSuccessBody> {
       await ref
           .read(receiptOutputServiceProvider)
           .shareReceiptToWhatsApp(widget.receipt);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: NataColors.danger,
+            content: Text('Gagal membagikan nota WhatsApp: $e'),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _sharing = false);
     }

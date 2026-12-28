@@ -7,6 +7,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/chunked_query.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../data/local/app_database.dart';
 import '../../auth/domain/rbac_guard.dart';
@@ -193,14 +194,30 @@ class ProfitLossReportService {
 
     final startLocal = DateTime(year, month, 1);
     final endLocal = DateTime(year, month + 1, 1);
+    // Gunakan indeks komposit `idx_trx_store_date (store_id, trx_date, status)`
+    // dengan margin ±1 hari untuk toleransi format zona waktu ISO-8601, lalu
+    // saring batas bulan lokal persis di Dart agar tidak memuat histori lintas tahun.
+    final queryStartIso = startLocal
+        .subtract(const Duration(days: 1))
+        .toUtc()
+        .toIso8601String();
+    final queryEndIso = endLocal
+        .add(const Duration(days: 1))
+        .toUtc()
+        .toIso8601String();
 
-    final allStoreTrxs =
+    final candidateTrxs =
         await (_db.select(_db.transactions)
-              ..where((t) => t.storeId.equals(storeId))
+              ..where(
+                (t) =>
+                    t.storeId.equals(storeId) &
+                    t.trxDate.isBiggerOrEqualValue(queryStartIso) &
+                    t.trxDate.isSmallerThanValue(queryEndIso),
+              )
               ..orderBy([(t) => OrderingTerm.desc(t.trxDate)]))
             .get();
 
-    final monthTrxs = allStoreTrxs.where((trx) {
+    final monthTrxs = candidateTrxs.where((trx) {
       final parsed = DateTime.tryParse(trx.trxDate)?.toLocal();
       if (parsed == null) return false;
       return !parsed.isBefore(startLocal) && parsed.isBefore(endLocal);
@@ -209,9 +226,12 @@ class ProfitLossReportService {
     final trxIds = monthTrxs.map((t) => t.trxId).toList();
     final itemsByTrx = <String, List<TransactionItem>>{};
     if (trxIds.isNotEmpty) {
-      final allItems = await (_db.select(
-        _db.transactionItems,
-      )..where((t) => t.trxId.isIn(trxIds))).get();
+      final allItems = await fetchInChunks<String, TransactionItem>(
+        trxIds,
+        (chunk) => (_db.select(
+          _db.transactionItems,
+        )..where((t) => t.trxId.isIn(chunk))).get(),
+      );
       for (final item in allItems) {
         itemsByTrx.putIfAbsent(item.trxId, () => []).add(item);
       }
@@ -304,7 +324,22 @@ class ProfitLossReportService {
               ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
             .get();
 
-    final invoiceByTrxId = {for (final t in allStoreTrxs) t.trxId: t.invoiceNo};
+    final invoiceByTrxId = {for (final t in monthTrxs) t.trxId: t.invoiceNo};
+    final missingKasbonTrxIds = unpaidKasbonEntities
+        .map((k) => k.trxId)
+        .where((id) => !invoiceByTrxId.containsKey(id))
+        .toSet();
+    if (missingKasbonTrxIds.isNotEmpty) {
+      final extraTrxs = await fetchInChunks<String, PosTransaction>(
+        missingKasbonTrxIds,
+        (chunk) => (_db.select(
+          _db.transactions,
+        )..where((t) => t.trxId.isIn(chunk))).get(),
+      );
+      for (final t in extraTrxs) {
+        invoiceByTrxId[t.trxId] = t.invoiceNo;
+      }
+    }
 
     var uncollectedReceivables = 0;
     final unpaidKasbons = <ReportKasbonRow>[];

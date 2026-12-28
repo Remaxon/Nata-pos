@@ -15,6 +15,7 @@ import '../../../../data/local/database_provider.dart';
 import '../../../auth/providers/session_provider.dart';
 import '../../../catalog/providers/product_search_provider.dart';
 import '../../../cloud/providers/cloud_sync_provider.dart';
+import '../../../profile/providers/profile_providers.dart';
 import '../../../transactions/providers/transactions_provider.dart';
 import '../../data/checkout_repository.dart';
 import '../../domain/cart_models.dart';
@@ -231,6 +232,8 @@ class _CheckoutSheetBodyState extends ConsumerState<_CheckoutSheetBody> {
       ref.invalidate(productSearchResultsProvider);
       ref.invalidate(transactionHistoryProvider);
       ref.invalidate(kasbonListProvider);
+      ref.invalidate(activityLogsProvider);
+      ref.invalidate(monthlyProfitLossProvider);
       await ref.read(cloudSyncProvider.notifier).refreshStatus();
 
       if (mounted) Navigator.of(context).pop(receipt);

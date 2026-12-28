@@ -35,9 +35,13 @@ final inventoryFilterProvider =
     );
 
 /// Riverpod 3.x [Notifier] untuk kata kunci pencarian pada Tab Barang.
+/// Otomatis dibersihkan saat ganti toko atau ganti shift.
 class InventorySearchQueryNotifier extends Notifier<String> {
   @override
-  String build() => '';
+  String build() {
+    ref.watch(sessionProvider.select((s) => (s.storeId, s.activeUserId)));
+    return '';
+  }
 
   void update(String value) => state = value;
 

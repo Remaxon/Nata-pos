@@ -30,7 +30,15 @@ class BarangTabScreen extends ConsumerStatefulWidget {
 }
 
 class _BarangTabScreenState extends ConsumerState<BarangTabScreen> {
-  final _searchController = TextEditingController();
+  late final TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController(
+      text: ref.read(inventorySearchQueryProvider),
+    );
+  }
 
   @override
   void dispose() {
@@ -323,114 +331,122 @@ class _BarangTabScreenState extends ConsumerState<BarangTabScreen> {
                   ),
                 ),
                 data: (items) {
-                  return ListView(
+                  return ListView.builder(
                     padding: const EdgeInsets.all(16),
-                    children: [
-                      // Banner Merah Alert Stok Menipis -> Daftar Kulakan Otomatis
-                      if (lowStockCount > 0)
-                        Container(
-                          key: const Key('low_stock_alert_banner'),
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: NataColors.dangerBg,
-                            borderRadius: BorderRadius.circular(
-                              NataRadius.card,
-                            ),
-                            border: Border.all(
-                              color: NataColors.danger,
-                              width: 1.2,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: NataColors.surface,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                alignment: Alignment.center,
-                                child: const Icon(
-                                  LucideIcons.triangleAlert,
-                                  color: NataColors.danger,
-                                  size: 20,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Stok Menipis · $lowStockCount Barang',
+                    itemCount: 1 + (items.isEmpty ? 1 : items.length),
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          child: lowStockCount > 0
+                              ? Container(
+                                  key: const Key('low_stock_alert_banner'),
+                                  padding: const EdgeInsets.all(14),
+                                  decoration: BoxDecoration(
+                                    color: NataColors.dangerBg,
+                                    borderRadius: BorderRadius.circular(
+                                      NataRadius.card,
+                                    ),
+                                    border: Border.all(
+                                      color: NataColors.danger,
+                                      width: 1.2,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 40,
+                                        height: 40,
+                                        decoration: BoxDecoration(
+                                          color: NataColors.surface,
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: const Icon(
+                                          LucideIcons.triangleAlert,
+                                          color: NataColors.danger,
+                                          size: 20,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'Stok Menipis · $lowStockCount Barang',
+                                              style: NataTextStyles.title
+                                                  .copyWith(
+                                                    color: NataColors.danger,
+                                                  ),
+                                            ),
+                                            Text(
+                                              'Segera buat daftar kulakan otomatis',
+                                              style: NataTextStyles.caption
+                                                  .copyWith(
+                                                    color: NataColors.danger,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      FilledButton(
+                                        key: const Key('open_kulakan_button'),
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor: NataColors.danger,
+                                          foregroundColor: NataColors.surface,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                          ),
+                                        ),
+                                        onPressed: _openKulakan,
+                                        child: const Text('Lihat'),
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              : Card(
+                                  child: ListTile(
+                                    leading: Container(
+                                      width: 40,
+                                      height: 40,
+                                      decoration: BoxDecoration(
+                                        color: NataColors.primarySoft,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: const Icon(
+                                        LucideIcons.clipboardList,
+                                        color: NataColors.primary,
+                                        size: 20,
+                                      ),
+                                    ),
+                                    title: Text(
+                                      'Daftar Kulakan',
                                       style: NataTextStyles.title.copyWith(
-                                        color: NataColors.danger,
+                                        fontSize: 14,
                                       ),
                                     ),
-                                    Text(
-                                      'Segera buat daftar kulakan otomatis',
-                                      style: NataTextStyles.caption.copyWith(
-                                        color: NataColors.danger,
-                                      ),
+                                    subtitle: Text(
+                                      'Semua stok aman · Ketuk untuk rencana belanja',
+                                      style: NataTextStyles.caption,
                                     ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              FilledButton(
-                                key: const Key('open_kulakan_button'),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: NataColors.danger,
-                                  foregroundColor: NataColors.surface,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
+                                    trailing: TextButton(
+                                      key: const Key('open_kulakan_button'),
+                                      onPressed: _openKulakan,
+                                      child: const Text('Buka'),
+                                    ),
                                   ),
                                 ),
-                                onPressed: _openKulakan,
-                                child: const Text('Lihat'),
-                              ),
-                            ],
-                          ),
-                        )
-                      else
-                        Card(
-                          child: ListTile(
-                            leading: Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: NataColors.primarySoft,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              alignment: Alignment.center,
-                              child: const Icon(
-                                LucideIcons.clipboardList,
-                                color: NataColors.primary,
-                                size: 20,
-                              ),
-                            ),
-                            title: Text(
-                              'Daftar Kulakan',
-                              style: NataTextStyles.title.copyWith(
-                                fontSize: 14,
-                              ),
-                            ),
-                            subtitle: Text(
-                              'Semua stok aman · Ketuk untuk rencana belanja',
-                              style: NataTextStyles.caption,
-                            ),
-                            trailing: TextButton(
-                              key: const Key('open_kulakan_button'),
-                              onPressed: _openKulakan,
-                              child: const Text('Buka'),
-                            ),
-                          ),
-                        ),
-                      const SizedBox(height: 14),
+                        );
+                      }
 
-                      if (items.isEmpty)
-                        Card(
+                      if (items.isEmpty) {
+                        return Card(
                           child: Padding(
                             padding: const EdgeInsets.all(24),
                             child: Column(
@@ -443,7 +459,8 @@ class _BarangTabScreenState extends ConsumerState<BarangTabScreen> {
                                 const SizedBox(height: 10),
                                 Text(
                                   switch (activeFilter) {
-                                    InventoryFilter.expired => 'Tidak ada barang kedaluwarsa atau mendekati expired',
+                                    InventoryFilter.expired =>
+                                      'Tidak ada barang kedaluwarsa atau mendekati expired',
                                     InventoryFilter.lowStock =>
                                       'Tidak ada barang dengan stok menipis',
                                     InventoryFilter.all =>
@@ -472,26 +489,28 @@ class _BarangTabScreenState extends ConsumerState<BarangTabScreen> {
                               ],
                             ),
                           ),
-                        )
-                      else
-                        for (final item in items) ...[
-                          _InventoryProductCard(
-                            item: item,
-                            onEdit: () => _openProductForm(existing: item),
-                            onStockIn: () => _openStockSheet(
-                              allItems,
-                              initialProduct: item,
-                              mode: StockAdjustmentMode.stockIn,
-                            ),
-                            onReturn: () => _openStockSheet(
-                              allItems,
-                              initialProduct: item,
-                              mode: StockAdjustmentMode.stockReturn,
-                            ),
+                        );
+                      }
+
+                      final item = items[index - 1];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: _InventoryProductCard(
+                          item: item,
+                          onEdit: () => _openProductForm(existing: item),
+                          onStockIn: () => _openStockSheet(
+                            allItems,
+                            initialProduct: item,
+                            mode: StockAdjustmentMode.stockIn,
                           ),
-                          const SizedBox(height: 10),
-                        ],
-                    ],
+                          onReturn: () => _openStockSheet(
+                            allItems,
+                            initialProduct: item,
+                            mode: StockAdjustmentMode.stockReturn,
+                          ),
+                        ),
+                      );
+                    },
                   );
                 },
               ),

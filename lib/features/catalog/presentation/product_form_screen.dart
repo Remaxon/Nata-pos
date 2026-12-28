@@ -9,6 +9,7 @@ import '../../../data/local/daos/product_dao.dart';
 import '../../../data/local/database_provider.dart';
 import '../../auth/providers/session_provider.dart';
 import '../../cloud/providers/cloud_sync_provider.dart';
+import '../../profile/providers/profile_providers.dart';
 import '../data/inventory_repository.dart';
 import '../providers/product_search_provider.dart';
 import 'barcode_single_scan_screen.dart';
@@ -303,6 +304,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
       ref.invalidate(storeCatalogProvider);
       ref.invalidate(productSearchResultsProvider);
+      ref.invalidate(activityLogsProvider);
+      ref.invalidate(monthlyProfitLossProvider);
       await ref.read(cloudSyncProvider.notifier).refreshStatus();
 
       if (!mounted) return;
@@ -355,6 +358,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           .archiveProduct(storeId: storeId, productId: product.productId);
       ref.invalidate(storeCatalogProvider);
       ref.invalidate(productSearchResultsProvider);
+      ref.invalidate(activityLogsProvider);
+      ref.invalidate(monthlyProfitLossProvider);
+      await ref.read(cloudSyncProvider.notifier).refreshStatus();
       if (mounted) Navigator.of(context).pop(true);
     } finally {
       if (mounted) setState(() => _saving = false);

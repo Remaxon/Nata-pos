@@ -520,83 +520,89 @@ class _BukuKasbonSubTab extends ConsumerWidget {
           (sum, k) => sum + k.remainingDebt,
         );
 
-        return ListView(
+        return ListView.builder(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
-          children: [
-            // Kartu Total Piutang Belum Lunas (Biru Solid #1D63ED, ZERO gradient)
-            Container(
-              key: const Key('kasbon_total_receivables_card'),
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: NataColors.primary,
-                borderRadius: BorderRadius.circular(NataRadius.card),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Total Piutang Belum Lunas',
-                    style: NataTextStyles.caption.copyWith(
-                      color: NataColors.primaryBorder,
-                    ),
+          itemCount: 1 + (records.isEmpty ? 1 : records.length),
+          itemBuilder: (context, index) {
+            if (index == 0) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Container(
+                  key: const Key('kasbon_total_receivables_card'),
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: NataColors.primary,
+                    borderRadius: BorderRadius.circular(NataRadius.card),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    formatRupiah(totalReceivables),
-                    key: const Key('kasbon_total_receivables_amount'),
-                    style: NataTextStyles.displayTotal.copyWith(
-                      color: NataColors.surface,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: NataColors.primaryDark,
-                          borderRadius: BorderRadius.circular(NataRadius.pill),
-                        ),
-                        child: Text(
-                          '${unpaidRecords.length} Pelanggan Belum Lunas',
-                          style: NataTextStyles.caption.copyWith(
-                            color: NataColors.surface,
-                          ),
+                      Text(
+                        'Total Piutang Belum Lunas',
+                        style: NataTextStyles.caption.copyWith(
+                          color: NataColors.primaryBorder,
                         ),
                       ),
-                      if (paidRecords.isNotEmpty)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: NataColors.primaryDark,
-                            borderRadius: BorderRadius.circular(
-                              NataRadius.pill,
-                            ),
-                          ),
-                          child: Text(
-                            '${paidRecords.length} Lunas',
-                            style: NataTextStyles.caption.copyWith(
-                              color: NataColors.primaryBorder,
-                            ),
-                          ),
+                      const SizedBox(height: 6),
+                      Text(
+                        formatRupiah(totalReceivables),
+                        key: const Key('kasbon_total_receivables_amount'),
+                        style: NataTextStyles.displayTotal.copyWith(
+                          color: NataColors.surface,
                         ),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: NataColors.primaryDark,
+                              borderRadius: BorderRadius.circular(
+                                NataRadius.pill,
+                              ),
+                            ),
+                            child: Text(
+                              '${unpaidRecords.length} Pelanggan Belum Lunas',
+                              style: NataTextStyles.caption.copyWith(
+                                color: NataColors.surface,
+                              ),
+                            ),
+                          ),
+                          if (paidRecords.isNotEmpty)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: NataColors.primaryDark,
+                                borderRadius: BorderRadius.circular(
+                                  NataRadius.pill,
+                                ),
+                              ),
+                              child: Text(
+                                '${paidRecords.length} Lunas',
+                                style: NataTextStyles.caption.copyWith(
+                                  color: NataColors.primaryBorder,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
+                ),
+              );
+            }
 
-            if (records.isEmpty)
-              Card(
+            if (records.isEmpty) {
+              return Card(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Column(
@@ -621,17 +627,19 @@ class _BukuKasbonSubTab extends ConsumerWidget {
                     ],
                   ),
                 ),
-              )
-            else
-              for (final item in records) ...[
-                _KasbonCustomerCard(
-                  item: item,
-                  onOpenPayment: () =>
-                      showKasbonPaymentSheet(context: context, kasbon: item),
-                ),
-                const SizedBox(height: 10),
-              ],
-          ],
+              );
+            }
+
+            final item = records[index - 1];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _KasbonCustomerCard(
+                item: item,
+                onOpenPayment: () =>
+                    showKasbonPaymentSheet(context: context, kasbon: item),
+              ),
+            );
+          },
         );
       },
     );

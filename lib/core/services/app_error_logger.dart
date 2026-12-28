@@ -123,7 +123,8 @@ class AppErrorLogger {
       ValueNotifier<List<AppErrorLogEntry>>(const <AppErrorLogEntry>[]);
 
   final List<String> _breadcrumbs = <String>[];
-  Future<void> _persistChain = Future<void>.value();
+  Future<void>? _persistActive;
+  bool _persistPending = false;
   bool _initialized = false;
   bool _handlersInstalled = false;
   bool _isRecording = false;
@@ -266,7 +267,7 @@ class AppErrorLogger {
       }
       entriesListenable.value = List<AppErrorLogEntry>.unmodifiable(nextList);
 
-      _schedulePersist(nextList);
+      _schedulePersist();
       return entry;
     } catch (_) {
       return null;
@@ -276,23 +277,25 @@ class AppErrorLogger {
   }
 
   /// Menunggu seluruh antrean tulis file lokal selesai (berguna di unit test).
-  Future<void> flush() => _persistChain;
+  Future<void> flush() async {
+    while (_persistActive != null || _persistPending) {
+      final active = _persistActive;
+      if (active != null) {
+        await active;
+      } else {
+        _persistActive = _drainPersistLoop();
+        await _persistActive;
+      }
+    }
+  }
 
   /// Menghapus seluruh log error dari memori dan file lokal.
   Future<void> clearLogs() async {
     entriesListenable.value = const <AppErrorLogEntry>[];
     final file = _resolveStorageFile();
     if (file == null) return;
-    _persistChain = _persistChain.then((_) async {
-      try {
-        if (await file.exists()) {
-          await file.writeAsString('', flush: true);
-        }
-      } catch (_) {
-        // Abaikan jika gagal menghapus file.
-      }
-    });
-    await _persistChain;
+    _schedulePersist();
+    await flush();
   }
 
   /// Memformat satu entri error menjadi teks siap salin/kirim.
@@ -383,25 +386,43 @@ class AppErrorLogger {
     return file.path;
   }
 
-  void _schedulePersist(List<AppErrorLogEntry> snapshotNewestFirst) {
-    final file = _resolveStorageFile();
-    if (file == null) return;
+  /// Menjadwalkan penyimpanan file JSONL secara coalesced agar burst error
+  /// (mis. puluhan/ribuan error cepat) tidak memicu ratusan full-file fsync
+  /// berturut-turut di main thread maupun disk.
+  void _schedulePersist() {
+    if (_resolveStorageFile() == null) return;
+    _persistPending = true;
+    _persistActive ??= _drainPersistLoop();
+  }
 
-    // Tulis kronologis (lama -> baru) agar mudah dibaca saat load.
-    final lines = snapshotNewestFirst.reversed
-        .map((e) => jsonEncode(e.toJson()))
-        .join('\n');
+  Future<void> _drainPersistLoop() async {
+    try {
+      while (_persistPending) {
+        _persistPending = false;
+        final file = _resolveStorageFile();
+        if (file == null) break;
 
-    _persistChain = _persistChain.then((_) async {
-      try {
-        await file.writeAsString(
-          lines.isEmpty ? '' : '$lines\n',
-          flush: true,
-        );
-      } catch (_) {
-        // Abaikan kegagalan I/O agar tidak memicu crash baru.
+        // Tulis snapshot terbaru secara kronologis (lama -> baru).
+        final snapshotNewestFirst = entriesListenable.value;
+        final lines = snapshotNewestFirst.reversed
+            .map((e) => jsonEncode(e.toJson()))
+            .join('\n');
+
+        try {
+          await file.writeAsString(
+            lines.isEmpty ? '' : '$lines\n',
+            flush: true,
+          );
+        } catch (_) {
+          // Abaikan kegagalan I/O agar tidak memicu crash baru.
+        }
       }
-    });
+    } finally {
+      _persistActive = null;
+      if (_persistPending) {
+        _persistActive = _drainPersistLoop();
+      }
+    }
   }
 
   static String _buildDeviceSummary() {

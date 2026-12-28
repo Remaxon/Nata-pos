@@ -164,8 +164,22 @@ class _BarcodeSingleScanScreenState extends State<BarcodeSingleScanScreen> {
                               size: 20,
                             ),
                             onPressed: () async {
-                              await _controller.toggleTorch();
-                              if (mounted) setState(() => _torchOn = !_torchOn);
+                              try {
+                                await _controller.toggleTorch();
+                                if (mounted) {
+                                  setState(() => _torchOn = !_torchOn);
+                                }
+                              } catch (_) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Senter tidak tersedia di perangkat ini.',
+                                      ),
+                                    ),
+                                  );
+                                }
+                              }
                             },
                           ),
                         ],

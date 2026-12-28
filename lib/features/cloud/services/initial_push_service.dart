@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/chunked_query.dart';
 import '../../../data/local/app_database.dart';
 import '../../../data/local/daos/auth_dao.dart';
 import '../../auth/domain/rbac_guard.dart';
@@ -82,21 +83,23 @@ class InitialPushService {
       _db.products,
     )..where((t) => t.storeId.equals(storeId))).get();
     final productIds = products.map((p) => p.productId).toList();
-    final units = productIds.isEmpty
-        ? <ProductUnit>[]
-        : await (_db.select(
-            _db.productUnits,
-          )..where((t) => t.productId.isIn(productIds))).get();
+    final units = await fetchInChunks<String, ProductUnit>(
+      productIds,
+      (chunk) => (_db.select(
+        _db.productUnits,
+      )..where((t) => t.productId.isIn(chunk))).get(),
+    );
 
     final trxs = await (_db.select(
       _db.transactions,
     )..where((t) => t.storeId.equals(storeId))).get();
     final trxIds = trxs.map((t) => t.trxId).toList();
-    final trxItems = trxIds.isEmpty
-        ? <TransactionItem>[]
-        : await (_db.select(
-            _db.transactionItems,
-          )..where((t) => t.trxId.isIn(trxIds))).get();
+    final trxItems = await fetchInChunks<String, TransactionItem>(
+      trxIds,
+      (chunk) => (_db.select(
+        _db.transactionItems,
+      )..where((t) => t.trxId.isIn(chunk))).get(),
+    );
 
     final kasbons = await (_db.select(
       _db.kasbonRecords,

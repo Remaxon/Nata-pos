@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/chunked_query.dart';
 import '../../../core/utils/pin_hasher.dart';
 import '../../../data/local/app_database.dart';
 import '../../../data/local/daos/auth_dao.dart';
@@ -91,21 +92,23 @@ class LocalBackupService {
       _db.products,
     )..where((t) => t.storeId.equals(storeId))).get();
     final productIds = products.map((p) => p.productId).toList();
-    final productUnits = productIds.isEmpty
-        ? <ProductUnit>[]
-        : await (_db.select(
-            _db.productUnits,
-          )..where((t) => t.productId.isIn(productIds))).get();
+    final productUnits = await fetchInChunks<String, ProductUnit>(
+      productIds,
+      (chunk) => (_db.select(
+        _db.productUnits,
+      )..where((t) => t.productId.isIn(chunk))).get(),
+    );
 
     final transactions = await (_db.select(
       _db.transactions,
     )..where((t) => t.storeId.equals(storeId))).get();
     final trxIds = transactions.map((t) => t.trxId).toList();
-    final transactionItems = trxIds.isEmpty
-        ? <TransactionItem>[]
-        : await (_db.select(
-            _db.transactionItems,
-          )..where((t) => t.trxId.isIn(trxIds))).get();
+    final transactionItems = await fetchInChunks<String, TransactionItem>(
+      trxIds,
+      (chunk) => (_db.select(
+        _db.transactionItems,
+      )..where((t) => t.trxId.isIn(chunk))).get(),
+    );
 
     final kasbonRecords = await (_db.select(
       _db.kasbonRecords,
@@ -267,37 +270,26 @@ class LocalBackupService {
       await _db.delete(_db.users).go();
       await _db.delete(_db.stores).go();
 
-      // Masukkan ulang dalam urutan parent -> child (trigger FTS5 otomatis mengindeks produk aktif)
-      for (final r in storeRows) {
-        await _db.into(_db.stores).insert(r);
-      }
-      for (final r in userRows) {
-        await _db.into(_db.users).insert(r);
-      }
-      for (final r in productRows) {
-        await _db.into(_db.products).insert(r);
-      }
-      for (final r in unitRows) {
-        await _db.into(_db.productUnits).insert(r);
-      }
-      for (final r in trxRows) {
-        await _db.into(_db.transactions).insert(r);
-      }
-      for (final r in itemRows) {
-        await _db.into(_db.transactionItems).insert(r);
-      }
-      for (final r in kasbonRows) {
-        await _db.into(_db.kasbonRecords).insert(r);
-      }
-      for (final r in paymentRows) {
-        await _db.into(_db.kasbonPayments).insert(r);
-      }
-      for (final r in logRows) {
-        await _db.into(_db.stockPriceLogs).insert(r);
-      }
-      for (final r in queueRows) {
-        await _db.into(_db.syncQueue).insert(r);
-      }
+      // Masukkan ulang dalam urutan parent -> child via Drift batch untuk
+      // throughput tinggi pada ribuan baris (trigger FTS5 tetap aktif otomatis).
+      await _db.batch((batch) {
+        if (storeRows.isNotEmpty) batch.insertAll(_db.stores, storeRows);
+        if (userRows.isNotEmpty) batch.insertAll(_db.users, userRows);
+        if (productRows.isNotEmpty) batch.insertAll(_db.products, productRows);
+        if (unitRows.isNotEmpty) batch.insertAll(_db.productUnits, unitRows);
+        if (trxRows.isNotEmpty) batch.insertAll(_db.transactions, trxRows);
+        if (itemRows.isNotEmpty) {
+          batch.insertAll(_db.transactionItems, itemRows);
+        }
+        if (kasbonRows.isNotEmpty) {
+          batch.insertAll(_db.kasbonRecords, kasbonRows);
+        }
+        if (paymentRows.isNotEmpty) {
+          batch.insertAll(_db.kasbonPayments, paymentRows);
+        }
+        if (logRows.isNotEmpty) batch.insertAll(_db.stockPriceLogs, logRows);
+        if (queueRows.isNotEmpty) batch.insertAll(_db.syncQueue, queueRows);
+      });
     });
 
     final restoredStore = storeRows.first;

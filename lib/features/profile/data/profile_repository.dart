@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/chunked_query.dart';
 import '../../../core/utils/pin_hasher.dart';
 import '../../../data/local/app_database.dart';
 import '../../../data/local/daos/auth_dao.dart';
@@ -349,9 +350,12 @@ class ProfileRepository {
     if (logs.isEmpty) return const [];
 
     final productIds = logs.map((l) => l.productId).toSet().toList();
-    final products = await (_db.select(
-      _db.products,
-    )..where((t) => t.productId.isIn(productIds))).get();
+    final products = await fetchInChunks<String, Product>(
+      productIds,
+      (chunk) => (_db.select(
+        _db.products,
+      )..where((t) => t.productId.isIn(chunk))).get(),
+    );
     final productById = {for (final p in products) p.productId: p};
 
     final users = await (_db.select(

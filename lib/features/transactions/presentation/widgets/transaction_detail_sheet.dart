@@ -9,7 +9,9 @@ import '../../../../data/local/database_provider.dart';
 import '../../../auth/domain/rbac_guard.dart';
 import '../../../auth/providers/session_provider.dart';
 import '../../../catalog/providers/product_search_provider.dart';
+import '../../../cloud/providers/cloud_sync_provider.dart';
 import '../../../pos/services/receipt_formatter.dart';
+import '../../../profile/providers/profile_providers.dart';
 import '../../data/transaction_repository.dart';
 import '../../providers/transactions_provider.dart';
 
@@ -126,6 +128,15 @@ class _TransactionDetailSheetBodyState
       await ref
           .read(receiptOutputServiceProvider)
           .shareReceiptToWhatsApp(detail.toCheckoutReceipt());
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: NataColors.danger,
+            content: Text('Gagal membagikan nota WhatsApp: $e'),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
@@ -198,11 +209,14 @@ class _TransactionDetailSheetBodyState
             reason: reason,
           );
 
-      // Segarkan riwayat, buku kasbon, & katalog stok barang.
+      // Segarkan riwayat, buku kasbon, katalog stok, log audit & laporan laba.
       ref.invalidate(transactionHistoryProvider);
       ref.invalidate(kasbonListProvider);
       ref.invalidate(storeCatalogProvider);
       ref.invalidate(productSearchResultsProvider);
+      ref.invalidate(activityLogsProvider);
+      ref.invalidate(monthlyProfitLossProvider);
+      await ref.read(cloudSyncProvider.notifier).refreshStatus();
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

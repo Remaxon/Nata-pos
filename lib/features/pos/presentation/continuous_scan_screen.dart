@@ -327,9 +327,19 @@ class _ContinuousScanScreenState extends ConsumerState<ContinuousScanScreen> {
                                   size: 20,
                                 ),
                                 onPressed: () async {
-                                  await _scannerController?.toggleTorch();
-                                  if (mounted) {
-                                    setState(() => _torchOn = !_torchOn);
+                                  try {
+                                    await _scannerController?.toggleTorch();
+                                    if (mounted) {
+                                      setState(() => _torchOn = !_torchOn);
+                                    }
+                                  } catch (_) {
+                                    if (mounted) {
+                                      setState(() {
+                                        _lastScannedFeedback =
+                                            'Senter tidak tersedia di perangkat ini.';
+                                        _lastFeedbackIsError = true;
+                                      });
+                                    }
                                   }
                                 },
                               ),

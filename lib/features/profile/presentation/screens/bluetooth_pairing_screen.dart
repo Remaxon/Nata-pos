@@ -43,27 +43,38 @@ class _BluetoothPairingScreenState
     setState(() {
       _loading = true;
     });
-    final bt = ref.read(bluetoothDeviceServiceProvider);
-    var permission = await bt.isPermissionGranted();
-    if (!permission && requestPermissionIfNeeded) {
-      permission = await bt.requestBluetoothPermission();
-    }
-    final enabled = await bt.isBluetoothEnabled();
-    final connected = permission ? await bt.isConnected() : false;
-    final saved = await bt.getSavedPrinter();
-    final devices = (enabled && permission)
-        ? await bt.getPairedDevices()
-        : <PairedBluetoothDevice>[];
+    try {
+      final bt = ref.read(bluetoothDeviceServiceProvider);
+      var permission = await bt.isPermissionGranted();
+      if (!permission && requestPermissionIfNeeded) {
+        permission = await bt.requestBluetoothPermission();
+      }
+      final enabled = await bt.isBluetoothEnabled();
+      final connected = permission ? await bt.isConnected() : false;
+      final saved = await bt.getSavedPrinter();
+      final devices = (enabled && permission)
+          ? await bt.getPairedDevices()
+          : <PairedBluetoothDevice>[];
 
-    if (!mounted) return;
-    setState(() {
-      _bluetoothEnabled = enabled;
-      _permissionGranted = permission;
-      _connected = connected;
-      _savedPrinter = saved;
-      _pairedDevices = devices;
-      _loading = false;
-    });
+      if (!mounted) return;
+      setState(() {
+        _bluetoothEnabled = enabled;
+        _permissionGranted = permission;
+        _connected = connected;
+        _savedPrinter = saved;
+        _pairedDevices = devices;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _statusMessage = 'Gagal memeriksa perangkat Bluetooth: $e';
+        _statusIsError = true;
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
   }
 
   Future<void> _requestPermission() async {

@@ -146,6 +146,10 @@ class _PinLoginScreenState extends ConsumerState<PinLoginScreen> {
           .loginWithPin(userId: targetUser.userId, pin: pin);
       if (!mounted) return;
       if (!result.isSuccess) {
+        if (result.failureReason == PinLoginFailureReason.lockedOut) {
+          // Segarkan cache users agar `lockedUntil` tetap akurat meski pindah tab Master/Kasir
+          ref.invalidate(storeUsersProvider);
+        }
         setState(() {
           _enteredPin = '';
           _errorMessage = result.message;

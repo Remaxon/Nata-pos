@@ -5,9 +5,13 @@ import '../../../data/local/database_provider.dart';
 import '../../auth/providers/session_provider.dart';
 
 /// Riverpod 3.x [Notifier] untuk menyimpan kata kunci pencarian FTS5.
+/// Otomatis dibersihkan saat ganti toko atau ganti shift agar tidak tertinggal.
 class ProductSearchQueryNotifier extends Notifier<String> {
   @override
-  String build() => '';
+  String build() {
+    ref.watch(sessionProvider.select((s) => (s.storeId, s.activeUserId)));
+    return '';
+  }
 
   void updateQuery(String value) {
     state = value;

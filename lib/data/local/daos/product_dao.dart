@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/chunked_query.dart';
 import '../../../core/utils/unit_converter.dart';
 import '../app_database.dart';
 import '../tables/pos_tables.dart';
@@ -277,10 +278,13 @@ class ProductDao extends DatabaseAccessor<AppDatabase> with _$ProductDaoMixin {
   Future<List<ProductWithUnits>> _attachUnits(List<Product> productList) async {
     if (productList.isEmpty) return const [];
     final productIds = productList.map((p) => p.productId).toList();
-    final allUnits = await (select(productUnits)
-          ..where((t) => t.productId.isIn(productIds))
-          ..orderBy([(t) => OrderingTerm.asc(t.conversionQty)]))
-        .get();
+    final allUnits = await fetchInChunks<String, ProductUnit>(
+      productIds,
+      (chunk) => (select(productUnits)
+            ..where((t) => t.productId.isIn(chunk))
+            ..orderBy([(t) => OrderingTerm.asc(t.conversionQty)]))
+          .get(),
+    );
 
     final unitsByProduct = <String, List<ProductUnit>>{};
     for (final unit in allUnits) {

@@ -10,6 +10,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../data/local/database_provider.dart';
 import '../../auth/providers/session_provider.dart';
 import '../../cloud/providers/cloud_sync_provider.dart';
+import '../../profile/providers/profile_providers.dart';
 import '../providers/product_search_provider.dart';
 import '../services/bulk_product_import_service.dart';
 
@@ -177,6 +178,8 @@ class _BulkProductImportScreenState
 
       ref.invalidate(storeCatalogProvider);
       ref.invalidate(productSearchResultsProvider);
+      ref.invalidate(activityLogsProvider);
+      ref.invalidate(monthlyProfitLossProvider);
       await ref.read(cloudSyncProvider.notifier).refreshStatus();
 
       if (!mounted) return;
@@ -264,202 +267,227 @@ class _BulkProductImportScreenState
         child: Column(
           children: [
             Expanded(
-              child: ListView(
+              child: ListView.builder(
                 padding: const EdgeInsets.all(16),
-                children: [
-                  if (_statusMessage != null) ...[
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: _statusIsError
-                            ? NataColors.dangerBg
-                            : NataColors.primarySoft,
-                        borderRadius: BorderRadius.circular(NataRadius.button),
-                        border: Border.all(
-                          color: _statusIsError
-                              ? NataColors.danger
-                              : NataColors.primaryBorder,
-                        ),
-                      ),
-                      child: Text(
-                        _statusMessage!,
-                        style: NataTextStyles.caption.copyWith(
-                          color: _statusIsError
-                              ? NataColors.danger
-                              : NataColors.primaryDark,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-
-                  // Kartu Panduan & Aksi Template + Pilih File
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: NataColors.primarySoft,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                alignment: Alignment.center,
-                                child: const Icon(
-                                  LucideIcons.fileSpreadsheet,
-                                  color: NataColors.primary,
-                                  size: 20,
-                                ),
+                itemCount:
+                    1 +
+                    (parsed != null && parsed.fatalError == null
+                        ? (visibleRows.isEmpty ? 1 : visibleRows.length)
+                        : 0),
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (_statusMessage != null) ...[
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: _statusIsError
+                                  ? NataColors.dangerBg
+                                  : NataColors.primarySoft,
+                              borderRadius: BorderRadius.circular(
+                                NataRadius.button,
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                              border: Border.all(
+                                color: _statusIsError
+                                    ? NataColors.danger
+                                    : NataColors.primaryBorder,
+                              ),
+                            ),
+                            child: Text(
+                              _statusMessage!,
+                              style: NataTextStyles.caption.copyWith(
+                                color: _statusIsError
+                                    ? NataColors.danger
+                                    : NataColors.primaryDark,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+
+                        // Kartu Panduan & Aksi Template + Pilih File
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
                                   children: [
-                                    Text(
-                                      'Impor dari Excel (.xlsx) atau CSV',
-                                      style: NataTextStyles.title,
+                                    Container(
+                                      width: 40,
+                                      height: 40,
+                                      decoration: BoxDecoration(
+                                        color: NataColors.primarySoft,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: const Icon(
+                                        LucideIcons.fileSpreadsheet,
+                                        color: NataColors.primary,
+                                        size: 20,
+                                      ),
                                     ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      'Tambah puluhan hingga ratusan barang sekaligus. Barang duplikat otomatis dilewati.',
-                                      style: NataTextStyles.caption,
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Impor dari Excel (.xlsx) atau CSV',
+                                            style: NataTextStyles.title,
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            'Tambah puluhan hingga ratusan barang sekaligus. Barang duplikat otomatis dilewati.',
+                                            style: NataTextStyles.caption,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
+                                ),
+                                const SizedBox(height: 14),
+                                OutlinedButton.icon(
+                                  key: const Key('bulk_import_template_button'),
+                                  onPressed: _sharingTemplate
+                                      ? null
+                                      : _downloadTemplate,
+                                  icon: const Icon(
+                                    LucideIcons.download,
+                                    size: 18,
+                                  ),
+                                  label: Text(
+                                    _sharingTemplate
+                                        ? 'Menyiapkan Template...'
+                                        : 'Unduh / Bagikan Template Excel',
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                FilledButton.icon(
+                                  key: const Key(
+                                    'bulk_import_pick_file_button',
+                                  ),
+                                  onPressed: (_pickingFile || _committing)
+                                      ? null
+                                      : _pickFile,
+                                  icon: const Icon(
+                                    LucideIcons.upload,
+                                    size: 18,
+                                  ),
+                                  label: Text(
+                                    _pickingFile
+                                        ? 'Membaca File...'
+                                        : (parsed == null
+                                              ? 'Pilih File Excel / CSV'
+                                              : 'Ganti File Excel / CSV'),
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  'Kolom wajib: Nama, Harga Beli, Harga Jual, Stok Awal. Kolom opsional: Satuan Dasar, Kategori, Barcode, Min. Stok, Expired (YYYY-MM-DD).',
+                                  style: NataTextStyles.caption,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        if (parsed != null && parsed.fatalError == null) ...[
+                          const SizedBox(height: 14),
+                          Text(
+                            'Pratinjau: ${parsed.fileName}',
+                            style: NataTextStyles.title,
+                          ),
+                          const SizedBox(height: 8),
+
+                          // Ringkasan 3 Status
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _SummaryStatBox(
+                                  key: const Key('bulk_import_stat_valid'),
+                                  label: 'Siap Impor',
+                                  value: '${parsed.validCount}',
+                                  bg: NataColors.successBg,
+                                  fg: NataColors.success,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: _SummaryStatBox(
+                                  key: const Key('bulk_import_stat_duplicate'),
+                                  label: 'Duplikat',
+                                  value: '${parsed.duplicateCount}',
+                                  bg: NataColors.warningBg,
+                                  fg: NataColors.warning,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: _SummaryStatBox(
+                                  key: const Key('bulk_import_stat_invalid'),
+                                  label: 'Error',
+                                  value: '${parsed.invalidCount}',
+                                  bg: NataColors.dangerBg,
+                                  fg: NataColors.danger,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 14),
-                          OutlinedButton.icon(
-                            key: const Key('bulk_import_template_button'),
-                            onPressed: _sharingTemplate
-                                ? null
-                                : _downloadTemplate,
-                            icon: const Icon(LucideIcons.download, size: 18),
-                            label: Text(
-                              _sharingTemplate
-                                  ? 'Menyiapkan Template...'
-                                  : 'Unduh / Bagikan Template Excel',
-                            ),
+                          const SizedBox(height: 12),
+
+                          // Filter Pratinjau
+                          SegmentedButton<_PreviewFilter>(
+                            showSelectedIcon: false,
+                            segments: [
+                              ButtonSegment<_PreviewFilter>(
+                                value: _PreviewFilter.all,
+                                label: Text('Semua (${parsed.totalRows})'),
+                              ),
+                              ButtonSegment<_PreviewFilter>(
+                                value: _PreviewFilter.valid,
+                                label: Text('Valid (${parsed.validCount})'),
+                              ),
+                              ButtonSegment<_PreviewFilter>(
+                                value: _PreviewFilter.issues,
+                                label: Text(
+                                  'Lewati (${parsed.duplicateCount + parsed.invalidCount})',
+                                ),
+                              ),
+                            ],
+                            selected: {_filter},
+                            onSelectionChanged: (sel) =>
+                                setState(() => _filter = sel.first),
                           ),
-                          const SizedBox(height: 10),
-                          FilledButton.icon(
-                            key: const Key('bulk_import_pick_file_button'),
-                            onPressed: (_pickingFile || _committing)
-                                ? null
-                                : _pickFile,
-                            icon: const Icon(LucideIcons.upload, size: 18),
-                            label: Text(
-                              _pickingFile
-                                  ? 'Membaca File...'
-                                  : (parsed == null
-                                        ? 'Pilih File Excel / CSV'
-                                        : 'Ganti File Excel / CSV'),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'Kolom wajib: Nama, Harga Beli, Harga Jual, Stok Awal. Kolom opsional: Satuan Dasar, Kategori, Barcode, Min. Stok, Expired (YYYY-MM-DD).',
-                            style: NataTextStyles.caption,
-                          ),
+                          const SizedBox(height: 12),
                         ],
+                      ],
+                    );
+                  }
+
+                  if (visibleRows.isEmpty) {
+                    return Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Text(
+                          'Tidak ada baris pada filter ini.',
+                          textAlign: TextAlign.center,
+                          style: NataTextStyles.caption,
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  }
 
-                  if (parsed != null && parsed.fatalError == null) ...[
-                    const SizedBox(height: 14),
-                    Text(
-                      'Pratinjau: ${parsed.fileName}',
-                      style: NataTextStyles.title,
-                    ),
-                    const SizedBox(height: 8),
-
-                    // Ringkasan 3 Status
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _SummaryStatBox(
-                            key: const Key('bulk_import_stat_valid'),
-                            label: 'Siap Impor',
-                            value: '${parsed.validCount}',
-                            bg: NataColors.successBg,
-                            fg: NataColors.success,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _SummaryStatBox(
-                            key: const Key('bulk_import_stat_duplicate'),
-                            label: 'Duplikat',
-                            value: '${parsed.duplicateCount}',
-                            bg: NataColors.warningBg,
-                            fg: NataColors.warning,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _SummaryStatBox(
-                            key: const Key('bulk_import_stat_invalid'),
-                            label: 'Error',
-                            value: '${parsed.invalidCount}',
-                            bg: NataColors.dangerBg,
-                            fg: NataColors.danger,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Filter Pratinjau
-                    SegmentedButton<_PreviewFilter>(
-                      showSelectedIcon: false,
-                      segments: [
-                        ButtonSegment<_PreviewFilter>(
-                          value: _PreviewFilter.all,
-                          label: Text('Semua (${parsed.totalRows})'),
-                        ),
-                        ButtonSegment<_PreviewFilter>(
-                          value: _PreviewFilter.valid,
-                          label: Text('Valid (${parsed.validCount})'),
-                        ),
-                        ButtonSegment<_PreviewFilter>(
-                          value: _PreviewFilter.issues,
-                          label: Text(
-                            'Lewati (${parsed.duplicateCount + parsed.invalidCount})',
-                          ),
-                        ),
-                      ],
-                      selected: {_filter},
-                      onSelectionChanged: (sel) =>
-                          setState(() => _filter = sel.first),
-                    ),
-                    const SizedBox(height: 12),
-
-                    if (visibleRows.isEmpty)
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(20),
-                          child: Text(
-                            'Tidak ada baris pada filter ini.',
-                            textAlign: TextAlign.center,
-                            style: NataTextStyles.caption,
-                          ),
-                        ),
-                      )
-                    else
-                      for (final row in visibleRows) ...[
-                        _PreviewRowCard(row: row),
-                        const SizedBox(height: 8),
-                      ],
-                  ],
-                ],
+                  final row = visibleRows[index - 1];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: _PreviewRowCard(row: row),
+                  );
+                },
               ),
             ),
 

@@ -6,6 +6,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../data/local/daos/product_dao.dart';
 import '../../../data/local/database_provider.dart';
 import '../../auth/providers/session_provider.dart';
+import '../../cloud/providers/cloud_sync_provider.dart';
+import '../../profile/providers/profile_providers.dart';
 import '../data/inventory_repository.dart';
 import '../providers/product_search_provider.dart';
 import '../services/kulakan_formatter.dart';
@@ -107,6 +109,9 @@ class _KulakanScreenState extends ConsumerState<KulakanScreen> {
           );
       ref.invalidate(storeCatalogProvider);
       ref.invalidate(productSearchResultsProvider);
+      ref.invalidate(activityLogsProvider);
+      ref.invalidate(monthlyProfitLossProvider);
+      await ref.read(cloudSyncProvider.notifier).refreshStatus();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -123,10 +128,21 @@ class _KulakanScreenState extends ConsumerState<KulakanScreen> {
   Future<void> _handleShareSupplier(List<KulakanOrderEntry> entries) async {
     if (entries.isEmpty) return;
     final storeName = ref.read(sessionProvider).store?.storeName ?? 'Toko NATA';
-    await KulakanFormatter.shareSupplierOrder(
-      storeName: storeName,
-      entries: entries,
-    );
+    try {
+      await KulakanFormatter.shareSupplierOrder(
+        storeName: storeName,
+        entries: entries,
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: NataColors.danger,
+            content: Text('Gagal membagikan daftar kulakan: $e'),
+          ),
+        );
+      }
+    }
   }
 
   @override

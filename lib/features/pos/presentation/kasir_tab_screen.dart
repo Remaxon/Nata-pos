@@ -36,7 +36,15 @@ class KasirTabScreen extends ConsumerStatefulWidget {
 }
 
 class _KasirTabScreenState extends ConsumerState<KasirTabScreen> {
-  final _searchController = TextEditingController();
+  late final TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController(
+      text: ref.read(productSearchQueryProvider),
+    );
+  }
 
   @override
   void dispose() {

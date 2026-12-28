@@ -9,6 +9,8 @@ import '../../../../data/local/app_database.dart';
 import '../../../../data/local/daos/product_dao.dart';
 import '../../../../data/local/database_provider.dart';
 import '../../../auth/providers/session_provider.dart';
+import '../../../cloud/providers/cloud_sync_provider.dart';
+import '../../../profile/providers/profile_providers.dart';
 import '../../../transactions/providers/transactions_provider.dart';
 import '../../data/inventory_repository.dart';
 import '../../providers/product_search_provider.dart';
@@ -132,8 +134,11 @@ class _StockAdjustmentBodyState extends ConsumerState<_StockAdjustmentBody> {
 
       ref.invalidate(storeCatalogProvider);
       ref.invalidate(productSearchResultsProvider);
-      // Retur Barang ikut tampil di Riwayat Transaksi.
+      // Retur Barang ikut tampil di Riwayat Transaksi, log audit & laporan stok.
       ref.invalidate(stockReturnHistoryProvider);
+      ref.invalidate(activityLogsProvider);
+      ref.invalidate(monthlyProfitLossProvider);
+      await ref.read(cloudSyncProvider.notifier).refreshStatus();
 
       if (mounted) Navigator.of(context).pop(true);
     } on InventoryValidationException catch (e) {
@@ -282,6 +287,9 @@ class _StockAdjustmentBodyState extends ConsumerState<_StockAdjustmentBody> {
             const SizedBox(width: 10),
             Expanded(
               child: DropdownButtonFormField<String>(
+                key: ValueKey(
+                  'stock_unit_${_selectedProduct.product.productId}_${_selectedUnit.unitId}',
+                ),
                 initialValue: _selectedUnit.unitId,
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Satuan'),

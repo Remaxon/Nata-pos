@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/chunked_query.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/unit_converter.dart';
 import '../../../data/local/app_database.dart';
@@ -206,17 +207,23 @@ class TransactionRepository {
     final userMap = await _loadUserNamesMap(storeId);
     final trxIds = rows.map((r) => r.trxId).toList();
 
-    final allItems = await (_db.select(
-      _db.transactionItems,
-    )..where((t) => t.trxId.isIn(trxIds))).get();
+    final allItems = await fetchInChunks<String, TransactionItem>(
+      trxIds,
+      (chunk) => (_db.select(
+        _db.transactionItems,
+      )..where((t) => t.trxId.isIn(chunk))).get(),
+    );
     final itemCountByTrx = <String, int>{};
     for (final item in allItems) {
       itemCountByTrx[item.trxId] = (itemCountByTrx[item.trxId] ?? 0) + item.qty;
     }
 
-    final allKasbons = await (_db.select(
-      _db.kasbonRecords,
-    )..where((t) => t.trxId.isIn(trxIds))).get();
+    final allKasbons = await fetchInChunks<String, KasbonRecord>(
+      trxIds,
+      (chunk) => (_db.select(
+        _db.kasbonRecords,
+      )..where((t) => t.trxId.isIn(chunk))).get(),
+    );
     final kasbonByTrx = <String, KasbonRecord>{
       for (final k in allKasbons) k.trxId: k,
     };
@@ -283,9 +290,12 @@ class TransactionRepository {
 
     final userMap = await _loadUserNamesMap(storeId);
     final productIds = logs.map((l) => l.productId).toSet().toList();
-    final products = await (_db.select(
-      _db.products,
-    )..where((t) => t.productId.isIn(productIds))).get();
+    final products = await fetchInChunks<String, Product>(
+      productIds,
+      (chunk) => (_db.select(
+        _db.products,
+      )..where((t) => t.productId.isIn(chunk))).get(),
+    );
     final productById = {for (final p in products) p.productId: p};
 
     return logs
@@ -556,16 +566,22 @@ class TransactionRepository {
     final trxIds = records.map((r) => r.trxId).toList();
     final kasbonIds = records.map((r) => r.kasbonId).toList();
 
-    final trxs = await (_db.select(
-      _db.transactions,
-    )..where((t) => t.trxId.isIn(trxIds))).get();
+    final trxs = await fetchInChunks<String, PosTransaction>(
+      trxIds,
+      (chunk) => (_db.select(
+        _db.transactions,
+      )..where((t) => t.trxId.isIn(chunk))).get(),
+    );
     final trxById = {for (final t in trxs) t.trxId: t};
 
-    final allPayments =
-        await (_db.select(_db.kasbonPayments)
-              ..where((t) => t.kasbonId.isIn(kasbonIds))
-              ..orderBy([(t) => OrderingTerm.desc(t.paidAt)]))
-            .get();
+    final allPayments = await fetchInChunks<String, KasbonPayment>(
+      kasbonIds,
+      (chunk) =>
+          (_db.select(_db.kasbonPayments)
+                ..where((t) => t.kasbonId.isIn(chunk))
+                ..orderBy([(t) => OrderingTerm.desc(t.paidAt)]))
+              .get(),
+    );
     final paymentsByKasbon = <String, List<KasbonPaymentDetail>>{};
     for (final p in allPayments) {
       paymentsByKasbon
@@ -756,9 +772,12 @@ class TransactionRepository {
         (sum, t) => sum + t.discountAmount,
       );
 
-      final items = await (_db.select(
-        _db.transactionItems,
-      )..where((t) => t.trxId.isIn(trxIds))).get();
+      final items = await fetchInChunks<String, TransactionItem>(
+        trxIds,
+        (chunk) => (_db.select(
+          _db.transactionItems,
+        )..where((t) => t.trxId.isIn(chunk))).get(),
+      );
 
       var itemDiscounts = 0;
       for (final item in items) {
